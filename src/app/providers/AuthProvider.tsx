@@ -81,23 +81,32 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [establishSession]);
 
   const logout = useCallback(async () => {
-    const accessToken = state.status === "authenticated" ? state.accessToken : null;
+    let accessToken =
+      state.status === "authenticated" ? state.accessToken : null;
+
     try {
-      if (accessToken) {
-        try {
-          await apiRequest("/auth/logout", { method: "POST", accessToken });
-        } catch (error) {
-          if (!(error instanceof ApiError) || error.status !== 401) throw error;
-          const refreshedToken = await refreshAccessToken();
-          await apiRequest("/auth/logout", {
-            method: "POST",
-            accessToken: refreshedToken,
-          });
-        }
+      if (!accessToken) accessToken = await refreshAccessToken();
+
+      try {
+        await apiRequest("/auth/logout", { method: "POST", accessToken });
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 401) throw error;
+        accessToken = await refreshAccessToken();
+        await apiRequest("/auth/logout", {
+          method: "POST",
+          accessToken,
+        });
       }
-    } finally {
+
       currentAccessToken = null;
       setState({ status: "anonymous", user: null, accessToken: null });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        currentAccessToken = null;
+        setState({ status: "anonymous", user: null, accessToken: null });
+        return;
+      }
+      throw error;
     }
   }, [state]);
 
