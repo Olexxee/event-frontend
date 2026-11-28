@@ -4,12 +4,16 @@ import { PlatformLayout } from "./layouts/PlatformLayout";
 import { HomePage } from "./pages/HomePage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPages";
+import { AccountPage, AuthPage } from "../modules/identity/IdentityPages";
 
 export const router = createBrowserRouter([
   { element: <PlatformLayout />, children: [
     { index: true, element: <HomePage /> },
     { path: "events", element: <EventDiscoveryPage /> },
     { path: "events/:eventId", element: <EventDetailsPage /> },
+    { path: "login", element: <AuthPage mode="login" /> },
+    { path: "register", element: <AuthPage mode="register" /> },
+    { path: "account", element: <AccountPage /> },
     { path: "vybe/*", element: <PlaceholderPage title="Vybe" description="Vybe is planned as a staged experiences module." /> },
     { path: "connect/*", element: <PlaceholderPage title="Connect" description="Connect is reserved for a later phase." /> },
   ] },
