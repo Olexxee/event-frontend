@@ -59,14 +59,18 @@ export function AccountPage() {
   const { status, user, logout } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   if (status === "loading") return <p className="state-message">Restoring your session…</p>;
   if (status !== "authenticated" || !user) return <Navigate to="/login" replace />;
 
   async function signOut() {
     setLoggingOut(true);
+    setLogoutError("");
     try {
       await logout();
       navigate("/", { replace: true });
+    } catch {
+      setLogoutError("Could not securely end this session. Check your connection and try again.");
     } finally {
       setLoggingOut(false);
     }
@@ -82,6 +86,7 @@ export function AccountPage() {
         <span>Email verification</span><strong>{user.emailVerifiedAt ? "Verified" : "Not verified"}</strong>
       </div>
       {!user.emailVerifiedAt && <p className="account-notice">Some account actions require a verified email. Email verification and password recovery are not yet available in this release.</p>}
+      {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
       <button className="sign-out-button" type="button" onClick={() => void signOut()} disabled={loggingOut}>{loggingOut ? "Signing out…" : "Sign out"}</button>
     </section>
   );
