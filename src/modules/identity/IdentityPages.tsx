@@ -14,6 +14,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  if (status === "loading") return <p className="state-message">Restoring your session…</p>;
   if (status === "authenticated") return <Navigate to="/account" replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
