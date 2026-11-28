@@ -46,3 +46,11 @@ npm run build
 - Keep environment-specific configuration out of source control.
 - Add routes and feature modules only when their user journeys are defined.
 - Follow the module dependency rules in the [architecture document](docs/FRONTEND_ARCHITECTURE.md).
+
+## Application foundation
+
+The frontend now has a shared platform shell, a distinct organizer workspace shell, route boundaries, a React Query provider, and a centralized API request helper.
+
+Set `VITE_API_BASE_URL` to the backend API base URL, including the `/api/v1` prefix. The local fallback is `http://localhost:3000/api/v1`; production deployments should set the environment variable explicitly.
+
+Current route boundaries: `/` is the landing page; `/events` and `/events/:eventId` are reserved for discovery and details; `/vybe` and `/connect` are module placeholders; `/organizer` is a separate workspace shell only. Authentication, discovery, booking, payments and organizer operations are not implemented by these placeholders.
