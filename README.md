@@ -54,3 +54,15 @@ The frontend now has a shared platform shell, a distinct organizer workspace she
 Set `VITE_API_BASE_URL` to the backend API base URL, including the `/api/v1` prefix. The local fallback is `http://localhost:3000/api/v1`; production deployments should set the environment variable explicitly.
 
 Current route boundaries: `/` is the landing page; `/events` and `/events/:eventId` are reserved for discovery and details; `/vybe` and `/connect` are module placeholders; `/organizer` is a separate workspace shell only. Authentication, discovery, booking, payments and organizer operations are not implemented by these placeholders.
+
+## Browser identity integration
+
+- Sign-in: `POST /api/v1/auth/login`
+- Registration: `POST /api/v1/auth/register`
+- Session restore/rotation: `POST /api/v1/auth/refresh` using the HttpOnly refresh cookie
+- Current account: `GET /api/v1/auth/me`
+- Sign-out: `POST /api/v1/auth/logout`
+
+The browser keeps access tokens in memory only. Refresh tokens are stored in an HttpOnly cookie by the API; the frontend does not persist tokens in localStorage or sessionStorage. Configure the API's `CORS_ORIGINS` with the exact deployed frontend origin and configure `VITE_API_BASE_URL` with the API URL ending in `/api/v1`.
+
+Email verification and password-reset flows are not yet implemented by the backend. The account screen reports the current verification state and does not pretend those flows exist.
