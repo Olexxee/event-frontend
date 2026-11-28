@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
-import { apiRequest } from "../../shared/api/api-client";
+import { ApiError, apiRequest } from "../../shared/api/api-client";
 
 type Envelope<T> = { success: true; data: T };
 type Session = { accessToken: string };
@@ -28,7 +28,7 @@ function refreshAccessToken(): Promise<string> {
     refreshInFlight = apiRequest<Envelope<{ session: Session }>>("/auth/refresh", { method: "POST", body: {} })
       .then((response) => {
         currentAccessToken = response.data.session.accessToken;
-        return currentAccessToken;
+        return response.data.session.accessToken;
       })
       .finally(() => { refreshInFlight = null; });
   }
@@ -83,7 +83,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const logout = useCallback(async () => {
     const accessToken = state.status === "authenticated" ? state.accessToken : null;
     try {
-      if (accessToken) await apiRequest("/auth/logout", { method: "POST", accessToken });
+      if (accessToken) {
+        try {
+          await apiRequest("/auth/logout", { method: "POST", accessToken });
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 401) throw error;
+          const refreshedToken = await refreshAccessToken();
+          await apiRequest("/auth/logout", {
+            method: "POST",
+            accessToken: refreshedToken,
+          });
+        }
+      }
     } finally {
       currentAccessToken = null;
       setState({ status: "anonymous", user: null, accessToken: null });
