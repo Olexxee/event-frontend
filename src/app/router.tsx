@@ -7,6 +7,8 @@ import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPages";
 import { AccountPage, AuthPage, VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage } from "../modules/identity/IdentityPages";
 import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/organizer/OrganizerPages";
+import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
+import { ManagedEventsPage } from "../modules/organizer/ManagedEventsPage";
 
 export const router = createBrowserRouter([
   { element: <PlatformLayout />, children: [
@@ -25,6 +27,9 @@ export const router = createBrowserRouter([
   { path: "/organizer", element: <RequireAuth><OrganizerLayout /></RequireAuth>, children: [
     { index: true, element: <OrganizerOverviewPage /> },
     { path: "applications", element: <OrganizerApplicationsPage /> },
+    { path: ":organizationId", element: <OrganizationWorkspaceLayout />, children: [
+      { index: true, element: <ManagedEventsPage /> },
+    ] },
   ] },
   { path: "*", element: <PlaceholderPage title="Page not found" description="The page you requested does not exist." /> },
 ]);
