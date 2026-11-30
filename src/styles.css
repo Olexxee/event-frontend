@@ -811,3 +811,22 @@ a {
   .home-hero-copy, .home-art { animation: none; }
   .button-primary:hover, .button-quiet:hover, .home-module-card:hover, .organizer-band-link:hover, .account-entry:hover { transform: none; }
 }
+
+
+/* Keyboard and touch accessibility for the consumer shell */
+.skip-link {
+  position: absolute;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 11px 14px;
+  transform: translateY(-160%);
+  border-radius: 7px;
+  background: var(--brand-on-dark);
+  color: var(--brand-canvas);
+  font-size: .8rem;
+  font-weight: 800;
+}
+.skip-link:focus { transform: translateY(0); }
+.platform-nav-link { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
+.module-card-link { min-height: 42px; align-items: center; }
