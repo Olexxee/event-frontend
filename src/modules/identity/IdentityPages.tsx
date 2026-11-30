@@ -5,7 +5,7 @@ import { useAuth } from "../../app/providers/AuthProvider";
 
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const isRegister = mode === "register";
-  const { status, login, register } = useAuth();
+  const { status, login, register, retrySession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -15,6 +15,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [submitting, setSubmitting] = useState(false);
 
   if (status === "loading") return <p className="state-message">Restoring your session…</p>;
+  if (status === "unavailable") return <section className="auth-page"><p className="eyebrow">SESSION STATUS</p><h1>We can’t reach the account service.</h1><p className="auth-intro">Your session has not been cleared. Check your connection and retry. You can sign in after the service is available.</p><button type="button" onClick={() => void retrySession()}>Retry session</button></section>;
   if (status === "authenticated") return <Navigate to="/account" replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -57,13 +58,14 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
 }
 
 export function AccountPage() {
-  const { status, user, logout } = useAuth();
+  const { status, user, logout, retrySession } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [verificationMessage, setVerificationMessage] = useState("");
   const [sendingVerification, setSendingVerification] = useState(false);
   if (status === "loading") return <p className="state-message">Restoring your session…</p>;
+  if (status === "unavailable") return <section className="auth-page"><p className="eyebrow">SESSION STATUS</p><h1>Account service temporarily unavailable.</h1><p className="auth-intro">You have not been signed out. Retry when your connection or the service is restored.</p><button type="button" onClick={() => void retrySession()}>Retry session</button></section>;
   if (status !== "authenticated" || !user) return <Navigate to="/login" replace />;
 
   async function signOut() {
@@ -94,7 +96,6 @@ export function AccountPage() {
     </section>
   );
 }
-
 
 type ActionEnvelope = { success: true; data: { accepted?: boolean; verified?: boolean; passwordReset?: boolean; message?: string } };
 
