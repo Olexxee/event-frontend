@@ -1,6 +1,6 @@
 # Events Platform — Product Design & Interaction Blueprint
 
-**Status:** Design baseline for review; implementation must follow this document after approval  
+**Status:** Approved brand direction; page-level design and implementation must follow this document  
 **Last updated:** 2026-11-30  
 **Applies to:** `Olexxee/event-frontend`
 
@@ -22,17 +22,43 @@ Design priorities, in order:
 
 ## 2. Visual direction and design tokens
 
-### Proposed visual direction
+### Locked visual direction — Modern Nightlife
 
-Use a **dark editorial / contemporary culture** direction: graphite surfaces, warm off-white typography, a controlled acid-lime action colour and real event imagery only where the API supplies a legitimate asset. The current graphite/lime direction is retained as a starting point rather than replaced without evidence.
+The graphite/lime proposal is rejected. The approved brand direction is **Modern Nightlife**: atmospheric midnight surfaces, electric violet as the shared identity, and disciplined coral, cyan and amber accents. The product should feel energetic, social and culturally current without looking like a nightclub flyer or a generic SaaS dashboard.
 
-Avoid:
-- Generic purple/blue SaaS gradients.
-- Glass effects on every card.
-- Excessive pills, nested borders and giant rounded cards.
-- Stock photography that falsely represents a real event or venue.
-- Neon colour as the background for large surfaces.
-- Dense dashboard chrome on consumer pages.
+Brand attributes: **energetic, expressive, confident, welcoming and usable**.
+
+The six approved brand colours are:
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `brand-canvas` | `#11101A` | Midnight Ink — global dark foundation |
+| `brand-primary` | `#8B5CF6` | Electric Violet — shared identity and primary brand action |
+| `brand-events` | `#FF4D6D` | Pulse Coral — event discovery emphasis and high-energy event actions |
+| `brand-connect` | `#45D6D6` | Neon Cyan — Connect module identity and social interaction emphasis |
+| `brand-highlight` | `#FFB84D` | Afterglow Amber — featured events, dates and special moments |
+| `brand-on-dark` | `#F5F1EA` | Warm Ivory — primary text and light foreground surfaces |
+
+The palette is locked as the brand baseline. Semantic UI colours (success, warning, danger, information), surface elevations, borders, disabled states and accessible text pairings must be defined separately; do not overload brand accents to communicate system status.
+
+#### Module colour behaviour
+
+- **Events:** Violet remains the parent brand. Coral is the module accent for discovery, featured event treatment and primary event-context emphasis. Amber is reserved for selected highlights, dates and featured labels.
+- **Connect:** Violet remains the parent brand. Cyan is the module accent for connection states, messaging affordances and social-context emphasis. Connect must not become a generic social feed by virtue of this visual direction.
+- **Vybe:** Staged. It shares the global brand tokens; its own accent and service identity remain unassigned until its scope is approved.
+- **Organizer workspace:** Uses the same brand foundation with quieter surfaces and operational hierarchy. Avoid applying coral/cyan to every control.
+
+#### Application rules
+
+- Use midnight for the app canvas, with distinct elevated surfaces and restrained borders. Do not use the same flat background for every layer.
+- Use violet consistently for shared brand identity and primary cross-module actions.
+- Use module accents sparingly and contextually. Never place coral and cyan on every component at once.
+- Large text blocks and long-form reading remain ivory/neutral, not neon.
+- Gradients are allowed only as subtle, local atmosphere in hero or campaign contexts; never as the default card or form background.
+- Real event photography may carry much of the party atmosphere when the API provides legitimate assets. Never fabricate event imagery or imply a real venue/event through stock photography.
+- Avoid glass effects on every card, excessive pills, nested borders, giant rounded cards and dense dashboard chrome on consumer pages.
+
+These are brand values, not a completed accessibility token set. Contrast must be calculated for every actual text/control pairing before implementation; do not claim WCAG conformance until measured.
 
 ### Typography proposal
 
@@ -46,24 +72,13 @@ The typography picker was used to prepare this editable specimen:
 
 Use a small type scale: display, H1, H2, H3, body, supporting, metadata. Do not use the mono face for paragraphs. Keep heading widths wide enough to avoid awkward wrapping.
 
-### Colour proposal
+### Colour system
 
-The editable palette picker was seeded with the existing direction and semantic colours:
+The six brand colours above are approved. UI implementation must derive role-based tokens rather than scattering raw hex values through components. At minimum, define tokens for canvas, surface, raised surface, primary text, muted text, border, focus ring, primary action, module accents, disabled states and semantic status colours.
 
-| Token | Proposed value | Purpose |
-| --- | --- | --- |
-| `canvas` | `#101216` | App background |
-| `surface` | `#191C23` | Cards, forms, panels |
-| `surface-raised` | `#20242D` | Elevated sections and selected surfaces |
-| `text-primary` | `#F4F3EF` | Main text |
-| `text-muted` | `#A5A8B1` | Secondary text |
-| `action-primary` | `#C6F36B` | Primary CTA and active navigation |
-| `status-danger` | `#FF9B9B` | Error, rejected, cancelled |
-| `status-warning` | `#F2CA75` | Needs attention / more information |
-| `status-success` | `#79C7B8` | Confirmed success |
-| `status-info` | `#8FB6FF` | Informational state |
+Do not assume every accent is suitable for small text on the midnight canvas. Use each colour first for fills, strokes, large labels or emphasis only after its specific contrast pairing is measured. If a pairing fails, select a compliant foreground/background combination while preserving the brand role. Status must always include text or an icon as well as colour.
 
-These values are proposals, not an assertion of WCAG conformance. Before implementation, calculate contrast for every text/control pairing. If a pairing fails, change the foreground/background combination—not the meaning of the semantic token. Status must always include text or an icon as well as colour.
+Before code is merged, publish a contrast matrix for normal text, large text, controls, focus indicators and disabled states. Disabled controls must remain perceivable and must not be the only way to communicate an unavailable action.
 
 ### Spacing, shape and layout
 
@@ -549,10 +564,10 @@ Test every route at 360px, 390px, 768px, 1024px and 1440px.
 
 Do not implement all pages in one visual rewrite.
 
-1. Review and adjust the proposed palette and typography specimen.
-2. Approve shared tokens, navigation, button/input/card/status components.
-3. Create high-fidelity page specs/screens for Home, Event discovery, Event detail, Organizer workspace and Event editor first.
-4. Validate the design with narrow mobile and desktop layouts before coding.
+1. Implement the approved Modern Nightlife palette as role-based design tokens and complete the contrast matrix.
+2. Finalize the typography specimen and shared tokens, navigation, button/input/card/status components.
+3. Create high-fidelity page specs/screens for Home, Event discovery, Event detail, Organizer workspace and Event editor first; include both Events and Connect module identity in the shared shell.
+4. Validate narrow mobile and desktop layouts before coding.
 5. Implement one vertical slice at a time; add interaction tests for every algorithm in this document.
 6. Run visual regression, keyboard, reduced-motion, responsive and CI checks before merge.
 7. Update this blueprint when an approved backend contract or product decision changes.

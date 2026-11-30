@@ -35,6 +35,10 @@ Locked decisions:
 - Separate organizer workspace with its own operational layout and navigation.
 - Payments are a separate system and remain out of scope until the non-payment journeys are stable.
 
+## Brand and visual system
+
+The approved visual direction is **Modern Nightlife**: Midnight Ink (`#11101A`), Electric Violet (`#8B5CF6`), Pulse Coral (`#FF4D6D`), Neon Cyan (`#45D6D6`), Afterglow Amber (`#FFB84D`) and Warm Ivory (`#F5F1EA`). Events uses coral as its module accent; Connect uses cyan while retaining violet as the shared brand identity. See the [Product Design Blueprint](docs/PRODUCT_DESIGN_BLUEPRINT.md) for usage rules, accessibility requirements and motion guidance.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and set the API origin:
