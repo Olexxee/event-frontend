@@ -46,7 +46,7 @@ function ManagedEventCard({
         <div className="managed-event-actions">
           {!confirming ? <button className="button-secondary" type="button" onClick={() => setConfirming(event.id)}>Publish</button> : (
             <div className="publish-confirmation">
-              <p>Publishing makes this event publicly available if organizer approval, moderation, schedule and venue checks pass.</p>
+              <p>Publishing makes this event live according to its visibility settings if organizer approval, moderation, schedule and venue checks pass.</p>
               <button type="button" onClick={() => onPublish(event.id)} disabled={publishing}>{publishing ? "Publishing…" : "Confirm publish"}</button>
               <button className="button-secondary" type="button" onClick={() => setConfirming(null)} disabled={publishing}>Cancel</button>
             </div>
