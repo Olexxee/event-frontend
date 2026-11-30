@@ -11,7 +11,7 @@ React 19 + TypeScript frontend for the Events platform. The current working slic
 - Email verification and password recovery screens wired to the identity API.
 - Protected organizer workspace with organization listing and creation.
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
-- Organization context switching and managed event listing are implemented for active owner/admin memberships. Draft publishing is routed through the backend's organizer approval, moderation, schedule and venue checks. Event draft creation and editing remain outstanding.
+- Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates.
 - Vybe and Connect remain placeholders. Payments and checkout are deliberately excluded from this delivery.
 
 ## Stack
@@ -74,14 +74,20 @@ CI runs the same test, typecheck and build checks on pull requests and pushes to
 
 The browser keeps access tokens in memory only. Refresh tokens are held in an HttpOnly cookie and are not copied into localStorage or sessionStorage. A confirmed unauthorized response clears the client session. Network failures and server errors are treated as service unavailability, not proof that the user is signed out; the user can retry session restoration.
 
-## Organizer onboarding API
+## Organizer and event management APIs
 
 - List organizations: `GET /api/v1/organizations`
 - Create an organization: `POST /api/v1/organizations`
-- List your applications: `GET /api/v1/organizer-applications/mine`
-- Submit an application: `POST /api/v1/organizer-applications`
+- List your organizer applications: `GET /api/v1/organizer-applications/mine`
+- Submit an organizer application: `POST /api/v1/organizer-applications`
+- List active event categories: `GET /api/v1/event-categories`
+- List managed events: `GET /api/v1/organizations/:organizationId/events`
+- Create an event draft: `POST /api/v1/events`
+- Read a managed event: `GET /api/v1/managed/events/:id`
+- Update a draft: `PUT /api/v1/managed/events/:id`
+- Publish a draft: `POST /api/v1/managed/events/:id/publish`
 
-Creating an organization makes the signed-in user its owner; it does not grant organizer approval. Only an active owner can apply. The application requires a 20–2,000 character description; a website URL is optional. The backend remains authoritative for duplicate applications, membership and approval. Event publishing still requires an approved organizer application and a publishable event.
+Creating an organization makes the signed-in user its owner; it does not grant organizer approval. Only an active owner can apply. The application requires a 20–2,000 character description; a website URL is optional. Event schedules are entered in the event's IANA timezone (default `Africa/Lagos`) and converted to UTC before submission. The backend remains authoritative for membership, duplicate applications, draft editability, moderation and publishing eligibility. Publishing requires an approved organizer application, clear moderation, valid schedules and a venue for in-person/hybrid events.
 
 ## Engineering rules
 

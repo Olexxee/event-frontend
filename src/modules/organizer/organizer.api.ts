@@ -127,3 +127,49 @@ export async function publishManagedEvent(accessToken: string, eventId: string) 
   );
   return response.data.event;
 }
+
+export type EventCategory = { id: string; slug: string; name: string };
+
+export type EventDraftInput = {
+  categoryId: string;
+  title: string;
+  slug: string;
+  summary: string;
+  description: string;
+  format: "IN_PERSON" | "ONLINE" | "HYBRID";
+  visibility: "PUBLIC" | "UNLISTED" | "INVITATION_ONLY";
+  accessPolicy: "OPEN" | "APPROVAL_REQUIRED" | "INVITATION_ONLY";
+  experienceLevel: "STANDARD" | "PREMIUM" | null;
+  timezone: string;
+  schedules: { startsAt: string; endsAt: string; label?: string }[];
+  venue?: {
+    displayName?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    exactAddress?: string;
+    accessInstructions?: string;
+    privateUrl?: string;
+  };
+};
+
+export async function getEventCategories() {
+  const response = await apiRequest<ApiEnvelope<{ categories: EventCategory[] }>>("/event-categories");
+  return response.data.categories;
+}
+
+export async function createEventDraft(accessToken: string, organizationId: string, input: EventDraftInput) {
+  const response = await apiRequest<ApiEnvelope<{ event: ManagedEvent }>>(
+    "/events",
+    { method: "POST", accessToken, body: { organizationId, ...input } },
+  );
+  return response.data.event;
+}
+
+export async function updateEventDraft(accessToken: string, eventId: string, input: EventDraftInput) {
+  const response = await apiRequest<ApiEnvelope<{ event: ManagedEvent }>>(
+    `/managed/events/${encodeURIComponent(eventId)}`,
+    { method: "PUT", accessToken, body: input },
+  );
+  return response.data.event;
+}
