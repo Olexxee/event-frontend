@@ -47,7 +47,7 @@ cp .env.example .env
 Requires Node.js 22 or newer.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
