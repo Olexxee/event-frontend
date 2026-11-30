@@ -99,7 +99,10 @@ export function OrganizerOverviewPage() {
             {organizations.data.map((organization) => (
               <article className="organizer-organization-card" key={organization.id}>
                 <div><h3>{organization.name}</h3><p>{organization.slug}</p></div>
-                <OrganizationRole organization={organization} />
+                <div className="organization-card-actions">
+                  <OrganizationRole organization={organization} />
+                  {(organization.memberships[0]?.role === "OWNER" || organization.memberships[0]?.role === "ADMIN") && <Link className="manage-organization-link" to={`/organizer/${organization.id}`}>Manage events ↗</Link>}
+                </div>
               </article>
             ))}
           </div>

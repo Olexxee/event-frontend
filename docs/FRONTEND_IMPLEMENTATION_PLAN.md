@@ -30,7 +30,7 @@
 | Public event details | Initial slice implemented | Timezone/access-state edge-case coverage |
 | Browser identity | Initial slice implemented | Broader refresh, concurrency and sign-out integration tests |
 | Email verification and password recovery | UI/API integration implemented | End-to-end coverage and production email verification |
-| Organizer workspace | Initial onboarding slice implemented | Organization context switching and event operations |
+| Organizer workspace | Organization onboarding, context selection, managed event list and publish action implemented | Event draft creation/editing and broader integration coverage |
 | Vybe | Placeholder | Staged scope definition and implementation |
 | Connect | Placeholder | Product scope and privacy/moderation decisions |
 | Payments | Deferred | Separate payment-system integration phase |
@@ -89,18 +89,18 @@ Remaining work:
 
 **Status:** Initial onboarding slice implemented; event operations remain.
 
-Delivered in the current frontend slice:
+Delivered in the current frontend slices:
 - Protected organizer workspace routes with sign-in return navigation.
-- List and create organizations through the authenticated backend endpoints.
-- Submit lightweight organizer applications for organizations the user owns.
-- Display application status and decision reasons.
+- List and create organizations through authenticated backend endpoints.
+- Submit lightweight organizer applications for organizations the user owns and display status/decision reasons.
+- Select active organization through a URL-based workspace context.
+- List managed events for active owner/admin memberships.
+- Publish draft events through the backend, with explicit confirmation and visible backend validation failures.
 - Keep organization ownership separate from organizer approval and event publishing.
 
 Remaining scope:
-- Organization context switching and explicit active-organization selection.
-- Event draft list, creation and editing using existing backend endpoints.
-- Publish action only when the backend confirms organizer approval and event eligibility.
-- Broader application integration tests and edge-case coverage.
+- Event draft creation and editing using existing backend endpoints.
+- Broader application and event-management integration tests and edge-case coverage.
 
 Acceptance:
 - A user can apply for organizer status through the backend-supported flow.

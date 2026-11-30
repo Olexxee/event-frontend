@@ -11,7 +11,7 @@ React 19 + TypeScript frontend for the Events platform. The current working slic
 - Email verification and password recovery screens wired to the identity API.
 - Protected organizer workspace with organization listing and creation.
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
-- Event draft creation, editing and publishing are not yet implemented in the frontend. Backend approval and event eligibility remain authoritative.
+- Organization context switching and managed event listing are implemented for active owner/admin memberships. Draft publishing is routed through the backend's organizer approval, moderation, schedule and venue checks. Event draft creation and editing remain outstanding.
 - Vybe and Connect remain placeholders. Payments and checkout are deliberately excluded from this delivery.
 
 ## Stack
