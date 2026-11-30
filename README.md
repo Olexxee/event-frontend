@@ -27,6 +27,7 @@ React 19 + TypeScript frontend for the Events platform. The current working slic
 
 - [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md) — layering, module boundaries, navigation, discovery, privacy and quality rules.
 - [Frontend implementation plan](docs/FRONTEND_IMPLEMENTATION_PLAN.md) — delivery phases, current implementation status and acceptance criteria.
+- [Product design blueprint](docs/PRODUCT_DESIGN_BLUEPRINT.md) — page-by-page layouts, interaction algorithms, visual tokens, motion, responsive behaviour and accessibility acceptance.
 
 Locked decisions:
 - Hybrid navigation: shared platform navigation plus module-specific navigation.

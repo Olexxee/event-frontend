@@ -1,0 +1,570 @@
+# Events Platform — Product Design & Interaction Blueprint
+
+**Status:** Design baseline for review; implementation must follow this document after approval  
+**Last updated:** 2026-11-30  
+**Applies to:** `Olexxee/event-frontend`
+
+This document is the single source of truth for page hierarchy, visual rules, interaction behaviour, system states, responsive behaviour and motion. It describes the current route set and separates shipped capability from future module scope. It does not authorize new backend capabilities.
+
+## 1. Product and design principles
+
+Events is a platform for discovering and organizing real-world experiences. It is not a generic social network. The consumer experience should make it easy to find something worth attending; the organizer experience should make event operations understandable and trustworthy.
+
+Design priorities, in order:
+
+1. **Clarity before decoration.** A user must understand what a page is for and what the primary action will do.
+2. **Content before chrome.** Event title, date, location, access and organizer context outrank decorative elements.
+3. **One primary action per page state.** Secondary actions must not compete visually.
+4. **Honest system states.** Never imply an event is bookable, a user is signed out, an organizer is approved or a payment is complete unless the backend confirms it.
+5. **Progressive complexity.** Keep discovery simple; expose operational detail only inside the organizer workspace.
+6. **Mobile is a first-class layout.** Forms, filters, date/time entry and navigation must be usable at narrow widths and on touch devices.
+7. **Motion explains state.** Motion is used for hierarchy, feedback and continuity—not to make every element move.
+
+## 2. Visual direction and design tokens
+
+### Proposed visual direction
+
+Use a **dark editorial / contemporary culture** direction: graphite surfaces, warm off-white typography, a controlled acid-lime action colour and real event imagery only where the API supplies a legitimate asset. The current graphite/lime direction is retained as a starting point rather than replaced without evidence.
+
+Avoid:
+- Generic purple/blue SaaS gradients.
+- Glass effects on every card.
+- Excessive pills, nested borders and giant rounded cards.
+- Stock photography that falsely represents a real event or venue.
+- Neon colour as the background for large surfaces.
+- Dense dashboard chrome on consumer pages.
+
+### Typography proposal
+
+The typography picker was used to prepare this editable specimen:
+
+| Role | Proposed family | Use |
+| --- | --- | --- |
+| Display/headings | Bricolage Grotesque 700 | Home hero, page titles, key section headings |
+| Body/UI | Plus Jakarta Sans 400–600 | Paragraphs, forms, controls, navigation |
+| Utility/accent | DM Mono 500 | Dates, times, compact metadata, IDs and technical labels |
+
+Use a small type scale: display, H1, H2, H3, body, supporting, metadata. Do not use the mono face for paragraphs. Keep heading widths wide enough to avoid awkward wrapping.
+
+### Colour proposal
+
+The editable palette picker was seeded with the existing direction and semantic colours:
+
+| Token | Proposed value | Purpose |
+| --- | --- | --- |
+| `canvas` | `#101216` | App background |
+| `surface` | `#191C23` | Cards, forms, panels |
+| `surface-raised` | `#20242D` | Elevated sections and selected surfaces |
+| `text-primary` | `#F4F3EF` | Main text |
+| `text-muted` | `#A5A8B1` | Secondary text |
+| `action-primary` | `#C6F36B` | Primary CTA and active navigation |
+| `status-danger` | `#FF9B9B` | Error, rejected, cancelled |
+| `status-warning` | `#F2CA75` | Needs attention / more information |
+| `status-success` | `#79C7B8` | Confirmed success |
+| `status-info` | `#8FB6FF` | Informational state |
+
+These values are proposals, not an assertion of WCAG conformance. Before implementation, calculate contrast for every text/control pairing. If a pairing fails, change the foreground/background combination—not the meaning of the semantic token. Status must always include text or an icon as well as colour.
+
+### Spacing, shape and layout
+
+- Use a 4px base spacing scale: 4, 8, 12, 16, 24, 32, 48, 64.
+- Main content max width: 1160–1240px; reading width: 640–760px; organizer forms: 760–900px.
+- Card radius: 12–16px; form/control radius: 8–10px; pills reserved for compact status or tags.
+- Prefer thin, low-contrast separators over heavy shadows.
+- Consumer pages use editorial layouts; organizer pages use structured operational layouts.
+- Event imagery, when supported by the backend, uses a consistent 16:9 crop. Until then, use typography and category treatments; do not fabricate event cover images.
+
+## 3. Navigation and shared components
+
+### Consumer shell
+
+Desktop:
+- Left: Events wordmark.
+- Centre: Events, Vybe, Connect.
+- Right: Organizer workspace and account/sign-in.
+- Current module and current page must be distinguishable without relying only on colour.
+
+Mobile:
+- Keep the wordmark and account action visible.
+- Collapse module links into an accessible menu/drawer; close it after navigation, Escape, or explicit close.
+- Do not squeeze all desktop links into a second crowded header row.
+- Organizer navigation stays inside the separate organizer shell.
+
+### Organizer shell
+
+- Distinct workspace header with a clear return-to-platform action.
+- Organization context and organization switcher are visible in the workspace.
+- Workspace navigation is contextual: Events, Create event, Applications/organization status.
+- On mobile, sidebar becomes a horizontally scrollable, keyboard-accessible sub-navigation; active item remains visible.
+- Only expose actions supported by the user's active membership and backend policy.
+
+### Shared component contracts
+
+- **Button:** primary, secondary, quiet, destructive. Disabled and pending states must retain readable text. Press feedback is subtle.
+- **Text field:** visible label, optional helper, field-level error, disabled/read-only state and focus ring.
+- **Status badge:** text label + semantic colour; never colour alone.
+- **Card/list row:** clear title, key metadata, one primary action.
+- **Empty state:** explain why it is empty and give the next valid action.
+- **Error state:** explain what failed and offer retry only when retry can help.
+- **Skeleton:** reserve final layout dimensions; no layout shift.
+- **Confirmation:** required for irreversible or externally visible actions such as publish/sign out where appropriate. Do not use confirmation for harmless navigation.
+
+## 4. Global interaction algorithms
+
+### 4.1 Request state machine
+
+Every data-backed screen uses the same states:
+
+`idle → loading → success | empty | error`
+
+- Initial load: show skeletons matching the final content shape.
+- Background refresh: retain current content and show a small non-blocking refresh indicator.
+- Error: retain safe cached content if available; show an inline error and retry.
+- Retry: repeat the same request with the same filters/context; do not silently clear the user's inputs.
+- Mutation: `idle → validating → pending → success | error`. Disable only the submitted action, prevent duplicate submission, preserve entered values on failure and map backend validation errors to the relevant field or form.
+
+### 4.2 URL and navigation state
+
+- Shareable state belongs in the URL: discovery filters, selected organization and event/editor route.
+- Local transient state belongs in the component: open menu, confirmation dialog, unsaved input before submission.
+- Back/forward navigation must restore URL-driven filters and route context.
+- Preserve a safe internal return path after sign-in; reject external URLs and malformed paths.
+- If an editor is dirty, intercept internal navigation and ask whether to discard or stay. Never silently discard a draft.
+
+### 4.3 Authentication and authorization
+
+- Session restoration: loading → authenticated, anonymous (confirmed invalid/expired refresh) or unavailable (network/5xx). Unavailable is not anonymous.
+- Protected route: loading shows a restoration state; unavailable shows retry; anonymous redirects to sign-in with a safe return path; authenticated continues.
+- Frontend route guards improve UX only. Backend authorization remains the security boundary.
+- On 401 from an authenticated API call, attempt the shared refresh flow once; if refresh is confirmed invalid, clear auth and route to sign-in. Do not loop retries.
+- On network/5xx, retain the current session state and show service unavailable.
+- On logout, call backend first; only clear local session and user-scoped query cache according to the established logout contract. If server logout fails, explain that the session could not be securely ended and offer retry.
+
+### 4.4 Forms and validation
+
+- Validate required fields and obvious format constraints before sending.
+- Backend remains authoritative for ownership, eligibility, duplicates, moderation, policy and domain validation.
+- Map backend field errors to fields; otherwise show a form-level error.
+- Do not clear the form after a failed request.
+- Prevent double-submit; retain entered data while pending.
+- Use explicit labels and helper text; never use placeholder text as the only label.
+
+### 4.5 Motion system
+
+Use a restrained motion scale. Durations below are starting values and should be tuned against real devices:
+
+| Motion | Timing | Behaviour |
+| --- | ---: | --- |
+| Hover/focus feedback | 120–180ms | Colour/border and 1–2px lift; no layout shift |
+| Button press | 80–120ms | Scale to 0.98, then spring/return |
+| Menu/drawer | 180–240ms | Opacity + translate; focus enters and returns correctly |
+| Dialog | 160–220ms | Backdrop fade + panel scale/translate |
+| Page route | 140–200ms | Very subtle opacity/translate; no delayed navigation |
+| List entry | 160–220ms | Small stagger only for a short initial batch |
+| Skeleton | 1.2–1.8s loop | Low-contrast shimmer; disable under reduced motion |
+
+Motion rules:
+- Animate transform and opacity; avoid animating layout dimensions.
+- Respect `prefers-reduced-motion`: remove parallax, stagger, smooth scrolling and non-essential transitions.
+- No autoplay video/audio, no infinite marquee, no scroll-jacking.
+- No pinned or scrubbed sections inside forms, account pages, organizer tools or event details.
+- Use a cinematic scroll sequence only on the home/brand story if a real visual narrative is supplied and performance testing passes. Do not add GSAP just to animate buttons; CSS is enough for micro-interactions. Add a motion library only for a specific, approved interaction that cannot be maintained cleanly with CSS.
+- Animation must never delay a control becoming usable or conceal important status changes.
+
+## 5. Page-by-page blueprint
+
+### 5.1 Home — `/`
+
+**Goal:** Explain the platform and direct people to event discovery. Events is the active product; Vybe is staged; Connect is deferred.
+
+**Layout**
+1. Consumer navigation.
+2. Wide editorial hero: short headline, one-sentence explanation, primary “Explore events” CTA and secondary “Organize an event” CTA.
+3. Featured discovery entry point or curated event preview only when real event data is available.
+4. Three module panels: Events (active), Vybe (staged), Connect (later). Each panel states what works today.
+5. Footer with concise platform links.
+
+**Interactions**
+- Explore events → `/events`.
+- Organize an event → `/organizer`; unauthenticated users go through sign-in and return.
+- Events panel → `/events`.
+- Vybe/Connect panels → their honest staged/deferred landing state; no fake product functionality.
+- If a featured-events API is added, load a small server-selected set; do not fetch every event or invent client ranking.
+
+**Motion**
+- One restrained hero reveal on first view.
+- CTA press feedback.
+- Module panels reveal as they enter the viewport, once; reduced-motion users see static content.
+- No pinned hero, forced horizontal scroll or autoplay.
+
+**Responsive**
+- Desktop: wide editorial hero with strong whitespace and a clear CTA pair.
+- Mobile: one-column hero and module stack; primary CTA full width; no decorative floating elements that obscure text.
+
+### 5.2 Event discovery — `/events`
+
+**Goal:** Find relevant public events quickly using supported filters.
+
+**Layout**
+1. Page heading and short description.
+2. Search input.
+3. City input/select and category select.
+4. Applied-filter summary with clear-all action.
+5. Event results list/grid with title, category, first schedule, city/format and organizer.
+6. Load-more affordance and result/end-of-list state.
+
+**Interactions / algorithm**
+1. Parse `search`, `city`, `category` from URL on entry.
+2. Normalize text by trimming whitespace; do not silently alter user wording beyond normalization.
+3. Search input is debounced (300ms); city/category apply on submit or explicit selection. The URL is the canonical filter state.
+4. When any filter changes, reset the cursor and replace the old result set; never append results from a previous filter.
+5. Query key includes normalized filters. Request the first page; append only when `nextCursor` exists.
+6. Deduplicate appended items by event ID; stop when cursor is null. Disable load-more while fetching.
+7. Empty result: show applied filters and a clear-filters action. Error: retain filters and offer retry.
+8. Opening a card navigates to `/events/:eventId`; browser back restores filter state.
+9. Manual city selection is the reliable default. Device geolocation is optional and must ask permission only after a user action; denial falls back to manual city entry. Do not claim distance sorting until backend supports it.
+
+**Motion**
+- Filter panel expands/collapses only when needed.
+- Result refresh uses skeletons or subtle content replacement; avoid animating the entire grid.
+- Card hover: small lift/border emphasis; no card tilt.
+
+**Responsive**
+- Mobile filters stack and use full-width controls.
+- Results are one column; desktop can use two columns, three only when card width remains readable.
+- Load more is a full-width touch target on mobile.
+
+### 5.3 Public event detail — `/events/:eventId`
+
+**Goal:** Give enough trustworthy information for a user to decide whether the event is relevant.
+
+**Layout**
+1. Back-to-results link.
+2. Event title, category, organizer and access/visibility labels.
+3. Primary schedule with timezone clearly stated; additional sessions in chronological order.
+4. Format and public venue summary (city/region only when returned by public API).
+5. Full description.
+6. Access-policy notice.
+
+**Interactions / algorithm**
+- Fetch by event ID; loading skeleton, not-found state, service-error retry.
+- Format all schedule times with the event's IANA timezone. Never rely on the browser's local timezone without labelling it.
+- Sort schedules by start time for display, preserving labels.
+- Only display venue fields present in the public event response. Never expose exact address, private URL or access instructions from managed-event data.
+- Access policy is explanatory: OPEN, approval required or invitation-only. Do not show a registration/booking CTA until a registration endpoint and policy flow exist.
+- Back returns to discovery with previous URL filters.
+
+**Motion**
+- Minimal: detail content fades in as a single group; schedule rows do not stagger individually.
+- No scroll-triggered parallax on event details.
+
+### 5.4 Sign in — `/login`
+
+**Goal:** Authenticate an existing account without losing the destination that required sign-in.
+
+**Layout**
+- Focused form column with email, password, submit, password recovery and register links.
+- Small trust note explaining the HttpOnly refresh-cookie model only if it remains useful to users; avoid exposing implementation detail as primary content.
+
+**Interactions / algorithm**
+1. Validate email shape and required password.
+2. Disable submit and show pending text.
+3. Call login once; map credential/validation errors without exposing sensitive account existence.
+4. On success, navigate to safe internal return path; otherwise `/account`.
+5. On network/5xx, preserve fields and show retry.
+6. If already authenticated, redirect to account or safe return destination.
+7. Password visibility toggle must not clear the password or change form submission semantics.
+
+**Motion:** focused form entrance; field focus ring; no shake animation for errors. Error text appears adjacent to the form and is announced.
+
+### 5.5 Register — `/register`
+
+**Goal:** Create an account with minimal friction.
+
+**Layout**
+- Display name (optional if backend allows), email, password, password guidance, submit and sign-in link.
+- Do not request phone, address, identity documents or unnecessary profile fields.
+
+**Interactions / algorithm**
+1. Validate email, password minimum (12 characters per current UI/backend contract) and display name length.
+2. Prevent duplicate submit.
+3. Submit registration; preserve form on failure.
+4. On success, show the correct verification next step. Do not imply email is verified until backend confirms.
+5. Keep sign-in and registration routes linked without losing safe navigation intent.
+
+**Motion:** same form system as login; success state replaces the form without a celebratory full-screen animation.
+
+### 5.6 Account — `/account`
+
+**Goal:** Show basic account and verification state; allow secure sign-out.
+
+**Layout**
+- Display name, email, account status, email verification status.
+- Verification notice/action when unverified.
+- Sign-out action.
+
+**Interactions / algorithm**
+- Loading/unavailable/anonymous states follow the global auth state machine.
+- Resend verification calls the backend request endpoint; always show neutral eligibility-safe copy.
+- Disable resend while pending; show success or retryable error.
+- Sign-out pending disables the button. On confirmed success, clear session and user-scoped cached data, then route home. On failure, keep the user informed and allow retry.
+- No profile-edit UI until a profile-update backend contract exists.
+
+**Motion:** status changes fade; no animated counters or decorative dashboard metrics.
+
+### 5.7 Verify email — `/verify-email?token=…`
+
+**Goal:** Verify the address using a one-time token.
+
+**Layout**
+- One clear heading, explanatory status, primary verify action, and continue-to-account link on success.
+
+**Interactions / algorithm**
+1. Read token from URL. Missing token immediately shows invalid-link state.
+2. Do not auto-submit repeatedly on rerender. Submit once per explicit action (or a guarded one-time effect if product chooses auto-verify).
+3. Pending disables the action.
+4. Backend success → verified state and continue link.
+5. Expired/invalid token → clear explanation and route back to sign-in/account recovery guidance; never claim success.
+6. Network/5xx → retry action; retain token in memory/URL only as required for this flow.
+
+**Motion:** small status icon transition; no confetti.
+
+### 5.8 Forgot password — `/forgot-password`
+
+**Goal:** Start account recovery without revealing whether an email exists.
+
+**Layout:** single email field, submit, neutral post-submit message, back-to-sign-in link.
+
+**Interactions / algorithm**
+- Validate email shape.
+- Submit once; disable while pending.
+- For every accepted response, show the same neutral “if an eligible account exists” message.
+- Do not distinguish unknown email from known email in UI.
+- Network/5xx shows retryable service error and preserves the address.
+
+**Motion:** form-to-confirmation crossfade; no countdown timer.
+
+### 5.9 Reset password — `/reset-password?token=…`
+
+**Goal:** Set a new password using a valid reset token.
+
+**Layout:** new password, confirmation, password guidance, update action.
+
+**Interactions / algorithm**
+- Missing token prevents submit and displays invalid-link state.
+- Validate password minimum and exact match before request.
+- Submit token + new password once.
+- On success, display confirmation that existing sessions were invalidated (only if backend guarantees this), then sign-in link.
+- On invalid/expired token, show backend error and a route back to forgot password.
+- Preserve values only during the current page session; never persist passwords to storage.
+
+**Motion:** success state replaces form; no animation that hides the status.
+
+### 5.10 Organizer overview — `/organizer`
+
+**Goal:** Help a signed-in user find or create an organization and understand the next organizer step.
+
+**Layout**
+1. Workspace heading and explanation.
+2. Organization list with name, slug and membership role.
+3. Empty state with create-organization form.
+4. Create organization panel.
+5. Clear next step to organizer applications.
+
+**Interactions / algorithm**
+- Require authenticated session.
+- Load organizations; on error preserve context and offer retry.
+- Create organization validates name (minimum 2 characters and backend max); submit once.
+- On success invalidate organization query and show the new organization with OWNER role.
+- Do not infer organizer approval from OWNER role.
+- Selecting an organization opens its workspace only for owner/admin; a member sees a permission explanation and cannot use event-management actions.
+
+**Motion:** organization rows enter with a short opacity/translate; create form expands in place; avoid modal for a simple form.
+
+### 5.11 Organizer applications — `/organizer/applications`
+
+**Goal:** Submit and track an organizer application for an organization the user owns.
+
+**Layout**
+- Page explanation.
+- One application card per organization.
+- Card shows role, current status, submission date and decision reason.
+- Application form inline or in a focused dialog: description (20–2,000 characters), optional website (HTTP/HTTPS).
+
+**Interactions / algorithm**
+1. Load organizations and current user's applications in parallel.
+2. Match application to organization by organization ID.
+3. Only active OWNER can submit; non-owner gets a clear role explanation.
+4. Existing active application blocks duplicate submit; show current status.
+5. Approved/suspended/revoked states do not expose a new-application action.
+6. Rejected/withdrawn states may expose resubmission only if backend contract permits it; backend remains authoritative.
+7. Validate description and optional URL client-side; submit once.
+8. On success invalidate application query and display returned status/date. On failure preserve form and show backend error.
+9. Decision reason is shown verbatim but safely rendered as text.
+
+**Motion:** form disclosure expands/collapses; status change uses a short fade. No progress meter implying approval probability.
+
+### 5.12 Organization workspace — `/organizer/:organizationId`
+
+**Goal:** Keep the user inside one organization context while managing its events.
+
+**Layout**
+- Organization name and role.
+- Organization switcher for memberships that can manage events.
+- Contextual navigation: Events, Create event, Organizer application status.
+- Main outlet for event operations.
+
+**Interactions / algorithm**
+1. Fetch memberships and resolve the URL organization ID.
+2. If absent, show not-found/not-a-member state; do not silently switch to another organization.
+3. If role is not OWNER/ADMIN, show permission state.
+4. Populate switcher only with memberships permitted by current backend role rules.
+5. Switching organization navigates to the selected organization's root. If editor is dirty, confirm discard before switching.
+6. Keep organization ID in the URL so refresh and browser history restore context.
+7. Backend must validate every action regardless of frontend role.
+
+**Motion:** switcher opens as a small menu; organization context changes with a subtle content fade. No full-screen transitions.
+
+### 5.13 Managed events — `/organizer/:organizationId` (workspace Events tab)
+
+**Goal:** Review event drafts and published event states, then take an allowed action.
+
+**Layout**
+- Page heading, organization context and Create event CTA.
+- Event list/card rows with title, status, format, category, schedule and city/venue summary.
+- Draft-only Edit and Publish actions.
+- Empty, loading, error and publish-failure states.
+
+**Interactions / algorithm**
+- Load events scoped to organization ID.
+- Do not combine events across organizations.
+- Display status from backend; status label is not inferred from publishedAt alone.
+- Edit action exists only for DRAFT events.
+- Publish action opens an explicit confirmation with the real consequences.
+- Confirm calls backend publish endpoint once; do not optimistically mark the event published.
+- On success invalidate the organization's managed-event query and show backend-returned status.
+- On failure keep draft visible and show the backend eligibility reason; never hide moderation or organizer approval blockers.
+- Future status filters must be URL-backed if they materially affect list state.
+
+**Motion:** row hover/focus feedback only. Confirmation panel expands in place. Published status updates with a restrained fade.
+
+### 5.14 Create event — `/organizer/:organizationId/events/new`
+
+**Goal:** Create a valid event draft, not publish it.
+
+**Layout**
+Use a single page with four clear sections and an optional anchored section index:
+1. Basic information: title, slug, category, summary, description.
+2. Access and format: in-person/online/hybrid, visibility, access policy, experience level.
+3. Schedule: IANA timezone and one or more labelled sessions.
+4. Venue: name, city, state, country, exact address, access instructions, private URL (only for non-online).
+
+Keep a persistent save-draft action on desktop; on mobile use a compact bottom action bar that does not cover form fields.
+
+**Interactions / algorithm**
+- Load active categories first; if none exist, explain that draft creation is blocked by configuration.
+- Generate slug from title until user manually edits slug; after manual edit, do not overwrite it.
+- Validate title (3+ chars), slug format, summary (10+), description (20+), category existence and at least one schedule.
+- Convert each wall-clock schedule using the selected IANA timezone; reject invalid/nonexistent local times and end <= start.
+- When timezone changes, explicitly warn that existing wall-clock values will be interpreted in the new timezone; do not silently shift or rewrite values.
+- Multiple schedules have stable IDs; adding/removing a schedule must not reorder unrelated inputs.
+- For ONLINE, hide physical venue fields and omit venue from payload.
+- For IN_PERSON/HYBRID, venue can be incomplete in a draft; publishing eligibility is checked separately by backend.
+- Validate optional private URL as HTTP/HTTPS.
+- Save creates a DRAFT only. On success navigate to that organization's event list and show the saved event.
+- On error retain all fields and identify the failing section.
+- Before leaving a dirty form, ask whether to discard; no silent loss.
+
+**Motion:** section navigation scrolls to a section without scroll-jacking; schedule add/remove uses a short height/opacity transition; reduced motion disables transitions.
+
+### 5.15 Edit event — `/organizer/:organizationId/events/:eventId/edit`
+
+**Goal:** Update an existing draft without changing its identity or losing its schedule/venue data.
+
+**Layout:** same structure as create, prefilled with the backend event, with “Editing draft” context and cancel/back action.
+
+**Interactions / algorithm**
+- Fetch managed event and verify returned organization ID matches route organization ID.
+- If event is not DRAFT, show read-only explanation and return link; do not render editable fields.
+- Hydrate date/time fields using event's own IANA timezone.
+- Preserve event ID, slug unless user explicitly changes it, and schedule IDs.
+- Apply same validation and timezone rules as create.
+- Submit update once; invalidate detail and organization event list on success.
+- On error preserve user edits; show field or section error.
+- Dirty-navigation protection applies.
+
+**Motion:** form appears after data is loaded; avoid animating individual fields on hydration.
+
+### 5.16 Vybe — `/vybe/*`
+
+**Status:** Staged module; exact operational scope is not yet locked.
+
+**Design boundary**
+- Use a separate experience/discovery visual language while sharing global tokens and navigation.
+- First design review must establish the actual service categories, provider model, location rules, availability source, enquiry/booking capability and cancellation/refund responsibilities.
+- Do not display availability, booking buttons, prices, provider ratings or service claims without corresponding backend data and policy.
+- Do not couple the staged launch to payments.
+- Until the product contract is approved, the route remains an honest “staged launch” page with a clear description—not a fake storefront.
+
+### 5.17 Connect — `/connect/*`
+
+**Status:** Deferred. The name does not authorize building another social network.
+
+Before design, define:
+- Core job-to-be-done and relationship model.
+- What profile data is visible and to whom.
+- Whether users can follow, message, join groups or only connect through event context.
+- Blocking, reporting, moderation, privacy and abuse-handling rules.
+- Notification and consent rules.
+
+Until those decisions exist, retain a transparent deferred-state page. Do not add fake profiles, empty chat screens or a social feed.
+
+### 5.18 Not found — `*`
+
+**Goal:** Recover navigation without blaming the user.
+
+**Layout:** concise message, primary link to Events, secondary link home.
+
+**Interactions:** back action uses browser history when safe; otherwise navigate to home. Do not expose internal route names or stack traces.
+
+**Motion:** none beyond normal route transition.
+
+## 6. Responsive and accessibility acceptance
+
+Test every route at 360px, 390px, 768px, 1024px and 1440px.
+
+- No horizontal overflow.
+- Controls have a recommended 44px touch target.
+- Forms remain usable at 200% zoom.
+- Every field has a visible label; errors are programmatically associated with fields.
+- Logical heading hierarchy and landmarks.
+- Full keyboard operation, visible focus and correct focus return after dialogs/drawers.
+- Contrast is measured for text, borders, controls and focus indicators.
+- Status never relies on colour alone.
+- Reduced-motion mode removes non-essential motion.
+- Loading, empty, error, success, permission-denied and unavailable states are designed—not left to browser defaults.
+- Test on a low-end Android device and a desktop browser; avoid blur-heavy effects and large animated surfaces.
+
+## 7. Design-to-implementation workflow
+
+Do not implement all pages in one visual rewrite.
+
+1. Review and adjust the proposed palette and typography specimen.
+2. Approve shared tokens, navigation, button/input/card/status components.
+3. Create high-fidelity page specs/screens for Home, Event discovery, Event detail, Organizer workspace and Event editor first.
+4. Validate the design with narrow mobile and desktop layouts before coding.
+5. Implement one vertical slice at a time; add interaction tests for every algorithm in this document.
+6. Run visual regression, keyboard, reduced-motion, responsive and CI checks before merge.
+7. Update this blueprint when an approved backend contract or product decision changes.
+
+### Definition of done for a page
+
+A page is not complete until:
+- Its purpose and primary action are obvious.
+- Desktop and mobile layouts are specified and tested.
+- Every interactive control has a written state/transition algorithm.
+- Loading, empty, error, success and permission states are covered.
+- Backend authorization and data visibility rules are respected.
+- Motion is purposeful, performant and reduced-motion safe.
+- Accessibility and keyboard behaviour are verified.
+- Automated tests cover the important interaction paths.
