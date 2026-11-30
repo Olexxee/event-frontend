@@ -68,3 +68,62 @@ export async function submitOrganizerApplication(
   );
   return response.data.application;
 }
+
+export type ManagedEventStatus =
+  | "DRAFT" | "PUBLISHED" | "SALES_PAUSED" | "ONGOING"
+  | "COMPLETED" | "POSTPONED" | "CANCELLED";
+
+export type ManagedEvent = {
+  id: string;
+  organizationId: string;
+  title: string;
+  slug: string;
+  summary: string;
+  description: string;
+  format: "IN_PERSON" | "ONLINE" | "HYBRID";
+  visibility: "PUBLIC" | "UNLISTED" | "INVITATION_ONLY";
+  accessPolicy: "OPEN" | "APPROVAL_REQUIRED" | "INVITATION_ONLY";
+  experienceLevel: "STANDARD" | "PREMIUM" | null;
+  timezone: string;
+  status: ManagedEventStatus;
+  moderationStatus: string;
+  publishedAt: string | null;
+  category: { id: string; slug: string; name: string };
+  schedules: { id: string; startsAt: string; endsAt: string; label: string | null; sortOrder: number }[];
+  venue: {
+    displayName: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    exactAddress: string | null;
+    accessInstructions: string | null;
+    privateUrl: string | null;
+  } | null;
+  organization: { id: string; name: string; slug: string; status: string };
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function getManagedEvents(accessToken: string, organizationId: string) {
+  const response = await apiRequest<ApiEnvelope<{ events: ManagedEvent[] }>>(
+    `/organizations/${encodeURIComponent(organizationId)}/events`,
+    { accessToken },
+  );
+  return response.data.events;
+}
+
+export async function getManagedEvent(accessToken: string, eventId: string) {
+  const response = await apiRequest<ApiEnvelope<{ event: ManagedEvent }>>(
+    `/managed/events/${encodeURIComponent(eventId)}`,
+    { accessToken },
+  );
+  return response.data.event;
+}
+
+export async function publishManagedEvent(accessToken: string, eventId: string) {
+  const response = await apiRequest<ApiEnvelope<{ event: ManagedEvent }>>(
+    `/managed/events/${encodeURIComponent(eventId)}/publish`,
+    { method: "POST", accessToken },
+  );
+  return response.data.event;
+}
