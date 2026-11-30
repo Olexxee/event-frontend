@@ -138,11 +138,16 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     try {
       const cleanTitle = title.trim();
       const cleanSlug = slug.trim();
+      const cleanSummary = summary.trim();
+      const cleanDescription = description.trim();
+      const cleanTimezone = timezone.trim();
+      if (cleanTitle.length < 3) throw new Error("Event title must contain at least 3 non-space characters.");
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) throw new Error("Use a lowercase URL slug with letters, numbers and single hyphens.");
-      if (!categoryId) throw new Error("Choose an event category.");
+      if (cleanSummary.length < 10) throw new Error("Event summary must contain at least 10 non-space characters.");
+      if (cleanDescription.length < 20) throw new Error("Event description must contain at least 20 non-space characters.");
+      if (!categories.data.some((category) => category.id === categoryId)) throw new Error("Choose an active event category.");
       if (schedules.length < 1) throw new Error("Add at least one event schedule.");
 
-      const cleanTimezone = timezone.trim();
       const normalizedSchedules = schedules.map((item, index) => {
         const startsAt = localDateTimeToIso(item.startsAtLocal, cleanTimezone);
         const endsAt = localDateTimeToIso(item.endsAtLocal, cleanTimezone);
@@ -166,8 +171,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         categoryId,
         title: cleanTitle,
         slug: cleanSlug,
-        summary: summary.trim(),
-        description: description.trim(),
+        summary: cleanSummary,
+        description: cleanDescription,
         format,
         visibility,
         accessPolicy,
