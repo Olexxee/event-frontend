@@ -189,7 +189,7 @@ export function EventDetailsPage() {
 
   const event = query.data;
   const from = (location.state as { from?: unknown } | null)?.from;
-  const backToDiscovery = typeof from === "string" && /^\\/events(?:\\?.*)?$/.test(from) ? from : "/events";
+  const backToDiscovery = typeof from === "string" && /^\/events(?:\?.*)?$/.test(from) ? from : "/events";
   const place = [event.venue?.displayName, event.venue?.city, event.venue?.state, event.venue?.country].filter(Boolean).join(" · ");
   const schedules = [...event.schedules].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 
