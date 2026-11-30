@@ -30,7 +30,7 @@
 | Public event details | Initial slice implemented | Timezone/access-state edge-case coverage |
 | Browser identity | Initial slice implemented | Broader refresh, concurrency and sign-out integration tests |
 | Email verification and password recovery | UI/API integration implemented | End-to-end coverage and production email verification |
-| Organizer workspace | Shell only | Organization onboarding, applications and operational workflows |
+| Organizer workspace | Initial onboarding slice implemented | Organization context switching and event operations |
 | Vybe | Placeholder | Staged scope definition and implementation |
 | Connect | Placeholder | Product scope and privacy/moderation decisions |
 | Payments | Deferred | Separate payment-system integration phase |
@@ -87,15 +87,20 @@ Remaining work:
 
 ## Phase 5 — Organizer onboarding and workspace
 
-**Status:** Workspace shell only. This is the next product implementation phase.
+**Status:** Initial onboarding slice implemented; event operations remain.
 
-Scope:
-- Organization discovery/creation and membership context using existing backend contracts.
-- Light organizer application flow; do not introduce excessive KYC or collect documents unless a documented risk/legal requirement exists.
-- Application status and review outcomes.
-- Organization switching for users with multiple memberships.
+Delivered in the current frontend slice:
+- Protected organizer workspace routes with sign-in return navigation.
+- List and create organizations through the authenticated backend endpoints.
+- Submit lightweight organizer applications for organizations the user owns.
+- Display application status and decision reasons.
+- Keep organization ownership separate from organizer approval and event publishing.
+
+Remaining scope:
+- Organization context switching and explicit active-organization selection.
 - Event draft list, creation and editing using existing backend endpoints.
 - Publish action only when the backend confirms organizer approval and event eligibility.
+- Broader application integration tests and edge-case coverage.
 
 Acceptance:
 - A user can apply for organizer status through the backend-supported flow.
@@ -123,4 +128,4 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-Start organizer onboarding as a separate focused PR. First verify the organization and organizer application API contracts against the backend, then implement the light application journey and its status view. Keep event creation/publishing in a subsequent slice.
+Implement the organizer event-management slice: organization context selection, managed draft event listing, draft creation and editing. Keep publishing as a separate gated action that surfaces backend approval/moderation failures accurately.
