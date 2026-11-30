@@ -13,8 +13,8 @@ import {
   type Organization,
 } from "./organizer.api";
 
-const organizationsKey = ["my-organizations"] as const;
-const applicationsKey = ["my-organizer-applications"] as const;
+const organizationsKey = (userId: string) => ["my-organizations", userId] as const;
+const applicationsKey = (userId: string) => ["my-organizer-applications", userId] as const;
 
 function queryErrorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : "The request could not be completed. Try again.";
@@ -45,11 +45,12 @@ function OrganizationRole({ organization }: { organization: Organization }) {
 export function OrganizerOverviewPage() {
   const auth = useAuth();
   const accessToken = auth.status === "authenticated" ? auth.accessToken : null;
+  const userId = auth.status === "authenticated" ? auth.user.id : "";
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
 
   const organizations = useQuery({
-    queryKey: organizationsKey,
+    queryKey: organizationsKey(userId),
     queryFn: () => {
       if (!accessToken) throw new Error("Sign in to view your organizations.");
       return getMyOrganizations(accessToken);
@@ -64,7 +65,7 @@ export function OrganizerOverviewPage() {
     },
     onSuccess: async () => {
       setName("");
-      await queryClient.invalidateQueries({ queryKey: organizationsKey });
+      await queryClient.invalidateQueries({ queryKey: organizationsKey(userId) });
     },
   });
 
@@ -196,7 +197,7 @@ function ApplicationCard({
         <p className="organizer-approved-note">This organization has organizer approval. Event publishing is still subject to backend event eligibility and moderation rules.</p>
       )}
 
-      {isOwner && expanded && (
+      {isOwner && mayApply && expanded && (
         <form className="organizer-form application-form" onSubmit={submit}>
           <label>What does your organization organize?<textarea value={message} onChange={(event) => setMessage(event.target.value)} required minLength={20} maxLength={2000} rows={5} placeholder="Tell us about the events or experiences your organization plans to organize." /></label>
           <label>Organization website <span className="optional-label">Optional</span><input type="url" value={websiteUrl} onChange={(event) => setWebsiteUrl(event.target.value)} maxLength={500} placeholder="https://example.com" /></label>
@@ -225,7 +226,7 @@ export function OrganizerApplicationsPage() {
     enabled: Boolean(accessToken),
   });
   const applications = useQuery({
-    queryKey: applicationsKey,
+    queryKey: applicationsKey(userId),
     queryFn: () => {
       if (!accessToken) throw new Error("Sign in to view organizer applications.");
       return getMyOrganizerApplications(accessToken);
@@ -238,7 +239,7 @@ export function OrganizerApplicationsPage() {
       return submitOrganizerApplication(accessToken, input);
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: applicationsKey });
+      await queryClient.invalidateQueries({ queryKey: applicationsKey(userId) });
     },
   });
 
