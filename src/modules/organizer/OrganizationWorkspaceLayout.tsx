@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet, useNavigate, useParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getMyOrganizations } from "./organizer.api";
@@ -20,15 +20,15 @@ export function OrganizationWorkspaceLayout() {
     enabled: Boolean(accessToken),
   });
 
-  if (organizations.isPending) return <p className="state-message">Loading organization workspace…</p>;
+  if (organizations.isPending) return <div className="workspace-state"><span className="loading-orbit" /><p>Loading organization workspace…</p></div>;
   if (organizations.isError) {
     const message = organizations.error instanceof ApiError ? organizations.error.message : "Your organizations could not be loaded.";
-    return <section className="state-panel"><h1>Organization workspace unavailable</h1><p>{message}</p><button type="button" onClick={() => void organizations.refetch()}>Try again</button></section>;
+    return <section className="state-panel workspace-state-panel"><p className="eyebrow">WORKSPACE UNAVAILABLE</p><h1>We couldn't load your organization.</h1><p>{message}</p><button type="button" onClick={() => void organizations.refetch()}>Try again</button></section>;
   }
 
   const organization = organizations.data.find((item) => item.id === organizationId);
   if (!organization) {
-    return <section className="state-panel"><h1>Organization not found</h1><p>This organization is not available under your active memberships.</p><Link to="/organizer">Back to organizations</Link></section>;
+    return <section className="state-panel workspace-state-panel"><p className="eyebrow">NO ACCESS</p><h1>Organization not found.</h1><p>This organization is not available under your active memberships.</p><Link to="/organizer">Back to organizations</Link></section>;
   }
 
   const role = organization.memberships[0]?.role;
@@ -38,22 +38,29 @@ export function OrganizationWorkspaceLayout() {
     return membershipRole === "OWNER" || membershipRole === "ADMIN";
   });
   if (!canManageEvents) {
-    return <section className="state-panel"><h1>Event management is restricted</h1><p>You are a member of {organization.name}, but event management requires an active owner or admin membership.</p><Link to="/organizer">Choose another organization</Link></section>;
+    return <section className="state-panel workspace-state-panel"><p className="eyebrow">ACCESS RESTRICTED</p><h1>Event management isn't available to this role.</h1><p>You are a member of {organization.name}, but event management requires an active owner or admin membership.</p><Link to="/organizer">Choose another organization</Link></section>;
   }
 
   return (
     <section className="organization-workspace">
       <header className="organization-context-header">
-        <div><p className="eyebrow">ACTIVE ORGANIZATION</p><h1>{organization.name}</h1></div>
-        <label>Switch organization<select value={organization.id} onChange={(event) => navigate(`/organizer/${encodeURIComponent(event.target.value)}`)}>{manageableOrganizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <div className="organization-context-main">
+          <p className="eyebrow">MANAGING ORGANIZATION</p>
+          <div className="organization-title-row"><h1>{organization.name}</h1><span className="organization-role-badge">{role}</span></div>
+          <p className="organization-context-subtitle">Your event operations workspace</p>
+        </div>
+        <label className="organization-switcher">Switch organization
+          <select value={organization.id} onChange={(event) => navigate(`/organizer/${encodeURIComponent(event.target.value)}`)}>
+            {manageableOrganizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
       </header>
       <nav className="organization-subnav" aria-label="Organization workspace navigation">
-        <Link to={`/organizer/${organization.id}`}>Events</Link>
-        <Link to={`/organizer/${organization.id}/events/new`}>Create event</Link>
-        <Link to="/organizer/applications">Organizer applications</Link>
+        <NavLink end to={`/organizer/${organization.id}`} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>Events</NavLink>
+        <NavLink to={`/organizer/${organization.id}/events/new`} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>Create event <span aria-hidden="true">＋</span></NavLink>
+        <NavLink to="/organizer/applications" className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>Organizer applications</NavLink>
       </nav>
       <Outlet context={{ organization }} />
     </section>
   );
 }
-
