@@ -30,7 +30,7 @@
 | Public event details | Initial slice implemented | Timezone/access-state edge-case coverage |
 | Browser identity | Initial slice implemented | Broader refresh, concurrency and sign-out integration tests |
 | Email verification and password recovery | UI/API integration implemented | End-to-end coverage and production email verification |
-| Organizer workspace | Organization onboarding, context selection, managed event list and publish action implemented | Event draft creation/editing and broader integration coverage |
+| Organizer workspace | Organization onboarding, context selection, event draft create/edit and gated publishing implemented | Post-publication attendee operations and broader integration coverage |
 | Vybe | Placeholder | Staged scope definition and implementation |
 | Connect | Placeholder | Product scope and privacy/moderation decisions |
 | Payments | Deferred | Separate payment-system integration phase |
@@ -87,20 +87,20 @@ Remaining work:
 
 ## Phase 5 — Organizer onboarding and workspace
 
-**Status:** Initial onboarding slice implemented; event operations remain.
+**Status:** Completed on 2026-11-30 for the current organizer/draft-management scope.
 
-Delivered in the current frontend slices:
+Delivered:
 - Protected organizer workspace routes with sign-in return navigation.
 - List and create organizations through authenticated backend endpoints.
 - Submit lightweight organizer applications for organizations the user owns and display status/decision reasons.
 - Select active organization through a URL-based workspace context.
 - List managed events for active owner/admin memberships.
+- Create and edit event drafts, including multiple schedules, venue fields and event access/visibility settings.
+- Convert schedule wall-clock values using the selected IANA timezone and reject nonexistent daylight-saving times.
 - Publish draft events through the backend, with explicit confirmation and visible backend validation failures.
 - Keep organization ownership separate from organizer approval and event publishing.
 
-Remaining scope:
-- Event draft creation and editing using existing backend endpoints.
-- Broader application and event-management integration tests and edge-case coverage.
+Remaining product work is post-publication: attendee access/registration, admission and event operations must be designed against the Event Access and Ticketing backend contracts. Checkout/payment remains excluded.
 
 Acceptance:
 - A user can apply for organizer status through the backend-supported flow.
