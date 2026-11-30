@@ -1,6 +1,6 @@
 # Events Frontend
 
-React 19 + TypeScript frontend for the Events platform. The current working slice covers public event discovery/details and browser identity. Vybe is planned as a staged experience module; Connect remains deferred.
+React 19 + TypeScript frontend for the Events platform. The current working slice covers public event discovery/details, browser identity and the first organizer onboarding journey. Vybe is planned as a staged experience module; Connect remains deferred.
 
 ## Current implementation
 
@@ -9,7 +9,9 @@ React 19 + TypeScript frontend for the Events platform. The current working slic
 - Manual city selection and backend-supported category/search filters; device geolocation is optional and not required.
 - Registration, sign-in, in-memory access tokens, HttpOnly refresh-cookie session restoration, sign-out and account status.
 - Email verification and password recovery screens wired to the identity API.
-- Separate organizer workspace shell. Organization onboarding, organizer applications and event operations are not yet implemented.
+- Protected organizer workspace with organization listing and creation.
+- Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
+- Event draft creation, editing and publishing are not yet implemented in the frontend. Backend approval and event eligibility remain authoritative.
 - Vybe and Connect remain placeholders. Payments and checkout are deliberately excluded from this delivery.
 
 ## Stack
@@ -71,6 +73,15 @@ CI runs the same test, typecheck and build checks on pull requests and pushes to
 - Email verification and password recovery use the corresponding backend identity endpoints.
 
 The browser keeps access tokens in memory only. Refresh tokens are held in an HttpOnly cookie and are not copied into localStorage or sessionStorage. A confirmed unauthorized response clears the client session. Network failures and server errors are treated as service unavailability, not proof that the user is signed out; the user can retry session restoration.
+
+## Organizer onboarding API
+
+- List organizations: `GET /api/v1/organizations`
+- Create an organization: `POST /api/v1/organizations`
+- List your applications: `GET /api/v1/organizer-applications/mine`
+- Submit an application: `POST /api/v1/organizer-applications`
+
+Creating an organization makes the signed-in user its owner; it does not grant organizer approval. Only an active owner can apply. The application requires a 20–2,000 character description; a website URL is optional. The backend remains authoritative for duplicate applications, membership and approval. Event publishing still requires an approved organizer application and a publishable event.
 
 ## Engineering rules
 
