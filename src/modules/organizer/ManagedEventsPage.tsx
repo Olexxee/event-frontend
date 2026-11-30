@@ -10,9 +10,14 @@ function errorMessage(error: unknown) {
 }
 
 function eventDate(event: ManagedEvent) {
-  const first = event.schedules[0];
+  const first = [...event.schedules].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
   if (!first) return "Schedule not set";
-  return new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone }).format(new Date(first.startsAt));
+  return new Intl.DateTimeFormat("en-NG", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: event.timezone,
+    timeZoneName: "short",
+  }).format(new Date(first.startsAt));
 }
 
 function eventStatus(status: ManagedEvent["status"]) {
@@ -35,25 +40,39 @@ function ManagedEventCard({
   const place = [event.venue?.displayName, event.venue?.city, event.venue?.state].filter(Boolean).join(" · ");
   return (
     <article className="managed-event-card">
-      <div className="managed-event-topline">
-        <span className={`managed-event-status event-status-${event.status.toLowerCase().replaceAll("_", "-")}`}>{eventStatus(event.status)}</span>
-        <span>{event.format.replaceAll("_", " ")}</span>
+      <div className="managed-event-art" aria-hidden="true">
+        <span>{event.category.name}</span>
+        <strong>{eventStatus(event.status)}</strong>
       </div>
-      <h2>{event.title}</h2>
-      <p>{event.summary}</p>
-      <div className="managed-event-meta"><span>{event.category.name}</span><span>{eventDate(event)}</span>{place && <span>{place}</span>}</div>
-      {event.status === "DRAFT" && (
-        <div className="managed-event-actions">
-          <Link className="managed-event-edit-link" to={`/organizer/${event.organizationId}/events/${event.id}/edit`}>Edit draft</Link>
-          {!confirming ? <button className="button-secondary" type="button" onClick={() => setConfirming(event.id)}>Publish</button> : (
-            <div className="publish-confirmation">
-              <p>Publishing makes this event live according to its visibility settings if organizer approval, moderation, schedule and venue checks pass.</p>
-              <button type="button" onClick={() => onPublish(event.id)} disabled={publishing}>{publishing ? "Publishing…" : "Confirm publish"}</button>
-              <button className="button-secondary" type="button" onClick={() => setConfirming(null)} disabled={publishing}>Cancel</button>
-            </div>
-          )}
+      <div className="managed-event-content">
+        <div className="managed-event-topline">
+          <span className={`managed-event-status event-status-${event.status.toLowerCase().replaceAll("_", "-")}`}>{eventStatus(event.status)}</span>
+          <span>{event.format.replaceAll("_", " ")}</span>
         </div>
-      )}
+        <h2>{event.title}</h2>
+        <p className="managed-event-summary">{event.summary}</p>
+        <div className="managed-event-meta">
+          <span>{event.category.name}</span>
+          <span>{eventDate(event)}</span>
+          {place && <span>{place}</span>}
+        </div>
+        {event.status === "DRAFT" && (
+          <div className="managed-event-actions">
+            <Link className="managed-event-edit-link" to={`/organizer/${event.organizationId}/events/${event.id}/edit`}>Edit draft <span aria-hidden="true">↗</span></Link>
+            {!confirming ? (
+              <button className="button-secondary" type="button" onClick={() => setConfirming(event.id)}>Publish</button>
+            ) : (
+              <div className="publish-confirmation" role="group" aria-label={`Confirm publishing ${event.title}`}>
+                <p>Publishing makes this event live according to its visibility settings if organizer approval, moderation, schedule and venue checks pass.</p>
+                <div>
+                  <button type="button" onClick={() => onPublish(event.id)} disabled={publishing}>{publishing ? "Publishing…" : "Confirm publish"}</button>
+                  <button className="button-secondary" type="button" onClick={() => setConfirming(null)} disabled={publishing}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
@@ -87,23 +106,61 @@ export function ManagedEventsPage() {
     },
   });
 
+  const managedEvents = events.data ?? [];
+  const draftCount = managedEvents.filter((event) => event.status === "DRAFT").length;
+  const publishedCount = managedEvents.filter((event) => event.status === "PUBLISHED").length;
+
   return (
     <section className="managed-events-page">
       <header className="managed-events-heading">
-        <div><p className="eyebrow">EVENT OPERATIONS</p><h2>Events</h2><p>Manage drafts and published events for {organization.name}.</p></div>
-        <div className="managed-events-heading-actions"><span className="managed-event-count">{events.data?.length ?? 0} total</span><Link className="create-event-link" to={`/organizer/${organization.id}/events/new`}>Create event</Link></div>
+        <div>
+          <p className="eyebrow">EVENT OPERATIONS</p>
+          <h2>Your events.</h2>
+          <p>Keep drafts moving and stay on top of what you've published for {organization.name}.</p>
+        </div>
+        <Link className="create-event-link" to={`/organizer/${organization.id}/events/new`}><span aria-hidden="true">＋</span> Create event</Link>
       </header>
 
-      {events.isPending && <p className="state-message">Loading managed events…</p>}
-      {events.isError && <div className="state-panel"><h2>Events could not be loaded</h2><p>{errorMessage(events.error)}</p><button type="button" onClick={() => void events.refetch()}>Try again</button></div>}
-      {publishMutation.isError && <p className="auth-error" role="alert">{errorMessage(publishMutation.error)}</p>}
-      {events.isSuccess && events.data.length === 0 && <div className="state-panel"><h2>No events yet</h2><p>This organization has no managed events.</p><Link to={`/organizer/${organization.id}/events/new`}>Create your first event</Link></div>}
-      {events.data && events.data.length > 0 && (
-        <div className="managed-event-list">
-          {events.data.map((event) => <ManagedEventCard key={event.id} event={event} onPublish={(id) => publishMutation.mutate(id)} publishing={publishMutation.isPending} confirming={confirmingEventId === event.id} setConfirming={setConfirmingEventId} />)}
+      <div className="managed-event-stats" aria-label="Event counts">
+        <div><span>Total events</span><strong>{managedEvents.length}</strong></div>
+        <div><span>Drafts</span><strong>{draftCount}</strong></div>
+        <div><span>Published</span><strong>{publishedCount}</strong></div>
+      </div>
+
+      {events.isPending && <div className="workspace-state" role="status"><span className="loading-orbit" /><p>Loading your events…</p></div>}
+      {events.isError && (
+        <div className="state-panel managed-event-state">
+          <p className="eyebrow">COULDN'T LOAD EVENTS</p>
+          <h2>Let's try that again.</h2>
+          <p>{errorMessage(events.error)}</p>
+          <button type="button" onClick={() => void events.refetch()}>Retry</button>
         </div>
       )}
-      <p className="managed-events-note">Publishing is validated by the backend. An approved organizer application, clear moderation state, valid schedule and a venue for in-person or hybrid events are required.</p>
+      {publishMutation.isError && <p className="auth-error" role="alert">{errorMessage(publishMutation.error)}</p>}
+      {events.isSuccess && events.data.length === 0 && (
+        <div className="managed-event-empty">
+          <span className="empty-event-mark" aria-hidden="true">✳</span>
+          <p className="eyebrow">THE FIRST ONE STARTS HERE</p>
+          <h2>Your event lineup is empty.</h2>
+          <p>Create a draft, add the details and get it ready for review.</p>
+          <Link className="create-event-link" to={`/organizer/${organization.id}/events/new`}>Create your first event <span aria-hidden="true">↗</span></Link>
+        </div>
+      )}
+      {events.data && events.data.length > 0 && (
+        <div className="managed-event-list">
+          {events.data.map((event) => (
+            <ManagedEventCard
+              key={event.id}
+              event={event}
+              onPublish={(id) => publishMutation.mutate(id)}
+              publishing={publishMutation.isPending}
+              confirming={confirmingEventId === event.id}
+              setConfirming={setConfirmingEventId}
+            />
+          ))}
+        </div>
+      )}
+      <p className="managed-events-note">Publishing is validated by the backend. Organizer approval, moderation, schedule and venue checks still apply. A successful publish action is confirmed by the server, not assumed by this screen.</p>
     </section>
   );
 }
