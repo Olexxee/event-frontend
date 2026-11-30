@@ -33,6 +33,10 @@ export function OrganizationWorkspaceLayout() {
 
   const role = organization.memberships[0]?.role;
   const canManageEvents = role === "OWNER" || role === "ADMIN";
+  const manageableOrganizations = organizations.data.filter((item) => {
+    const membershipRole = item.memberships[0]?.role;
+    return membershipRole === "OWNER" || membershipRole === "ADMIN";
+  });
   if (!canManageEvents) {
     return <section className="state-panel"><h1>Event management is restricted</h1><p>You are a member of {organization.name}, but event management requires an active owner or admin membership.</p><Link to="/organizer">Choose another organization</Link></section>;
   }
@@ -41,7 +45,7 @@ export function OrganizationWorkspaceLayout() {
     <section className="organization-workspace">
       <header className="organization-context-header">
         <div><p className="eyebrow">ACTIVE ORGANIZATION</p><h1>{organization.name}</h1></div>
-        <label>Switch organization<select value={organization.id} onChange={(event) => navigate(`/organizer/${encodeURIComponent(event.target.value)}`)}>{organizations.data.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Switch organization<select value={organization.id} onChange={(event) => navigate(`/organizer/${encodeURIComponent(event.target.value)}`)}>{manageableOrganizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       </header>
       <nav className="organization-subnav" aria-label="Organization workspace navigation">
         <Link to={`/organizer/${organization.id}`}>Events</Link>
@@ -52,6 +56,3 @@ export function OrganizationWorkspaceLayout() {
   );
 }
 
-export function useActiveOrganization() {
-  return useParams<{ organizationId: string }>();
-}
