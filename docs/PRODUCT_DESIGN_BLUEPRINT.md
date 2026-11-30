@@ -500,7 +500,7 @@ Keep a persistent save-draft action on desktop; on mobile use a compact bottom a
 - Validate optional private URL as HTTP/HTTPS.
 - Save creates a DRAFT only. On success navigate to that organization's event list and show the saved event.
 - On error retain all fields and identify the failing section.
-- Before leaving a dirty form, ask whether to discard; no silent loss.
+- Track edits across all form fields and schedule add/remove actions. Before any in-app navigation—including cancel, browser back/forward and organization switching—ask whether to discard; cancelling keeps the user on the editor. Before tab close or reload, use the browser-native unsaved-changes warning. Successful save clears the dirty state before navigating; failed save retains it.
 
 **Motion:** section navigation scrolls to a section without scroll-jacking; schedule add/remove uses a short height/opacity transition; reduced motion disables transitions.
 
@@ -518,7 +518,7 @@ Keep a persistent save-draft action on desktop; on mobile use a compact bottom a
 - Apply same validation and timezone rules as create.
 - Submit update once; invalidate detail and organization event list on success.
 - On error preserve user edits; show field or section error.
-- Dirty-navigation protection applies.
+- The same dirty-navigation protection applies to edit mode, including organization switching and browser tab close/reload.
 
 **Motion:** form appears after data is loaded; avoid animating individual fields on hydration.
 
@@ -579,7 +579,7 @@ The first route-wide visual implementation has been merged in focused vertical s
 1. Keep the approved Modern Nightlife palette, role-based tokens and typography pairing as the shared baseline.
 2. Run visual QA at 360px, 390px, 768px, 1024px and 1440px before calling the route-wide design complete.
 3. Verify contrast for actual text/control states, keyboard navigation, focus visibility, reduced motion and screen-reader landmarks.
-4. Reconcile implemented interactions with the algorithms above; prioritize filter restoration, search submission policy and unsaved-draft protection.
+4. Reconcile implemented interactions with the algorithms above; filter restoration and explicit-submit search are implemented. Unsaved-draft protection now covers in-app navigation and browser unload; verify it in a real browser before marking the interaction QA gate complete.
 5. Add interaction tests for URL-backed discovery state, schedule ordering/timezone display, role boundaries and publish confirmation.
 6. Keep one focused vertical slice per PR and merge only when latest-head CI passes.
 7. Update this blueprint when an approved backend contract or product decision changes.
