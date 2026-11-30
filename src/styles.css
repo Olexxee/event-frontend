@@ -24,7 +24,7 @@
   --surface-raised: #252334;
   --surface-input: #171620;
   --text-primary: var(--brand-on-dark);
-  --text-secondary: var(--text-secondary);
+  --text-secondary: #c0c2c9;
   --text-muted: #a5a8b1;
   --line: rgba(245, 241, 234, 0.12);
   --focus-ring: var(--brand-primary-accessible);
@@ -34,8 +34,8 @@
   --accent-foreground: var(--brand-canvas);
 
   /* Semantic status colours are separate from module accents */
-  --status-danger: var(--status-danger);
-  --status-warning: var(--status-warning);
+  --status-danger: #ff9b9b;
+  --status-warning: #f2ca75;
   --status-success: #79c7b8;
   --status-info: #8fb6ff;
 }
