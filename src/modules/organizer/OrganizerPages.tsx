@@ -216,9 +216,10 @@ function ApplicationCard({
 export function OrganizerApplicationsPage() {
   const auth = useAuth();
   const accessToken = auth.status === "authenticated" ? auth.accessToken : null;
+  const userId = auth.status === "authenticated" ? auth.user.id : "";
   const queryClient = useQueryClient();
   const organizations = useQuery({
-    queryKey: organizationsKey,
+    queryKey: organizationsKey(userId),
     queryFn: () => {
       if (!accessToken) throw new Error("Sign in to view your organizations.");
       return getMyOrganizations(accessToken);
