@@ -196,14 +196,15 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
 
       {categories.isPending && <p className="state-message">Loading event categories…</p>}
       {categories.isError && <div className="state-panel"><h3>Event categories could not be loaded</h3><p>{errorMessage(categories.error)}</p><button type="button" onClick={() => void categories.refetch()}>Try again</button></div>}
+      {categories.isSuccess && categories.data.length === 0 && <div className="state-panel"><h3>No active event categories</h3><p>Event drafts cannot be created until an administrator activates at least one event category.</p></div>}
 
-      {categories.isSuccess && (
+      {categories.isSuccess && categories.data.length > 0 && (
         <form className="event-editor-form" onSubmit={submit}>
           <section className="event-editor-section">
             <p className="eyebrow">01 / BASIC INFORMATION</p>
             <label>Event title<input value={title} onChange={(event) => { const value = event.target.value; setTitle(value); if (!slugTouched) setSlug(slugFromTitle(value)); }} required minLength={3} maxLength={180} /></label>
             <label>URL slug<input value={slug} onChange={(event) => { setSlug(event.target.value); setSlugTouched(true); }} required minLength={3} maxLength={200} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" /><span className="event-editor-help">Used in the public event URL. Lowercase letters, numbers and hyphens only.</span></label>
-            <label>Category<select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required><option value="">Select a category</option>{categories.data.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+            <label>Category<select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required><option value="">Select a category</option>{mode === "edit" && categoryId && !categories.data.some((category) => category.id === categoryId) && <option value={categoryId} disabled>Previous category unavailable</option>}{categories.data.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
             <label>Short summary<textarea value={summary} onChange={(event) => setSummary(event.target.value)} required minLength={10} maxLength={500} rows={3} /></label>
             <label>Event description<textarea value={description} onChange={(event) => setDescription(event.target.value)} required minLength={20} maxLength={20000} rows={7} /></label>
           </section>
