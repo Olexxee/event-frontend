@@ -49,6 +49,7 @@ export function OrganizationWorkspaceLayout() {
       </header>
       <nav className="organization-subnav" aria-label="Organization workspace navigation">
         <Link to={`/organizer/${organization.id}`}>Events</Link>
+        <Link to={`/organizer/${organization.id}/events/new`}>Create event</Link>
         <Link to="/organizer/applications">Organizer applications</Link>
       </nav>
       <Outlet context={{ organization }} />
