@@ -1,18 +1,18 @@
 # Events Frontend
 
-React 19 + TypeScript frontend for the Events platform. The current working slice covers public event discovery/details, browser identity and the first organizer onboarding journey. Vybe is planned as a staged experience module; Connect remains deferred.
+React 19 + TypeScript frontend for the Events platform. The current route set includes public discovery and event details, browser identity and recovery, organizer onboarding and event draft management. The Modern Nightlife design system is implemented across the current pages. Vybe remains staged and Connect remains deferred.
 
 ## Current implementation
 
-- Shared consumer shell with hybrid platform navigation.
-- Public event discovery and event detail pages backed by the Events API.
+- Shared Modern Nightlife consumer shell with responsive hybrid navigation and a campaign-style home page.
+- Public event discovery and event detail pages backed by the Events API, with responsive event cards, timezone-aware schedules and explicit access-policy states.
 - Manual city selection and backend-supported category/search filters; device geolocation is optional and not required.
 - Registration, sign-in, in-memory access tokens, HttpOnly refresh-cookie session restoration, sign-out and account status.
 - Email verification and password recovery screens wired to the identity API.
 - Protected organizer workspace with organization listing and creation.
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
-- Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates.
-- Vybe and Connect remain placeholders. Payments and checkout are deliberately excluded from this delivery.
+- Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates. The organizer workspace and editor have dedicated responsive layouts.
+- Vybe and Connect have distinct, transparent staged pages and module accents; neither presents unimplemented functionality as live. Payments and checkout are deliberately excluded from this delivery.
 
 ## Stack
 
