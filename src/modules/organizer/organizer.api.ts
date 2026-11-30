@@ -3,6 +3,8 @@ import { apiRequest } from "../../shared/api/api-client";
 type ApiEnvelope<T> = { success: true; data: T };
 
 export type OrganizationRole = "OWNER" | "ADMIN" | "MEMBER";
+export type CreatedOrganization = { id: string; name: string; slug: string; status: string; createdAt: string };
+
 export type Organization = {
   id: string;
   name: string;
@@ -41,7 +43,7 @@ export async function getMyOrganizations(accessToken: string) {
 }
 
 export async function createOrganization(accessToken: string, name: string) {
-  const response = await apiRequest<ApiEnvelope<{ organization: Organization }>>(
+  const response = await apiRequest<ApiEnvelope<{ organization: CreatedOrganization }>>(
     "/organizations",
     { method: "POST", body: { name }, accessToken },
   );
