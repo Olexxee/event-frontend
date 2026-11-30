@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import { ApiError, apiRequest } from "../../shared/api/api-client";
-import { isInvalidSessionError } from "../../shared/auth/session-errors";
+import { isInvalidSessionError } from "../../shared/auth/session-errors.mjs";
 
 type Envelope<T> = { success: true; data: T };
 type Session = { accessToken: string };
