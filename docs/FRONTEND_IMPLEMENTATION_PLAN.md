@@ -130,4 +130,4 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-Review and lock the product design blueprint, including the proposed colour and typography system. Then create high-fidelity designs for the home, event discovery, event detail, organizer workspace and event editor pages before implementing further product scope. Post-publication attendee operations remain blocked on the backend Event Access and Ticketing contracts.
+The Modern Nightlife brand palette is approved and recorded in the product design blueprint. Next: implement role-based design tokens, calculate and document contrast-safe pairings, finalize typography, and create high-fidelity responsive designs for Home, Event discovery, Event detail, Organizer workspace and Event editor. Include Events and Connect accents in the shared shell, but keep Connect functionality deferred until its product, privacy and moderation contracts are defined. Post-publication attendee operations remain blocked on the backend Event Access and Ticketing contracts.
