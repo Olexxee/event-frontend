@@ -6,6 +6,7 @@ export function PlatformLayout() {
 
   return (
     <div className="app-frame">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="app-header">
         <NavLink className="wordmark" to="/" aria-label="Events home">
           <span className="wordmark-mark" aria-hidden="true">e</span>
@@ -32,7 +33,7 @@ export function PlatformLayout() {
         </div>
       </header>
 
-      <main className="app-content">
+      <main className="app-content" id="main-content">
         <Outlet />
       </main>
 
