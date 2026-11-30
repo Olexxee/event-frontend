@@ -14,8 +14,8 @@ export function OrganizerLayout() {
       <div className="organizer-body">
         <aside className="organizer-sidebar" aria-label="Organizer navigation">
           <NavLink end to="/organizer">Overview</NavLink>
-          <span className="nav-disabled">My events · coming later</span>
-          <span className="nav-disabled">Applications · coming later</span>
+          <NavLink to="/organizer/applications">Applications</NavLink>
+          <span className="nav-disabled">My events · after approval</span>
         </aside>
         <main className="organizer-content"><Outlet /></main>
       </div>
