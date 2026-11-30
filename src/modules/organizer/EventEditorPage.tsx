@@ -245,15 +245,15 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             <p className="eyebrow">04 / VENUE</p>
             {format === "ONLINE" ? <p className="event-editor-help">Online events do not use a physical venue. A meeting link can be shared through the appropriate attendee access workflow later.</p> : (
               <>
-                <p className="event-editor-help">Venue details are optional while saving a draft. In-person and hybrid events need a venue before publishing.</p>
+                <p className="event-editor-help">Venue details are optional while saving a draft. In-person and hybrid events need a venue before publishing. Exact address, access instructions and private links are not shown in the public event summary.</p>
                 <div className="event-editor-grid">
                   <label>Venue name<input value={venue.displayName} onChange={(event) => updateVenue("displayName", event.target.value)} maxLength={160} placeholder="Venue or location name" /></label>
                   <label>City<input value={venue.city} onChange={(event) => updateVenue("city", event.target.value)} maxLength={100} placeholder="City" /></label>
                   <label>State<input value={venue.state} onChange={(event) => updateVenue("state", event.target.value)} maxLength={100} placeholder="State" /></label>
                   <label>Country<input value={venue.country} onChange={(event) => updateVenue("country", event.target.value)} maxLength={100} placeholder="Country" /></label>
                 </div>
-                <label>Exact address<input value={venue.exactAddress} onChange={(event) => updateVenue("exactAddress", event.target.value)} maxLength={500} /></label>
-                <label>Access instructions<textarea value={venue.accessInstructions} onChange={(event) => updateVenue("accessInstructions", event.target.value)} maxLength={10000} rows={3} /></label>
+                <label>Exact address <span className="optional-label">Private</span><input value={venue.exactAddress} onChange={(event) => updateVenue("exactAddress", event.target.value)} maxLength={500} /></label>
+                <label>Access instructions <span className="optional-label">Private</span><textarea value={venue.accessInstructions} onChange={(event) => updateVenue("accessInstructions", event.target.value)} maxLength={10000} rows={3} /></label>
                 <label>Private venue URL<input type="url" value={venue.privateUrl} onChange={(event) => updateVenue("privateUrl", event.target.value)} maxLength={1000} placeholder="https://…" /></label>
               </>
             )}
