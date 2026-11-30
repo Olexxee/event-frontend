@@ -76,9 +76,21 @@ Use a small type scale: display, H1, H2, H3, body, supporting, metadata. Do not 
 
 The six brand colours above are approved. UI implementation must derive role-based tokens rather than scattering raw hex values through components. At minimum, define tokens for canvas, surface, raised surface, primary text, muted text, border, focus ring, primary action, module accents, disabled states and semantic status colours.
 
-Do not assume every accent is suitable for small text on the midnight canvas. Use each colour first for fills, strokes, large labels or emphasis only after its specific contrast pairing is measured. If a pairing fails, select a compliant foreground/background combination while preserving the brand role. Status must always include text or an icon as well as colour.
+Measured contrast on the approved midnight canvas (`#11101A`), calculated using WCAG relative luminance:
 
-Before code is merged, publish a contrast matrix for normal text, large text, controls, focus indicators and disabled states. Disabled controls must remain perceivable and must not be the only way to communicate an unavailable action.
+| Foreground on midnight canvas | Contrast ratio | Use |
+| --- | ---: | --- |
+| Warm Ivory `#F5F1EA` | 16.76:1 | Primary text; passes WCAG AA for normal text |
+| Text secondary `#C0C2C9` | 10.60:1 | Supporting text; passes WCAG AA for normal text |
+| Pulse Coral `#FF4D6D` | 5.87:1 | Events accent text and controls; passes WCAG AA for normal text |
+| Neon Cyan `#45D6D6` | 10.64:1 | Connect accent text and controls; passes WCAG AA for normal text |
+| Afterglow Amber `#FFB84D` | 10.98:1 | Highlight text and controls; passes WCAG AA for normal text |
+| Electric Violet `#8B5CF6` | 4.46:1 | Brand marks, large accents and decorative emphasis; do not use for normal-size text on midnight |
+| Accessible violet action tint `#9B78FF` | 5.86:1 | Normal-size violet action text/controls on midnight |
+
+The exact approved violet remains `#8B5CF6`; `#9B78FF` is a contrast-adjusted UI tint, not a replacement brand colour. For filled violet actions, use the accessible tint with midnight foreground text. Coral, cyan and amber should not be used as small text on ivory surfaces without a separately measured pairing.
+
+Semantic status colours remain separate from brand accents and must always include text or an icon as well as colour. Disabled states require their own perceptibility review. These calculations cover the listed foreground/background pairs only; they do not certify every component, state, border or focus treatment.
 
 ### Spacing, shape and layout
 
