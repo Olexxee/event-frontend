@@ -20,21 +20,21 @@
 3. Keep payment and checkout out of the current delivery.
 4. Each phase ends with tests, typecheck, build and latest-head CI verification.
 5. Update this plan and README when scope or implementation status changes.
-7. No new page implementation starts until its page blueprint and interaction algorithms are reviewed; the product design blueprint is the source of truth.
 6. Keep one focused implementation PR open at a time; merge only after the latest PR head passes required CI.
+7. No new page implementation starts until its page blueprint and interaction algorithms are reviewed; the product design blueprint is the source of truth.
 
 ## Current implementation snapshot
 
 | Area | Status | Remaining work |
 | --- | --- | --- |
-| Application shell and hybrid navigation | Implemented | Accessibility and responsive regression coverage |
-| Public event discovery | Initial slice implemented | More resilient query states and coverage |
-| Public event details | Initial slice implemented | Timezone/access-state edge-case coverage |
-| Browser identity | Initial slice implemented | Broader refresh, concurrency and sign-out integration tests |
-| Email verification and password recovery | UI/API integration implemented | End-to-end coverage and production email verification |
-| Organizer workspace | Organization onboarding, context selection, event draft create/edit and gated publishing implemented | Post-publication attendee operations and broader integration coverage |
-| Vybe | Placeholder | Staged scope definition and implementation |
-| Connect | Placeholder | Product scope and privacy/moderation decisions |
+| Consumer shell and Home | Modern Nightlife UI implemented | Cross-device visual QA, keyboard and screen-reader regression |
+| Public event discovery | Modern Nightlife UI implemented | Filter/back-navigation parity, query-state and pagination tests |
+| Public event details | Modern Nightlife UI implemented | Timezone/access-state edge-case and return-navigation tests |
+| Browser identity and recovery | Modern Nightlife UI implemented | Refresh, concurrency, sign-out and recovery integration tests |
+| Organizer onboarding | Modern Nightlife UI implemented | Application lifecycle and permission integration tests |
+| Organizer workspace and event editor | Modern Nightlife UI implemented | Unsaved-draft navigation guard and broader workflow coverage |
+| Vybe | Honest staged page implemented | Lock service scope and provider/availability contracts before feature work |
+| Connect | Honest deferred page implemented | Define purpose, privacy, safety and moderation before feature work |
 | Payments | Deferred | Separate payment-system integration phase |
 
 ## Phase 0 — Engineering hardening
@@ -80,7 +80,7 @@ Do not introduce client-only ranking, distance claims or geospatial filtering. A
 
 ## Phase 4 — Identity and account
 
-**Status:** Initial slice implemented; integration hardening remains.
+**Status:** Visual implementation complete for current routes; integration hardening remains.
 
 Remaining work:
 - Cover refresh rotation, concurrent requests, invalid sessions, service outages and sign-out failure.
@@ -130,4 +130,13 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-The Modern Nightlife brand palette is approved and recorded in the product design blueprint. Next: implement role-based design tokens, calculate and document contrast-safe pairings, finalize typography, and create high-fidelity responsive designs for Home, Event discovery, Event detail, Organizer workspace and Event editor. Include Events and Connect accents in the shared shell, but keep Connect functionality deferred until its product, privacy and moderation contracts are defined. Post-publication attendee operations remain blocked on the backend Event Access and Ticketing contracts.
+The first full visual implementation pass is merged across the current route set. The next phase is not another broad redesign; it is **behaviour parity and responsive quality assurance**.
+
+Priority order:
+1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.
+2. Verify keyboard navigation, focus visibility, reduced-motion behaviour, screen-reader labels and actual text/control contrast pairings.
+3. Close interaction gaps against the blueprint: preserve discovery filters when returning from event detail, decide and document submit-based versus debounced search, and protect dirty event drafts from accidental navigation or organization switching.
+4. Add automated coverage for event filter URL state, pagination, schedule ordering/timezone display, organizer role boundaries and draft publishing states.
+5. Keep Connect functional scope deferred, Vybe operational scope staged, and payments/checkout excluded until their separate contracts are approved.
+
+Post-publication attendee access and registration remain blocked on the backend Event Access and Ticketing contracts.
