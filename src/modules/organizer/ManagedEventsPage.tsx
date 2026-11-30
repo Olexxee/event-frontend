@@ -13,8 +13,11 @@ function eventDate(event: ManagedEvent) {
   const first = [...event.schedules].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
   if (!first) return "Schedule not set";
   return new Intl.DateTimeFormat("en-NG", {
-    dateStyle: "medium",
-    timeStyle: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
     timeZone: event.timezone,
     timeZoneName: "short",
   }).format(new Date(first.startsAt));
