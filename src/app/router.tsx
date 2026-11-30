@@ -22,8 +22,8 @@ export const router = createBrowserRouter([
     { path: "verify-email", element: <VerifyEmailPage /> },
     { path: "forgot-password", element: <ForgotPasswordPage /> },
     { path: "reset-password", element: <ResetPasswordPage /> },
-    { path: "vybe/*", element: <PlaceholderPage title="Vybe" description="Vybe is planned as a staged experiences module." /> },
-    { path: "connect/*", element: <PlaceholderPage title="Connect" description="Connect is reserved for a later phase." /> },
+    { path: "vybe/*", element: <PlaceholderPage title="Vybe" description="A staged module for discovering places, services and experiences. Launch scope, provider rules and availability are being prepared." /> },
+    { path: "connect/*", element: <PlaceholderPage title="Connect" description="A future connection layer shaped around shared real-world experiences. Its purpose, privacy and safety boundaries are still being defined." /> },
   ] },
   { path: "/organizer", element: <RequireAuth><OrganizerLayout /></RequireAuth>, children: [
     { index: true, element: <OrganizerOverviewPage /> },
