@@ -145,7 +145,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) throw new Error("Use a lowercase URL slug with letters, numbers and single hyphens.");
       if (cleanSummary.length < 10) throw new Error("Event summary must contain at least 10 non-space characters.");
       if (cleanDescription.length < 20) throw new Error("Event description must contain at least 20 non-space characters.");
-      if (!categories.data?.some((category) => category.id === categoryId)) throw new Error("Choose an active event category.");
+      const availableCategories = categories.data ?? [];
+      if (!availableCategories.some((category) => category.id === categoryId)) throw new Error("Choose an active event category.");
       if (schedules.length < 1) throw new Error("Add at least one event schedule.");
 
       const normalizedSchedules = schedules.map((item, index) => {
