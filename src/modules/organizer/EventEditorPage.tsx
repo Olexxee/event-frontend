@@ -142,9 +142,10 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
       if (!categoryId) throw new Error("Choose an event category.");
       if (schedules.length < 1) throw new Error("Add at least one event schedule.");
 
+      const cleanTimezone = timezone.trim();
       const normalizedSchedules = schedules.map((item, index) => {
-        const startsAt = localDateTimeToIso(item.startsAtLocal, timezone);
-        const endsAt = localDateTimeToIso(item.endsAtLocal, timezone);
+        const startsAt = localDateTimeToIso(item.startsAtLocal, cleanTimezone);
+        const endsAt = localDateTimeToIso(item.endsAtLocal, cleanTimezone);
         if (Date.parse(endsAt) <= Date.parse(startsAt)) throw new Error(`Schedule ${index + 1}: end time must be after start time.`);
         const label = item.label.trim();
         return { startsAt, endsAt, ...(label ? { label } : {}) };
@@ -171,7 +172,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         visibility,
         accessPolicy,
         experienceLevel: experienceLevel || null,
-        timezone: timezone.trim(),
+        timezone: cleanTimezone,
         schedules: normalizedSchedules,
         ...(format !== "ONLINE" && Object.keys(venueFields).length > 0 ? { venue: venueFields } : {}),
       };
