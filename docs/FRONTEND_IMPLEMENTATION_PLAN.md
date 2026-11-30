@@ -3,7 +3,8 @@
 **Status:** Active delivery roadmap  
 **Last updated:** 2026-11-30  
 **Repository:** `Olexxee/event-frontend`  
-**Architecture:** See [Frontend Architecture](./FRONTEND_ARCHITECTURE.md).
+**Architecture:** See [Frontend Architecture](./FRONTEND_ARCHITECTURE.md).  
+**Design:** See [Product Design Blueprint](./PRODUCT_DESIGN_BLUEPRINT.md).
 
 ## Locked decisions
 
@@ -19,6 +20,7 @@
 3. Keep payment and checkout out of the current delivery.
 4. Each phase ends with tests, typecheck, build and latest-head CI verification.
 5. Update this plan and README when scope or implementation status changes.
+7. No new page implementation starts until its page blueprint and interaction algorithms are reviewed; the product design blueprint is the source of truth.
 6. Keep one focused implementation PR open at a time; merge only after the latest PR head passes required CI.
 
 ## Current implementation snapshot
@@ -128,4 +130,4 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-Implement the organizer event-management slice: organization context selection, managed draft event listing, draft creation and editing. Keep publishing as a separate gated action that surfaces backend approval/moderation failures accurately.
+Review and lock the product design blueprint, including the proposed colour and typography system. Then create high-fidelity designs for the home, event discovery, event detail, organizer workspace and event editor pages before implementing further product scope. Post-publication attendee operations remain blocked on the backend Event Access and Ticketing contracts.
