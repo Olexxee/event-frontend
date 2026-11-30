@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
-import { getMyOrganizations, type Organization } from "./organizer.api";
+import { getMyOrganizations } from "./organizer.api";
 
 export function OrganizationWorkspaceLayout() {
   const { organizationId = "" } = useParams();
