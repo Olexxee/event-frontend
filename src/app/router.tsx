@@ -9,6 +9,7 @@ import { AccountPage, AuthPage, VerifyEmailPage, ForgotPasswordPage, ResetPasswo
 import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/organizer/OrganizerPages";
 import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
 import { ManagedEventsPage } from "../modules/organizer/ManagedEventsPage";
+import { EventEditorPage } from "../modules/organizer/EventEditorPage";
 
 export const router = createBrowserRouter([
   { element: <PlatformLayout />, children: [
@@ -29,6 +30,8 @@ export const router = createBrowserRouter([
     { path: "applications", element: <OrganizerApplicationsPage /> },
     { path: ":organizationId", element: <OrganizationWorkspaceLayout />, children: [
       { index: true, element: <ManagedEventsPage /> },
+      { path: "events/new", element: <EventEditorPage mode="create" /> },
+      { path: "events/:eventId/edit", element: <EventEditorPage mode="edit" /> },
     ] },
   ] },
   { path: "*", element: <PlaceholderPage title="Page not found" description="The page you requested does not exist." /> },
