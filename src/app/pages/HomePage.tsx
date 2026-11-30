@@ -22,11 +22,11 @@ const modules = [
   {
     number: "03",
     name: "Connect",
-    description: "A more thoughtful way to meet through the experiences you share.",
-    status: "In the works",
+    description: "A future connection layer shaped around shared experiences. Its purpose and privacy rules are still being defined.",
+    status: "Being defined",
     className: "module-connect",
     href: "/connect",
-    action: "Explore the direction",
+    action: "See what’s planned",
   },
 ] as const;
 
