@@ -252,8 +252,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
                   <label>State<input value={venue.state} onChange={(event) => updateVenue("state", event.target.value)} maxLength={100} placeholder="State" /></label>
                   <label>Country<input value={venue.country} onChange={(event) => updateVenue("country", event.target.value)} maxLength={100} placeholder="Country" /></label>
                 </div>
-                <label>Exact address <span className="optional-label">Private</span><input value={venue.exactAddress} onChange={(event) => updateVenue("exactAddress", event.target.value)} maxLength={500} /></label>
-                <label>Access instructions <span className="optional-label">Private</span><textarea value={venue.accessInstructions} onChange={(event) => updateVenue("accessInstructions", event.target.value)} maxLength={10000} rows={3} /></label>
+                <label><span>Exact address <span className="optional-label">Private</span></span><input value={venue.exactAddress} onChange={(event) => updateVenue("exactAddress", event.target.value)} maxLength={500} /></label>
+                <label><span>Access instructions <span className="optional-label">Private</span></span><textarea value={venue.accessInstructions} onChange={(event) => updateVenue("accessInstructions", event.target.value)} maxLength={10000} rows={3} /></label>
                 <label>Private venue URL<input type="url" value={venue.privateUrl} onChange={(event) => updateVenue("privateUrl", event.target.value)} maxLength={1000} placeholder="https://…" /></label>
               </>
             )}
