@@ -32,7 +32,7 @@
 | Public event details | Modern Nightlife UI implemented | Timezone/access-state edge-case and return-navigation tests |
 | Browser identity and recovery | Modern Nightlife UI implemented | Refresh, concurrency, sign-out and recovery integration tests |
 | Organizer onboarding | Modern Nightlife UI implemented | Application lifecycle and permission integration tests |
-| Organizer workspace and event editor | Modern Nightlife UI implemented | Unsaved-draft navigation guard and broader workflow coverage |
+| Organizer workspace and event editor | Modern Nightlife UI implemented | Browser-level verification of the unsaved-draft guard and broader workflow coverage |
 | Vybe | Honest staged page implemented | Lock service scope and provider/availability contracts before feature work |
 | Connect | Honest deferred page implemented | Define purpose, privacy, safety and moderation before feature work |
 | Payments | Deferred | Separate payment-system integration phase |
