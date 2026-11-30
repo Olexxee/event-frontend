@@ -1,32 +1,109 @@
-const pillars = [
-  { number: "01", name: "Events", description: "Find events, follow organizers, and keep your plans in one place.", status: "Core experience" },
-  { number: "02", name: "Vybe", description: "Discover places, services, and experiences worth booking.", status: "Staged launch" },
-  { number: "03", name: "Connect", description: "Meet people through shared event experiences, on your terms.", status: "Coming later" },
+import { Link } from "react-router-dom";
+
+const modules = [
+  {
+    number: "01",
+    name: "Events",
+    description: "Find the rooms, people and moments worth showing up for.",
+    status: "Explore now",
+    className: "module-events",
+    href: "/events",
+    action: "Explore events",
+  },
+  {
+    number: "02",
+    name: "Vybe",
+    description: "A new way to discover places and experiences. We're preparing the launch.",
+    status: "Staged launch",
+    className: "module-vybe",
+    href: "/vybe",
+    action: "See what's coming",
+  },
+  {
+    number: "03",
+    name: "Connect",
+    description: "A more thoughtful way to meet through the experiences you share.",
+    status: "In the works",
+    className: "module-connect",
+    href: "/connect",
+    action: "Explore the direction",
+  },
 ] as const;
 
 export function HomePage() {
   return (
-    <>
-      <section className="hero" aria-labelledby="hero-title">
-        <p className="eyebrow">THE EVENTS PLATFORM</p>
-        <h1 id="hero-title">Make room for<br /><span>what moves you.</span></h1>
-        <p className="hero-copy">Discover the events, places, and experiences that make being there matter.</p>
-        <div className="hero-meta"><span className="status-dot" /><span>Building the next way to experience more</span></div>
-      </section>
-      <section className="pillars" aria-labelledby="pillars-title">
-        <div className="section-heading">
-          <div><p className="eyebrow">ONE CONNECTED PLATFORM</p><h2 id="pillars-title">Explore what’s possible</h2></div>
-          <span className="section-index">01 / 03</span>
+    <div className="home-page">
+      <section className="home-hero" aria-labelledby="home-hero-title">
+        <div className="home-hero-copy">
+          <p className="home-eyebrow"><span className="eyebrow-spark" aria-hidden="true">✳</span> GOOD PLANS START HERE</p>
+          <h1 id="home-hero-title">Find the feeling.<br /><span>Make the memory.</span></h1>
+          <p className="home-hero-description">
+            Discover the events and experiences worth stepping out for — then make them yours.
+          </p>
+          <div className="home-hero-actions">
+            <Link className="button-primary" to="/events">Explore events <span aria-hidden="true">↗</span></Link>
+            <Link className="button-quiet" to="/organizer">Bring people together <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="home-hero-footnote">
+            <span className="live-indicator" aria-hidden="true" />
+            <span>For the nights out, the new discoveries and everything in between.</span>
+          </div>
         </div>
-        <div className="pillar-grid">
-          {pillars.map((pillar) => (
-            <article className="pillar-card" key={pillar.name}>
-              <div className="card-topline"><span>{pillar.number}</span><span className="card-status">{pillar.status}</span></div>
-              <h3>{pillar.name}</h3><p>{pillar.description}</p>
+
+        <div className="home-art" aria-hidden="true">
+          <div className="art-orbit art-orbit-one" />
+          <div className="art-orbit art-orbit-two" />
+          <div className="art-glow art-glow-violet" />
+          <div className="art-glow art-glow-coral" />
+          <div className="art-poster">
+            <div className="poster-topline"><span>YOUR CITY</span><span>YOUR MOMENT</span></div>
+            <div className="poster-sun" />
+            <p className="poster-kicker">STEP OUT OF</p>
+            <p className="poster-title">THE<br /><em>ORDINARY.</em></p>
+            <div className="poster-bottom"><span>EVENTS / EXPERIENCES / PEOPLE</span><span>↗</span></div>
+          </div>
+          <div className="art-sticker art-sticker-coral">MAKE<br />IT COUNT</div>
+          <div className="art-sticker art-sticker-violet">OUT<br />THERE<span>✳</span></div>
+          <div className="art-caption"><span className="caption-line" /> THE NIGHT IS OPEN</div>
+        </div>
+      </section>
+
+      <section className="home-modules" aria-labelledby="modules-title">
+        <div className="home-section-heading">
+          <div>
+            <p className="home-eyebrow">ONE PLATFORM. MORE WAYS TO EXPERIENCE LIFE.</p>
+            <h2 id="modules-title">Pick your <span>next.</span></h2>
+          </div>
+          <p className="section-aside">Start with what's happening.<br />Stay for what comes next.</p>
+        </div>
+
+        <div className="home-module-grid">
+          {modules.map((module) => (
+            <article className={`home-module-card ${module.className}`} key={module.name}>
+              <div className="module-card-top">
+                <span className="module-number">{module.number}</span>
+                <span className="module-status"><i />{module.status}</span>
+              </div>
+              <div className="module-card-content">
+                <h3>{module.name}<span aria-hidden="true">.</span></h3>
+                <p>{module.description}</p>
+              </div>
+              <Link className="module-card-link" to={module.href}>{module.action}<span aria-hidden="true">↗</span></Link>
+              <div className="module-card-orb" aria-hidden="true" />
             </article>
           ))}
         </div>
       </section>
-    </>
+
+      <section className="home-organizer-band" aria-labelledby="organizer-band-title">
+        <div>
+          <p className="home-eyebrow">HAVE SOMETHING WORTH SHARING?</p>
+          <h2 id="organizer-band-title">Make it <span>happen.</span></h2>
+          <p>Bring your people together. Create an event and build the room you want to see.</p>
+        </div>
+        <Link className="organizer-band-link" to="/organizer">Start organizing <span aria-hidden="true">↗</span></Link>
+        <div className="organizer-band-star" aria-hidden="true">✳</div>
+      </section>
+    </div>
   );
 }
