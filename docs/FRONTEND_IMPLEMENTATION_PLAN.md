@@ -135,7 +135,7 @@ The first full visual implementation pass is merged across the current route set
 Priority order:
 1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.
 2. Verify keyboard navigation, focus visibility, reduced-motion behaviour, screen-reader labels and actual text/control contrast pairings.
-3. Close interaction gaps against the blueprint: preserve discovery filters when returning from event detail, decide and document submit-based versus debounced search, and protect dirty event drafts from accidental navigation or organization switching.
+3. Close remaining interaction gaps against the blueprint: retain the explicit-submit search policy, protect dirty event drafts from accidental navigation, and confirm before switching organizations from an unsaved editor.
 4. Add automated coverage for event filter URL state, pagination, schedule ordering/timezone display, organizer role boundaries and draft publishing states.
 5. Keep Connect functional scope deferred, Vybe operational scope staged, and payments/checkout excluded until their separate contracts are approved.
 
