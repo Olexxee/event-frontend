@@ -1,6 +1,6 @@
 # Events Platform — Product Design & Interaction Blueprint
 
-**Status:** Approved brand direction; page-level design and implementation must follow this document  
+**Status:** Modern Nightlife brand and first route-wide visual implementation approved; responsive/accessibility QA and interaction-parity work remain  
 **Last updated:** 2026-11-30  
 **Applies to:** `Olexxee/event-frontend`
 
@@ -45,7 +45,7 @@ The palette is locked as the brand baseline. Semantic UI colours (success, warni
 
 - **Events:** Violet remains the parent brand. Coral is the module accent for discovery, featured event treatment and primary event-context emphasis. Amber is reserved for selected highlights, dates and featured labels.
 - **Connect:** Violet remains the parent brand. Cyan is the module accent for connection states, messaging affordances and social-context emphasis. Connect must not become a generic social feed by virtue of this visual direction.
-- **Vybe:** Staged. It shares the global brand tokens; its own accent and service identity remain unassigned until its scope is approved.
+- **Vybe:** Staged. Amber is used only as a visual accent on the staged route; service identity and operational scope remain unassigned until the product contract is approved.
 - **Organizer workspace:** Uses the same brand foundation with quieter surfaces and operational hierarchy. Avoid applying coral/cyan to every control.
 
 #### Application rules
@@ -62,7 +62,7 @@ These are brand values, not a completed accessibility token set. Contrast must b
 
 ### Typography proposal
 
-The typography picker was used to prepare this editable specimen:
+The typography pairing is implemented in the shared consumer and organizer shells:
 
 | Role | Proposed family | Use |
 | --- | --- | --- |
@@ -243,12 +243,12 @@ Motion rules:
 **Interactions / algorithm**
 1. Parse `search`, `city`, `category` from URL on entry.
 2. Normalize text by trimming whitespace; do not silently alter user wording beyond normalization.
-3. Search input is debounced (300ms); city/category apply on submit or explicit selection. The URL is the canonical filter state.
+3. Filters are committed together on explicit form submission; the UI does not issue a request on every keystroke. The URL is the canonical filter state.
 4. When any filter changes, reset the cursor and replace the old result set; never append results from a previous filter.
 5. Query key includes normalized filters. Request the first page; append only when `nextCursor` exists.
 6. Deduplicate appended items by event ID; stop when cursor is null. Disable load-more while fetching.
 7. Empty result: show applied filters and a clear-filters action. Error: retain filters and offer retry.
-8. Opening a card navigates to `/events/:eventId`; browser back restores filter state.
+8. Opening a card navigates to `/events/:eventId` while carrying the discovery URL as a safe return target; browser back and the in-page back link restore filter state.
 9. Manual city selection is the reliable default. Device geolocation is optional and must ask permission only after a user action; denial falls back to manual city entry. Do not claim distance sorting until backend supports it.
 
 **Motion**
@@ -574,14 +574,14 @@ Test every route at 360px, 390px, 768px, 1024px and 1440px.
 
 ## 7. Design-to-implementation workflow
 
-Do not implement all pages in one visual rewrite.
+The first route-wide visual implementation has been merged in focused vertical slices. Do not restart with another broad visual rewrite.
 
-1. Implement the approved Modern Nightlife palette as role-based design tokens and complete the contrast matrix.
-2. Finalize the typography specimen and shared tokens, navigation, button/input/card/status components.
-3. Create high-fidelity page specs/screens for Home, Event discovery, Event detail, Organizer workspace and Event editor first; include both Events and Connect module identity in the shared shell.
-4. Validate narrow mobile and desktop layouts before coding.
-5. Implement one vertical slice at a time; add interaction tests for every algorithm in this document.
-6. Run visual regression, keyboard, reduced-motion, responsive and CI checks before merge.
+1. Keep the approved Modern Nightlife palette, role-based tokens and typography pairing as the shared baseline.
+2. Run visual QA at 360px, 390px, 768px, 1024px and 1440px before calling the route-wide design complete.
+3. Verify contrast for actual text/control states, keyboard navigation, focus visibility, reduced motion and screen-reader landmarks.
+4. Reconcile implemented interactions with the algorithms above; prioritize filter restoration, search submission policy and unsaved-draft protection.
+5. Add interaction tests for URL-backed discovery state, schedule ordering/timezone display, role boundaries and publish confirmation.
+6. Keep one focused vertical slice per PR and merge only when latest-head CI passes.
 7. Update this blueprint when an approved backend contract or product decision changes.
 
 ### Definition of done for a page
