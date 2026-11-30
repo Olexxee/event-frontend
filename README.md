@@ -1,29 +1,50 @@
 # Events Frontend
 
-React + TypeScript frontend for the Events platform and its customer-facing experiences marketplace, Vybe.
+React 19 + TypeScript frontend for the Events platform. The current working slice covers public event discovery/details and browser identity. Vybe is planned as a staged experience module; Connect remains deferred.
 
-## Current scope
+## Current implementation
 
-This repository starts with the application shell and frontend engineering foundation. It does not yet implement customer journeys, authentication screens, organizer workspace, or backend API integration.
+- Shared consumer shell with hybrid platform navigation.
+- Public event discovery and event detail pages backed by the Events API.
+- Manual city selection and backend-supported category/search filters; device geolocation is optional and not required.
+- Registration, sign-in, in-memory access tokens, HttpOnly refresh-cookie session restoration, sign-out and account status.
+- Email verification and password recovery screens wired to the identity API.
+- Separate organizer workspace shell. Organization onboarding, organizer applications and event operations are not yet implemented.
+- Vybe and Connect remain placeholders. Payments and checkout are deliberately excluded from this delivery.
 
 ## Stack
 
 - React 19
-- TypeScript in strict mode
-- Vite
-- Node.js 22
+- TypeScript (strict)
+- Vite 7
+- React Router 7
+- TanStack Query 5
+- Node.js 22+
 
 ## Architecture and delivery plan
 
-- [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md) — accepted layering, module boundaries, navigation, state, discovery algorithms, privacy and quality rules.
-- [Frontend implementation plan](docs/FRONTEND_IMPLEMENTATION_PLAN.md) — phased delivery scope and acceptance criteria.
+- [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md) — layering, module boundaries, navigation, discovery, privacy and quality rules.
+- [Frontend implementation plan](docs/FRONTEND_IMPLEMENTATION_PLAN.md) — delivery phases, current implementation status and acceptance criteria.
 
-Locked architecture decisions:
+Locked decisions:
 - Hybrid navigation: shared platform navigation plus module-specific navigation.
-- Location-first event discovery with manual location selection; device location is optional.
+- Location-first discovery: manual location selection is the reliable default; device location is optional.
 - Separate organizer workspace with its own operational layout and navigation.
+- Payments are a separate system and remain out of scope until the non-payment journeys are stable.
+
+## Configuration
+
+Copy `.env.example` to `.env` and set the API origin:
+
+```bash
+cp .env.example .env
+```
+
+`VITE_API_BASE_URL` must include the API version prefix, normally `/api/v1`. The local fallback is `http://localhost:3000/api/v1`; production deployments must set the deployed API URL explicitly. Configure the backend CORS allowlist with the exact frontend origin.
 
 ## Development
+
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
@@ -33,36 +54,30 @@ npm run dev
 ## Verification
 
 ```bash
+npm test
 npm run typecheck
 npm run build
 ```
 
-## Architecture rules
+CI runs the same test, typecheck and build checks on pull requests and pushes to `main`.
 
-- Keep UI composition separate from domain API clients and feature workflows.
-- Do not duplicate backend business rules in the browser.
-- Treat the backend API and its approved contracts as the source of truth.
-- Do not invent payment, booking, inventory, or authorization behavior in the frontend.
-- Keep environment-specific configuration out of source control.
-- Add routes and feature modules only when their user journeys are defined.
-- Follow the module dependency rules in the [architecture document](docs/FRONTEND_ARCHITECTURE.md).
-
-## Application foundation
-
-The frontend now has a shared platform shell, a distinct organizer workspace shell, route boundaries, a React Query provider, and a centralized API request helper.
-
-Set `VITE_API_BASE_URL` to the backend API base URL, including the `/api/v1` prefix. The local fallback is `http://localhost:3000/api/v1`; production deployments should set the environment variable explicitly.
-
-Current route boundaries: `/` is the landing page; `/events` and `/events/:eventId` are reserved for discovery and details; `/vybe` and `/connect` are module placeholders; `/organizer` is a separate workspace shell only. Authentication, discovery, booking, payments and organizer operations are not implemented by these placeholders.
-
-## Browser identity integration
+## Identity and session behaviour
 
 - Sign-in: `POST /api/v1/auth/login`
 - Registration: `POST /api/v1/auth/register`
 - Session restore/rotation: `POST /api/v1/auth/refresh` using the HttpOnly refresh cookie
 - Current account: `GET /api/v1/auth/me`
 - Sign-out: `POST /api/v1/auth/logout`
+- Email verification and password recovery use the corresponding backend identity endpoints.
 
-The browser keeps access tokens in memory only. Refresh tokens are stored in an HttpOnly cookie by the API; the frontend does not persist tokens in localStorage or sessionStorage. Configure the API's `CORS_ORIGINS` with the exact deployed frontend origin and configure `VITE_API_BASE_URL` with the API URL ending in `/api/v1`.
+The browser keeps access tokens in memory only. Refresh tokens are held in an HttpOnly cookie and are not copied into localStorage or sessionStorage. A confirmed unauthorized response clears the client session. Network failures and server errors are treated as service unavailability, not proof that the user is signed out; the user can retry session restoration.
 
-Email verification and password-reset flows are not yet implemented by the backend. The account screen reports the current verification state and does not pretend those flows exist.
+## Engineering rules
+
+- Backend contracts and authorization are authoritative. UI route guards are not security boundaries.
+- Do not duplicate backend business rules in the browser.
+- Do not introduce payment, booking, inventory or publishing behaviour without the corresponding approved backend contract.
+- Keep environment-specific configuration out of source control; only the example file is committed.
+- Keep feature API access behind the shared API client.
+- Add automated tests for state classification and user-facing loading, error, empty and success states.
+- Keep the consumer and organizer layouts distinct while reusing shared design tokens and primitives.
