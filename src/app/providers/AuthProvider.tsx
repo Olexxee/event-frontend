@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import { ApiError, apiRequest } from "../../shared/api/api-client";
+import { isInvalidSessionError } from "../../shared/auth/session-errors.mjs";
 
 type Envelope<T> = { success: true; data: T };
 type Session = { accessToken: string };
@@ -13,21 +14,21 @@ export type AuthUser = {
 type AuthState =
   | { status: "loading"; user: null; accessToken: null }
   | { status: "anonymous"; user: null; accessToken: null }
+  | { status: "unavailable"; user: null; accessToken: null }
   | { status: "authenticated"; user: AuthUser; accessToken: string };
 type AuthContextValue = AuthState & {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName?: string) => Promise<void>;
   logout: () => Promise<void>;
+  retrySession: () => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
 let refreshInFlight: Promise<string> | null = null;
-let currentAccessToken: string | null = null;
 
 function refreshAccessToken(): Promise<string> {
   if (!refreshInFlight) {
     refreshInFlight = apiRequest<Envelope<{ session: Session }>>("/auth/refresh", { method: "POST", body: {} })
       .then((response) => {
-        currentAccessToken = response.data.session.accessToken;
         return response.data.session.accessToken;
       })
       .finally(() => { refreshInFlight = null; });
@@ -43,25 +44,33 @@ async function loadCurrentUser(accessToken: string): Promise<AuthUser> {
 export function AuthProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<AuthState>({ status: "loading", user: null, accessToken: null });
 
+  const restoreSession = useCallback(async (isActive: () => boolean = () => true) => {
+    setState({ status: "loading", user: null, accessToken: null });
+    try {
+      const accessToken = await refreshAccessToken();
+      const user = await loadCurrentUser(accessToken);
+      if (isActive()) {
+        setState({ status: "authenticated", user, accessToken });
+      }
+    } catch (error) {
+      if (isActive()) {
+        setState(isInvalidSessionError(error)
+          ? { status: "anonymous", user: null, accessToken: null }
+          : { status: "unavailable", user: null, accessToken: null });
+      }
+    }
+  }, []);
+
+  const retrySession = useCallback(() => restoreSession(), [restoreSession]);
+
   useEffect(() => {
     let active = true;
-    void refreshAccessToken()
-      .then(loadCurrentUser)
-      .then((user) => {
-        if (active && currentAccessToken) {
-          setState({ status: "authenticated", user, accessToken: currentAccessToken });
-        }
-      })
-      .catch(() => {
-        currentAccessToken = null;
-        if (active) setState({ status: "anonymous", user: null, accessToken: null });
-      });
+    void restoreSession(() => active);
     return () => { active = false; };
-  }, []);
+  }, [restoreSession]);
 
   const establishSession = useCallback(async (response: Envelope<{ session: Session }>) => {
     const accessToken = response.data.session.accessToken;
-    currentAccessToken = accessToken;
     const user = await loadCurrentUser(accessToken);
     setState({ status: "authenticated", user, accessToken });
   }, []);
@@ -98,11 +107,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
         });
       }
 
-      currentAccessToken = null;
       setState({ status: "anonymous", user: null, accessToken: null });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        currentAccessToken = null;
         setState({ status: "anonymous", user: null, accessToken: null });
         return;
       }
@@ -110,7 +117,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [state]);
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, login, register, logout }), [state, login, register, logout]);
+  const value = useMemo<AuthContextValue>(() => ({ ...state, login, register, logout, retrySession }), [state, login, register, logout, retrySession]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

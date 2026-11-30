@@ -17,7 +17,8 @@ export function PlatformLayout() {
           <NavLink className="organizer-entry" to="/organizer">Organizer workspace</NavLink>
           {status === "authenticated" ? <NavLink className="account-entry" to="/account">{user.profile?.displayName || "Account"}</NavLink>
             : status === "loading" ? <span className="account-loading">Restoring…</span>
-              : <NavLink className="account-entry" to="/login">Sign in</NavLink>}
+              : status === "unavailable" ? <NavLink className="account-entry" to="/login">Retry session</NavLink>
+                : <NavLink className="account-entry" to="/login">Sign in</NavLink>}
         </div>
       </header>
       <main className="app-content"><Outlet /></main>
