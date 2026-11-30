@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useOutletContext, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getManagedEvents, publishManagedEvent, type ManagedEvent, type Organization } from "./organizer.api";
@@ -44,6 +44,7 @@ function ManagedEventCard({
       <div className="managed-event-meta"><span>{event.category.name}</span><span>{eventDate(event)}</span>{place && <span>{place}</span>}</div>
       {event.status === "DRAFT" && (
         <div className="managed-event-actions">
+          <Link className="managed-event-edit-link" to={`/organizer/${event.organizationId}/events/${event.id}/edit`}>Edit draft</Link>
           {!confirming ? <button className="button-secondary" type="button" onClick={() => setConfirming(event.id)}>Publish</button> : (
             <div className="publish-confirmation">
               <p>Publishing makes this event live according to its visibility settings if organizer approval, moderation, schedule and venue checks pass.</p>
@@ -90,13 +91,13 @@ export function ManagedEventsPage() {
     <section className="managed-events-page">
       <header className="managed-events-heading">
         <div><p className="eyebrow">EVENT OPERATIONS</p><h2>Events</h2><p>Manage drafts and published events for {organization.name}.</p></div>
-        <span className="managed-event-count">{events.data?.length ?? 0} total</span>
+        <div className="managed-events-heading-actions"><span className="managed-event-count">{events.data?.length ?? 0} total</span><Link className="create-event-link" to={`/organizer/${organization.id}/events/new`}>Create event</Link></div>
       </header>
 
       {events.isPending && <p className="state-message">Loading managed events…</p>}
       {events.isError && <div className="state-panel"><h2>Events could not be loaded</h2><p>{errorMessage(events.error)}</p><button type="button" onClick={() => void events.refetch()}>Try again</button></div>}
       {publishMutation.isError && <p className="auth-error" role="alert">{errorMessage(publishMutation.error)}</p>}
-      {events.isSuccess && events.data.length === 0 && <div className="state-panel"><h2>No events yet</h2><p>This organization has no managed events. Event draft creation is the next workspace slice.</p></div>}
+      {events.isSuccess && events.data.length === 0 && <div className="state-panel"><h2>No events yet</h2><p>This organization has no managed events.</p><Link to={`/organizer/${organization.id}/events/new`}>Create your first event</Link></div>}
       {events.data && events.data.length > 0 && (
         <div className="managed-event-list">
           {events.data.map((event) => <ManagedEventCard key={event.id} event={event} onPublish={(id) => publishMutation.mutate(id)} publishing={publishMutation.isPending} confirming={confirmingEventId === event.id} setConfirming={setConfirmingEventId} />)}
