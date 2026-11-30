@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { type FormEvent } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { discoverEvents, getEventCategories, getPublicEvent, type EventFilters, type PublicEvent } from "./events.api";
 
 function dateLabel(value: string, timezone: string) {
@@ -19,12 +19,12 @@ function firstSchedule(event: PublicEvent) {
   return [...event.schedules].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
 }
 
-function EventCard({ event }: { event: PublicEvent }) {
+function EventCard({ event, returnTo }: { event: PublicEvent; returnTo: string }) {
   const schedule = firstSchedule(event);
   const place = [event.venue?.city, event.venue?.state, event.venue?.country].filter(Boolean).join(", ");
 
   return (
-    <Link className="event-card" to={`/events/${event.id}`}>
+    <Link className="event-card" to={`/events/${event.id}`} state={{ from: returnTo }}>
       <div className="event-card-art" aria-hidden="true">
         <span className="event-card-art-kicker">{event.category.slug.replaceAll("-", " ").toUpperCase()}</span>
         <span className="event-card-art-title">{event.category.name}</span>
@@ -48,6 +48,8 @@ function EventCard({ event }: { event: PublicEvent }) {
 }
 
 export function EventDiscoveryPage() {
+  const location = useLocation();
+  const returnTo = `${location.pathname}${location.search}`;
   const [params, setParams] = useSearchParams();
   const filters: EventFilters = {
     search: params.get("search") || undefined,
@@ -149,7 +151,7 @@ export function EventDiscoveryPage() {
           {hasFilters && <button onClick={() => setParams({})}>Clear filters</button>}
         </div>
       )}
-      {items.length > 0 && <div className="event-grid">{items.map((item) => <EventCard key={item.id} event={item} />)}</div>}
+      {items.length > 0 && <div className="event-grid">{items.map((item) => <EventCard key={item.id} event={item} returnTo={returnTo} />)}</div>}
       {events.hasNextPage && (
         <div className="load-more">
           <button disabled={events.isFetchingNextPage} onClick={() => void events.fetchNextPage()}>
@@ -162,6 +164,7 @@ export function EventDiscoveryPage() {
 }
 
 export function EventDetailsPage() {
+  const location = useLocation();
   const { eventId = "" } = useParams();
   const query = useQuery({
     queryKey: ["public-event", eventId],
@@ -185,12 +188,14 @@ export function EventDetailsPage() {
   }
 
   const event = query.data;
+  const from = (location.state as { from?: unknown } | null)?.from;
+  const backToDiscovery = typeof from === "string" && /^\/events(?:\?.*)?$/.test(from) ? from : "/events";
   const place = [event.venue?.displayName, event.venue?.city, event.venue?.state, event.venue?.country].filter(Boolean).join(" · ");
   const schedules = [...event.schedules].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 
   return (
     <article className="event-detail event-detail-page">
-      <Link className="back-link" to="/events"><span aria-hidden="true">←</span> Back to discovery</Link>
+      <Link className="back-link" to={backToDiscovery}><span aria-hidden="true">←</span> Back to discovery</Link>
       <header className="event-detail-hero">
         <div className="event-detail-copy">
           <p className="eyebrow">{event.category.name} <span>·</span> {event.format.replaceAll("_", " ")}</p>
