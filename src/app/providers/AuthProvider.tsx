@@ -24,13 +24,11 @@ type AuthContextValue = AuthState & {
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
 let refreshInFlight: Promise<string> | null = null;
-let currentAccessToken: string | null = null;
 
 function refreshAccessToken(): Promise<string> {
   if (!refreshInFlight) {
     refreshInFlight = apiRequest<Envelope<{ session: Session }>>("/auth/refresh", { method: "POST", body: {} })
       .then((response) => {
-        currentAccessToken = response.data.session.accessToken;
         return response.data.session.accessToken;
       })
       .finally(() => { refreshInFlight = null; });
@@ -52,11 +50,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const accessToken = await refreshAccessToken();
       const user = await loadCurrentUser(accessToken);
       if (isActive()) {
-        currentAccessToken = accessToken;
         setState({ status: "authenticated", user, accessToken });
       }
     } catch (error) {
-      currentAccessToken = null;
       if (isActive()) {
         setState(isInvalidSessionError(error)
           ? { status: "anonymous", user: null, accessToken: null }
@@ -75,7 +71,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const establishSession = useCallback(async (response: Envelope<{ session: Session }>) => {
     const accessToken = response.data.session.accessToken;
-    currentAccessToken = accessToken;
     const user = await loadCurrentUser(accessToken);
     setState({ status: "authenticated", user, accessToken });
   }, []);
@@ -112,11 +107,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
         });
       }
 
-      currentAccessToken = null;
       setState({ status: "anonymous", user: null, accessToken: null });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        currentAccessToken = null;
         setState({ status: "anonymous", user: null, accessToken: null });
         return;
       }
