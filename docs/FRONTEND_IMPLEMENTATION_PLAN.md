@@ -1,7 +1,7 @@
 # Frontend Implementation Plan
 
-**Status:** Accepted roadmap baseline  
-**Last updated:** 2026-11-28  
+**Status:** Active delivery roadmap  
+**Last updated:** 2026-11-30  
 **Repository:** `Olexxee/event-frontend`  
 **Architecture:** See [Frontend Architecture](./FRONTEND_ARCHITECTURE.md).
 
@@ -10,153 +10,122 @@
 - Hybrid navigation: shared platform navigation plus module-specific navigation.
 - Location-first event discovery with manual location selection; device location is optional.
 - Separate organizer workspace with its own operational layout and navigation.
+- Payments are a separate system and are deferred until non-payment modules are stable.
 
 ## Delivery principles
 
 1. Ship vertical slices that work end to end rather than disconnected UI screens.
 2. Keep frontend and backend responsibilities explicit; backend remains authoritative.
 3. Keep payment and checkout out of the current delivery.
-4. Each phase ends with typecheck, build, tests and latest-head CI verification.
+4. Each phase ends with tests, typecheck, build and latest-head CI verification.
 5. Update this plan and README when scope or implementation status changes.
+6. Keep one focused implementation PR open at a time; merge only after the latest PR head passes required CI.
 
-## Phase 0 — Engineering foundation
+## Current implementation snapshot
 
-**Goal:** Make the existing shell reproducible and ready for feature work.
+| Area | Status | Remaining work |
+| --- | --- | --- |
+| Application shell and hybrid navigation | Implemented | Accessibility and responsive regression coverage |
+| Public event discovery | Initial slice implemented | More resilient query states and coverage |
+| Public event details | Initial slice implemented | Timezone/access-state edge-case coverage |
+| Browser identity | Initial slice implemented | Session outage handling and broader auth tests |
+| Email verification and password recovery | UI/API integration implemented | End-to-end coverage and production email verification |
+| Organizer workspace | Shell only | Organization onboarding, applications and operational workflows |
+| Vybe | Placeholder | Staged scope definition and implementation |
+| Connect | Placeholder | Product scope and privacy/moderation decisions |
+| Payments | Deferred | Separate payment-system integration phase |
+
+## Phase 0 — Engineering hardening
+
+**Status:** In progress.
 
 Scope:
-- Commit the npm lockfile and standardize Node/npm usage.
-- Add the agreed router and query/data-fetching dependencies only as used.
-- Establish validated environment configuration and an example env file.
-- Create the shared API client and normalized API error model.
-- Establish global providers, route-level error handling and design tokens.
-- Add lint/test tooling if absent, with scripts and CI checks.
-- Document local development and deployment configuration.
+- Add focused unit tests and run them in CI.
+- Distinguish invalid/expired sessions from network and backend failures.
+- Provide a retry path when session restoration is unavailable.
+- Add and document frontend environment configuration.
+- Commit a valid npm lockfile and switch CI to `npm ci`.
+- Keep typecheck and production build as required gates.
 
 Acceptance:
-- Clean checkout followed by `npm ci` succeeds.
-- Typecheck and production build pass.
-- API base URL is configured by environment, not hardcoded.
-- No feature component makes raw network requests.
-- CI runs the same verification commands as local development.
+- A clean checkout installs deterministically with `npm ci`.
+- A 401 during session restoration clears the local session.
+- Network errors and 5xx responses do not silently sign users out.
+- Users can retry session restoration without reloading the application.
+- CI runs tests, typecheck and build on the latest PR head.
 
 ## Phase 1 — Public event discovery
 
-**Goal:** A visitor can discover published public events using backend-supported capabilities.
+**Status:** Initial slice implemented.
 
-Scope:
-- Add the consumer application shell and hybrid navigation foundation.
-- Build event discovery page and reusable event cards.
-- Load categories from `GET /api/v1/event-categories`.
-- Load public events from `GET /api/v1/events`.
-- Support city, category and text search using existing backend query parameters.
-- Store filters in URL search parameters.
-- Support cursor pagination using the backend response contract.
-- Provide loading, empty, error and retry states.
-- Provide manual location selection; optional browser geolocation is not a blocker for release.
-
-Acceptance:
-- Discovery uses real backend data, not hardcoded sample events.
-- Only public API-returned events appear.
-- Filters combine correctly and persist on refresh/share.
-- Pagination does not duplicate or skip records under the current API contract.
-- No private venue fields are requested or rendered.
-- Responsive and keyboard-accessible on supported mobile and desktop sizes.
+Remaining work:
+- Verify URL persistence and composition of city, category and search filters.
+- Strengthen loading, empty, error and retry state tests.
+- Verify cursor pagination against backend contract edge cases.
+- Maintain privacy boundaries; public discovery must never expose private venue fields.
 
 ## Phase 2 — Public event details
 
-**Goal:** A visitor can understand an event and its access requirements.
+**Status:** Initial slice implemented.
 
-Scope:
-- Integrate `GET /api/v1/events/:id` using the verified route and DTO.
-- Display event description, organizer, category, format, schedules and public venue information.
-- Add timezone-aware schedule presentation and multi-session status labels.
-- Map access policy and backend access state to safe calls to action.
-- Add not-found, unavailable, loading and error states.
-- Preserve privacy boundaries for exact address, access instructions and private links.
-
-Acceptance:
-- Detail page renders only fields allowed by the public response.
-- Date/time displays use the event timezone consistently.
-- Access CTA reflects backend policy and does not claim authorization locally.
-- Navigation back to discovery preserves filters where appropriate.
+Remaining work:
+- Test timezone-aware schedule rendering and multi-session lifecycle states.
+- Verify not-found, unavailable, loading and error states.
+- Keep access actions informational until the backend contract supports the operation.
 
 ## Phase 3 — Discovery quality and backend alignment
 
-**Goal:** Improve discovery only where data and backend support justify it.
+**Status:** Not started.
 
-Scope:
-- Review search and filter analytics.
-- Define sort modes and stable cursor semantics with backend.
-- Consider server-side relevance ranking after agreeing measurable ranking signals.
-- Add geospatial search only after venue coordinates, consent and backend endpoint contracts exist.
-- Add search suggestions or typo tolerance only when observed usage supports them.
-
-Acceptance:
-- Ranking is applied server-side over eligible candidates.
-- Filters remain hard constraints.
-- Pagination is deterministic for each sort mode.
-- Ranking changes are measurable and documented.
-- No false claims of distance accuracy or personalization.
+Do not introduce client-only ranking, distance claims or geospatial filtering. Any new ranking must be server-side, deterministic across cursor pages and supported by measurable signals and backend contracts.
 
 ## Phase 4 — Identity and account
 
-**Goal:** Establish account creation, sign-in, recovery and profile journeys against the approved identity contract.
+**Status:** Initial slice implemented; hardening continues in Phase 0.
+
+Remaining work:
+- Cover refresh rotation, concurrent requests, invalid sessions, service outages and sign-out failure.
+- Verify recovery and verification flows against production backend behaviour.
+- Add profile and preference management only after their backend contracts are defined.
+
+## Phase 5 — Organizer onboarding and workspace
+
+**Status:** Workspace shell only. This is the next product implementation phase after Phase 0.
 
 Scope:
-- Confirm backend authentication and session lifecycle before UI implementation.
-- Implement sign-in/sign-up, recovery, session expiry and sign-out.
-- Add account profile and preference management.
-- Implement route guards as UX only; backend remains authorization authority.
+- Organization discovery/creation and membership context using existing backend contracts.
+- Light organizer application flow; do not introduce excessive KYC or collect documents unless a documented risk/legal requirement exists.
+- Application status and review outcomes.
+- Organization switching for users with multiple memberships.
+- Event draft list, creation and editing using existing backend endpoints.
+- Publish action only when the backend confirms organizer approval and event eligibility.
 
 Acceptance:
-- No secrets stored in local storage.
-- Expired/invalid sessions recover cleanly.
-- Protected backend operations remain independently authorized.
-- Account state is shared consistently across modules.
-
-## Phase 5 — Organizer workspace foundation
-
-**Goal:** Introduce a separate operational workspace.
-
-Scope:
-- Dedicated workspace shell, navigation and organization context.
-- Organization switching where membership allows it.
-- Organizer application status and onboarding entry points.
-- Event draft list and creation/editing workflows using existing backend contracts.
-- Publish action only when backend confirms organizer approval and event eligibility.
-
-Acceptance:
-- Workspace is visually and navigationally distinct from consumer experience.
-- Users only see organizations they can access.
-- Backend enforces organizer permissions and publishing rules.
-- Draft, validation, approval and moderation states are explicit.
+- A user can apply for organizer status through the backend-supported flow.
+- Application states and decision reasons are visible.
+- The frontend does not imply that organization creation alone grants publishing rights.
+- The backend independently enforces organization membership, organizer approval and event publication rules.
 
 ## Phase 6 — Vybe staged experience
 
-**Goal:** Deliver the approved staged Vybe experience without coupling it to payment implementation.
+**Status:** Not started.
 
-Scope and acceptance must be defined in a separate Vybe design decision before implementation. Do not assume booking, inventory, hospitality partner or payment capabilities.
+Deliver the approved staged Vybe experience without coupling it to payment implementation. Define the staged launch's exact user journeys and backend capabilities before implementation. Do not assume booking, inventory or hospitality partner capabilities.
 
 ## Phase 7 — Connect
 
-**Goal:** Deliver Connect after its product scope, moderation model and privacy rules are documented.
+**Status:** Deferred.
 
-No social graph or messaging implementation is implied by the module name alone.
+Define Connect's product scope, moderation model and privacy rules before implementation. The module name does not authorize a social graph or messaging system.
 
 ## Phase 8 — Independent commerce/payment integration
 
-**Goal:** Integrate the separately designed payment system after non-payment modules are stable.
+**Status:** Deferred.
 
-Requires separate architecture, security, reconciliation, refund, webhook and operational decisions. No payment provider credentials or payment state are introduced in the discovery phases.
+Integrate the separately designed payment system only after non-payment modules are stable. Requires separate architecture, security, reconciliation, refund, webhook and operational decisions. No payment provider credentials or payment state are introduced in earlier phases.
 
-## Immediate next PR
+## Immediate next work
 
-Create the engineering foundation PR, beginning with:
-1. lockfile and reproducible installation;
-2. routing/provider foundation;
-3. environment configuration;
-4. typed API client;
-5. shared error/loading primitives;
-6. tests and CI alignment.
-
-Do not implement all later phases in this PR. After Phase 0 merges, create a separate PR for public discovery, then another for event details.
+1. Complete Phase 0, including a real npm lockfile and `npm ci`.
+2. Merge only after the latest PR head passes tests, typecheck and build.
+3. Start organizer onboarding as a separate focused PR after Phase 0 is merged.
