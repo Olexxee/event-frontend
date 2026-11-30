@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
@@ -86,6 +86,25 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     displayName: "", city: "", state: "", country: "", exactAddress: "", accessInstructions: "", privateUrl: "",
   });
   const [formError, setFormError] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
+  const blocker = useBlocker(isDirty);
+
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    const discard = window.confirm("You have unsaved event changes. Leave this page and discard them?");
+    if (discard) blocker.proceed();
+    else blocker.reset();
+  }, [blocker.state, blocker.proceed, blocker.reset]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+  }, [isDirty]);
 
   useEffect(() => {
     const event = existingEvent.data;
@@ -108,6 +127,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
       endsAtLocal: isoToLocalDateTime(schedule.endsAt, event.timezone),
     })));
     setVenue(venueFromEvent(event));
+    setIsDirty(false);
   }, [existingEvent.data, organizationId]);
 
   const saveMutation = useMutation({
@@ -205,7 +225,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
       {categories.isSuccess && categories.data.length === 0 && <div className="state-panel"><h3>No active event categories</h3><p>Event drafts cannot be created until an administrator activates at least one event category.</p></div>}
 
       {categories.isSuccess && categories.data.length > 0 && (
-        <form className="event-editor-form" onSubmit={submit}>
+        <form className="event-editor-form" onSubmit={submit} onChangeCapture={() => setIsDirty(true)}>
           <section className="event-editor-section">
             <p className="eyebrow">01 / BASIC INFORMATION</p>
             <label>Event title<input value={title} onChange={(event) => { const value = event.target.value; setTitle(value); if (!slugTouched) setSlug(slugFromTitle(value)); }} required minLength={3} maxLength={180} /></label>
@@ -230,7 +250,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             <label>Event timezone<input value={timezone} onChange={(event) => setTimezone(event.target.value)} required maxLength={80} placeholder="Africa/Lagos" /><span className="event-editor-help">Use a valid IANA timezone. All schedule inputs below are interpreted in this timezone; changing it changes how those wall-clock times are interpreted.</span></label>
             {schedules.map((item, index) => (
               <div className="event-schedule-editor" key={item.id}>
-                <div className="event-schedule-heading"><strong>Schedule {index + 1}</strong>{schedules.length > 1 && <button className="button-secondary" type="button" onClick={() => setSchedules((current) => current.filter((schedule) => schedule.id !== item.id))}>Remove</button>}</div>
+                <div className="event-schedule-heading"><strong>Schedule {index + 1}</strong>{schedules.length > 1 && <button className="button-secondary" type="button" onClick={() => { setIsDirty(true); setSchedules((current) => current.filter((schedule) => schedule.id !== item.id)); }}>Remove</button>}</div>
                 <label>Session label <span className="optional-label">Optional</span><input value={item.label} onChange={(event) => updateSchedule(item.id, "label", event.target.value)} maxLength={120} placeholder="Main event" /></label>
                 <div className="event-editor-grid">
                   <label>Starts at<input type="datetime-local" value={item.startsAtLocal} onChange={(event) => updateSchedule(item.id, "startsAtLocal", event.target.value)} required /></label>
@@ -238,7 +258,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
                 </div>
               </div>
             ))}
-            <button className="button-secondary" type="button" onClick={() => setSchedules((current) => [...current, defaultSchedule(timezone)])}>Add another schedule</button>
+            <button className="button-secondary" type="button" onClick={() => { setIsDirty(true); setSchedules((current) => [...current, defaultSchedule(timezone)]); }}>Add another schedule</button>
           </section>
 
           <section className="event-editor-section">
