@@ -524,14 +524,29 @@ Keep a persistent save-draft action on desktop; on mobile use a compact bottom a
 
 ### 5.16 Vybe — `/vybe/*`
 
-**Status:** Staged module; exact operational scope is not yet locked.
+**Status:** Staged module; Phase 1 customer discovery contract approved, implementation starting.
 
-**Design boundary**
-- Use a separate experience/discovery visual language while sharing global tokens and navigation.
-- First design review must establish the actual service categories, provider model, location rules, availability source, enquiry/booking capability and cancellation/refund responsibilities.
-- Do not display availability, booking buttons, prices, provider ratings or service claims without corresponding backend data and policy.
-- Do not couple the staged launch to payments.
-- Until the product contract is approved, the route remains an honest “staged launch” page with a clear description—not a fake storefront.
+**Source of truth:** [Vybe Customer Discovery — Phase 1](./VYBE_CUSTOMER_DISCOVERY_PHASE_1.md). This detailed contract overrides the earlier generic staged-page guidance for Phase 1 only.
+
+**Phase 1 — customer discovery**
+- Use a distinct experience-discovery visual language while sharing global tokens and hybrid navigation.
+- Connect to the public `GET /api/v1/vybe/catalogue` API.
+- Support manual city/state selection and backend-supported category filtering; persist query state in the URL.
+- Show only offerings returned by the public catalogue. Backend category activation, published status, organization status and provider approval determine discoverability.
+- Use the published content snapshot for title, description, provider, location, inclusions/exclusions and price basis when present.
+- Treat `mediaRefs` as references, not public image URLs, until a media resolver is verified.
+- Do not infer current availability, bookability, ratings, distance, inventory or ticket admission from catalogue presence.
+- The current API has no server-side text search, cursor pagination, price/date filters or public active-category endpoint. Do not simulate these as complete capabilities.
+- Design loading, empty, error, retry and capped-result states. Respect keyboard, screen-reader, reduced-motion and responsive requirements.
+
+**Later slices**
+- Listing details and media resolution.
+- Availability selectors specific to quantity pools, time slots, exclusive resources and accommodation room-night inventory.
+- Inventory holds, durable bookings and customer booking management.
+- Provider fulfilment and cancellation operations.
+- Commerce coordination for mixed Ticketing + Vybe orders, followed by independent Payments integration.
+
+**Non-negotiable boundary:** discovery is not booking. Do not display “Book now”, confirmed status or availability claims until the relevant inventory/booking contracts support them. Do not couple Phase 1 to checkout or payments.
 
 ### 5.17 Connect — `/connect/*`
 
