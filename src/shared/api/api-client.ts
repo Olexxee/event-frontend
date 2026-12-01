@@ -47,3 +47,87 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
+
+
+export type UploadRequestOptions = {
+  accessToken?: string;
+  signal?: AbortSignal;
+  onProgress?: (progress: number) => void;
+};
+
+export function apiUpload<T>(
+  path: string,
+  body: FormData,
+  options: UploadRequestOptions = {},
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    if (options.signal?.aborted) {
+      reject(new DOMException("Upload aborted", "AbortError"));
+      return;
+    }
+
+    const xhr = new XMLHttpRequest();
+    const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+    const cleanup = () => {
+      options.signal?.removeEventListener("abort", abort);
+    };
+    const abort = () => xhr.abort();
+
+    xhr.open("POST", url);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader("Accept", "application/json");
+    if (options.accessToken) {
+      xhr.setRequestHeader("Authorization", `Bearer ${options.accessToken}`);
+    }
+
+    xhr.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) {
+        options.onProgress?.(
+          Math.round((event.loaded / event.total) * 100),
+        );
+      }
+    });
+
+    xhr.addEventListener("load", () => {
+      cleanup();
+      let payload: unknown;
+      try {
+        payload = xhr.responseText ? JSON.parse(xhr.responseText) : undefined;
+      } catch {
+        reject(new ApiError("The server returned an invalid upload response", xhr.status));
+        return;
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        const nested =
+          typeof payload === "object" && payload !== null && "error" in payload
+            ? payload.error
+            : payload;
+        const message =
+          typeof nested === "object" &&
+          nested !== null &&
+          "message" in nested &&
+          typeof nested.message === "string"
+            ? nested.message
+            : `Upload failed with status ${xhr.status}`;
+        reject(new ApiError(message, xhr.status, payload));
+        return;
+      }
+
+      resolve(payload as T);
+    });
+
+    xhr.addEventListener("error", () => {
+      cleanup();
+      reject(new ApiError("Unable to reach the server during upload", 0));
+    });
+
+    xhr.addEventListener("abort", () => {
+      cleanup();
+      reject(new DOMException("Upload aborted", "AbortError"));
+    });
+
+    options.signal?.addEventListener("abort", abort, { once: true });
+    xhr.send(body);
+  });
+}
