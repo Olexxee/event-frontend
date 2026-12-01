@@ -1,3 +1,4 @@
+import type { MediaAttachment } from "../media/media.api";
 import { apiRequest } from "../../shared/api/api-client";
 type ApiEnvelope<T> = { success: true; data: T };
 export type EventCategory = { id: string; slug: string; name: string; description: string | null };
@@ -12,6 +13,7 @@ export type PublicEvent = {
   schedules: { startsAt: string; endsAt: string; label?: string | null }[];
   venue: { displayName: string | null; city: string | null; state: string | null; country: string | null } | null;
   organization: { name: string; slug: string };
+  mediaAttachments: MediaAttachment[];
 };
 export type PublicEventDetails = PublicEvent & { description: string; schedules: { startsAt: string; endsAt: string; label: string | null }[] };
 export type EventFilters = { search?: string; city?: string; category?: string; cursor?: string; limit?: number };
