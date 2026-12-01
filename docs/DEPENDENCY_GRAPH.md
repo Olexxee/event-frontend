@@ -76,12 +76,11 @@ flowchart TD
 
 Recommended execution order:
 
-1. Complete the provider application/status workspace against the merged organization-scoped reads.
-2. Build category-specific offering editor and draft-resume flow.
-3. Add Vybe offering media management and backend-confirmed publish flow.
-4. Build Organizer Guest Access UI against verified Event Access DTOs and permissions.
-5. Build Organizer Ticket Catalogue UI against verified Ticketing DTOs.
-6. Complete responsive, accessibility and browser-journey QA across the delivered routes.
+1. Build category-specific offering editor and draft-resume flow.
+2. Add Vybe offering media management and backend-confirmed publish flow.
+3. Build Organizer Guest Access UI against verified Event Access DTOs and permissions.
+4. Build Organizer Ticket Catalogue UI against verified Ticketing DTOs.
+5. Complete responsive, accessibility and browser-journey QA across the delivered routes.
 
 The provider read contracts are hard prerequisites. Do not infer active approval from an old APPROVED application or use public catalogue detail to edit a draft. Keep one focused implementation PR open at a time.
 
@@ -134,4 +133,4 @@ VERIFICATION:
 ## 6. Change log
 
 - 2026-12-01: Initial dependency register created from the current frontend architecture, implementation plan and known backend boundaries.
-- 2026-12-01: Events PR #60 merged the Vybe provider application, approval and managed offering read contracts; frontend provider workspace is now the active slice.
+- 2026-12-01: Events PR #60 merged the Vybe provider application, approval and managed offering read contracts; event-frontend PR #35 delivered the provider application/status workspace. The offering editor is now next.
