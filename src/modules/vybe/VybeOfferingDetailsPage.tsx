@@ -314,7 +314,7 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
           {offering.media[0]?.url ? (
             <div className="vybe-detail-cover vybe-detail-cover-media">
               {offering.media[0].resourceType === "VIDEO" ? (
-                <video src={offering.media[0].url} controls preload="metadata" />
+                <video src={offering.media[0].url ?? undefined} controls preload="metadata" />
               ) : (
                 <img src={offering.media[0].url} alt={safeText(content.title) || "Vybe experience"} />
               )}
