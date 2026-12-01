@@ -76,3 +76,14 @@ export function getVybeAttributeEntries(attributes) {
       value: typeof value === "boolean" ? (value ? "Yes" : "No") : String(value),
     }));
 }
+
+export function getVybeAvailabilityState(availability) {
+  if (!availability || typeof availability !== "object" || typeof availability.inventoryEnabled !== "boolean") {
+    return "unknown";
+  }
+  if (!availability.inventoryEnabled) return "not-exposed";
+  if (!Number.isSafeInteger(availability.availableQuantity) || availability.availableQuantity < 0) {
+    return "unknown";
+  }
+  return availability.availableQuantity > 0 ? "available" : "sold-out";
+}

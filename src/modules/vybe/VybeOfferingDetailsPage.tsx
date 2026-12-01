@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import { getVybeOffering, type VybeOffering } from "./vybe.api";
-import { formatVybePrice, getVybeAttributeEntries } from "./vybe-discovery.utils.mjs";
+import { getVybeInventoryAvailability, getVybeOffering, type VybeOffering } from "./vybe.api";
+import { formatVybePrice, getVybeAttributeEntries, getVybeAvailabilityState } from "./vybe-discovery.utils.mjs";
 
 const categoryLabels: Record<string, string> = {
   ACCOMMODATION: "Stays",
@@ -30,6 +30,13 @@ function DetailList({ title, items, exclusions = false }: { title: string; items
 }
 
 function OfferingDetails({ offering }: { offering: VybeOffering }) {
+  const availabilityQuery = useQuery({
+    queryKey: ["vybe-inventory-availability", offering.id],
+    queryFn: () => getVybeInventoryAvailability(offering.id),
+    staleTime: 15_000,
+    retry: 1,
+  });
+  const availabilityState = getVybeAvailabilityState(availabilityQuery.data);
   const content = offering.content ?? {};
   const location = [content.location?.city, content.location?.state, content.location?.country]
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
@@ -45,7 +52,7 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
           <div className="vybe-detail-cover" aria-hidden="true"><span className="vybe-detail-cover-mark">V</span></div>
           <section className="vybe-detail-panel">
             <p className="vybe-detail-eyebrow">{categoryLabels[offering.category] ?? "Experience"}</p>
-            <h1 className="vybe-detail-title">{safeText(content.title) || "Experience"}</h1>
+            <h1 id="vybe-detail-heading" className="vybe-detail-title">{safeText(content.title) || "Experience"}</h1>
             <p className="vybe-detail-provider">Provided by {safeText(offering.providerName) || "Provider information unavailable"}</p>
             <p className="vybe-detail-description">{safeText(content.description) || "Details are not available for this offering."}</p>
           </section>
@@ -77,6 +84,28 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
           )}
         </main>
         <aside className="vybe-detail-aside">
+          <section className="vybe-detail-panel vybe-availability-panel" aria-live="polite" aria-busy={availabilityQuery.isPending}>
+            <h2 className="vybe-detail-section-title">Availability</h2>
+            {availabilityQuery.isPending && <p>Checking current inventory…</p>}
+            {availabilityQuery.isError && (
+              <p role="status">We could not verify current inventory. This listing is informational only; no reservation has been made.</p>
+            )}
+            {availabilityQuery.isSuccess && availabilityState === "not-exposed" && (
+              <p>Live availability for this experience’s inventory type is not exposed in this view yet.</p>
+            )}
+            {availabilityQuery.isSuccess && availabilityState === "available" && (
+              <>
+                <strong>{availabilityQuery.data.availableQuantity} {availabilityQuery.data.availableQuantity === 1 ? "unit" : "units"} currently available</strong>
+                <p>Availability is indicative and can change before a reservation is made.</p>
+              </>
+            )}
+            {availabilityQuery.isSuccess && availabilityState === "sold-out" && (
+              <p>No units are currently available in the online inventory allocation.</p>
+            )}
+            {availabilityQuery.isSuccess && availabilityState === "unknown" && (
+              <p>Availability data could not be interpreted safely. No reservation has been made.</p>
+            )}
+          </section>
           {price && (
             <section className="vybe-detail-price">
               <p className="vybe-detail-price-label">Listed price</p>

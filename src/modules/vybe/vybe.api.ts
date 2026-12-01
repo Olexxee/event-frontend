@@ -52,6 +52,23 @@ export async function getVybeOffering(id: string) {
   return response.data.offering;
 }
 
+export type VybeInventoryAvailability = {
+  offeringId: string;
+  category: VybeCategory;
+  allocatedQuantity?: number;
+  heldQuantity?: number;
+  committedQuantity?: number;
+  availableQuantity: number;
+  inventoryEnabled: boolean;
+};
+
+export async function getVybeInventoryAvailability(offeringId: string) {
+  const response = await apiRequest<ApiEnvelope<{ availability: VybeInventoryAvailability }>>(
+    "/vybe/offerings/" + encodeURIComponent(offeringId) + "/availability",
+  );
+  return response.data.availability;
+}
+
 export async function getVybeCatalogue(filters: VybeCatalogueFilters = {}) {
   const response = await apiRequest<ApiEnvelope<{ offerings: VybeOffering[] }>>(
     buildVybeCataloguePath(filters),
