@@ -5,7 +5,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 ## Current implementation
 
 - Shared Modern Nightlife consumer shell with responsive hybrid navigation and a campaign-style home page.
-- Public event discovery and event detail pages backed by the Events API, with responsive event cards, timezone-aware schedules and explicit access-policy states.
+- Public event discovery and event detail pages backed by the Events API, with responsive event cards, URL-synchronized search/city/category filters, timezone-aware schedules and explicit access-policy states.
 - Manual city selection and backend-supported category/search filters; device geolocation is optional and not required.
 - Registration, sign-in, in-memory access tokens, HttpOnly refresh-cookie session restoration, sign-out and account status.
 - Email verification and password recovery screens wired to the identity API.
@@ -111,7 +111,7 @@ Creating an organization makes the signed-in user its owner; it does not grant o
 - Do not introduce payment, booking, inventory or publishing behaviour without the corresponding approved backend contract.
 - Keep environment-specific configuration out of source control; only the example file is committed.
 - Keep feature API access behind the shared API client.
-- Add automated tests for state classification and user-facing loading, error, empty and success states.
+- Add automated tests for URL filter parsing/serialization, state classification and user-facing loading, error, empty and success states.
 - Keep the consumer and organizer layouts distinct while reusing shared design tokens and primitives.
 
 
