@@ -74,3 +74,8 @@
 
 .vybe-editor-draft-status { display: inline-flex; justify-self: start; padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: .64rem; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
 .vybe-editor-media-missing { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 7px; background: var(--surface); color: var(--text-muted); font-size: .65rem; }
+
+.vybe-editor-existing-policy { display: grid; gap: 7px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+.vybe-editor-existing-policy strong { font-size: .72rem; }
+.vybe-editor-existing-policy span { color: var(--text-secondary); font-size: .7rem; line-height: 1.55; }
+.vybe-editor-existing-policy small { color: var(--text-muted); font-size: .65rem; line-height: 1.5; }
