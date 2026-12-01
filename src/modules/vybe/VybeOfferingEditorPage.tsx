@@ -331,7 +331,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
   const [draft, setDraft] = useState<DraftForm>(() => emptyDraft(initialCategory ?? "DINING"));
   const [isDirty, setIsDirty] = useState(false);
   const [formError, setFormError] = useState("");
-  const hydratedRef = useRef(false);
+  const hydratedKeyRef = useRef<string | null>(null);
   const blocker = useBlocker(isDirty);
 
   const approvals = useQuery({
@@ -374,7 +374,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
   const categoryActivation = activations.data?.find((item) => item.category === category) ?? null;
 
   useEffect(() => {
-    if (mode === "create" && approvals.isSuccess && !hydratedRef.current) {
+    if (mode === "create" && approvals.isSuccess && hydratedKeyRef.current !== "create") {
       const selectedCategory = initialCategory && availableCategories.includes(initialCategory)
         ? initialCategory
         : availableCategories[0] ?? "";
@@ -384,18 +384,18 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
         const firstLocation = approvedLocations(approval?.locations)[0];
         setDraft(emptyDraft(selectedCategory, firstLocation));
       }
-      hydratedRef.current = true;
+      hydratedKeyRef.current = "create";
       setIsDirty(false);
     }
   }, [mode, approvals.isSuccess, approvals.data, initialCategory, availableCategories]);
 
   useEffect(() => {
-    if (mode !== "edit" || !offering.data || hydratedRef.current) return;
+    if (mode !== "edit" || !offering.data || hydratedKeyRef.current === `edit:${offeringId}`) return;
     const source = offering.data.draftVersion ?? offering.data.publishedVersion;
     if (!source) return;
     setCategory(offering.data.offering.category);
     setDraft(formFromContent(source.content));
-    hydratedRef.current = true;
+    hydratedKeyRef.current = `edit:${offeringId}`;
     setIsDirty(false);
   }, [mode, offering.data]);
 
@@ -424,9 +424,11 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
       if (!selectedLocation) throw new Error("Choose a location covered by the active provider approval.");
       const content = buildContent(draft, category, selectedLocation);
       if (mode === "create") {
-        return createVybeOffering(accessToken, organization.id, category, content);
+        const created = await createVybeOffering(accessToken, organization.id, category, content);
+        return { offeringId: created.id };
       }
-      return updateVybeOfferingDraft(accessToken, offeringId, content);
+      const updated = await updateVybeOfferingDraft(accessToken, offeringId, content);
+      return { offeringId: updated.offeringId };
     },
     onSuccess: async (saved) => {
       setFormError("");
@@ -434,7 +436,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
       await queryClient.invalidateQueries({ queryKey: ["managed-vybe-offerings", organization.id] });
       if (mode === "create") {
         navigate(
-          `/organizer/${encodeURIComponent(organization.id)}/vybe/offerings/${encodeURIComponent(saved.id)}/edit`,
+          `/organizer/${encodeURIComponent(organization.id)}/vybe/offerings/${encodeURIComponent(saved.offeringId)}/edit`,
           { replace: true },
         );
         return;
@@ -579,7 +581,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
                 <section className="vybe-editor-section">
                   <div className="vybe-editor-section-heading"><div><p className="eyebrow">03 / PRICING</p><h3>Set the price</h3></div></div>
                   <div className="vybe-editor-field-grid">
-                    <Field label="Price in naira (₦)" value={draft.priceAmount} onChange={(value) => updateDraft("priceAmount", value)} placeholder="25000.00" />
+                    <Field label="Price in naira (₦)" type="number" min={0} step={0.01} value={draft.priceAmount} onChange={(value) => updateDraft("priceAmount", value)} placeholder="25000.00" />
                     <label className="vybe-editor-field">
                       Price unit
                       <select value={draft.priceUnit} disabled={category === "ACCOMMODATION"} onChange={(event) => updateDraft("priceUnit", event.target.value as VybePriceUnit)}>
