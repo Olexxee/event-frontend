@@ -18,7 +18,6 @@ export type VybePrice = {
 export type VybeOfferingContent = {
   title?: string;
   description?: string;
-  mediaRefs?: unknown[];
   inclusions?: unknown[];
   exclusions?: unknown[];
   location?: { city?: string; state?: string; country?: string; address?: string };
@@ -28,12 +27,25 @@ export type VybeOfferingContent = {
   attributes?: unknown;
 };
 
+export type VybeMedia = {
+  id: string;
+  role: "GALLERY";
+  sortOrder: number;
+  resourceType: "IMAGE" | "VIDEO";
+  url: string | null;
+  format: string | null;
+  width: number | null;
+  height: number | null;
+  durationSeconds: number | null;
+};
+
 export type VybeOffering = {
   id: string;
   category: VybeCategory;
   providerName: string;
   version: number;
   content: VybeOfferingContent;
+  media: VybeMedia[];
   publishedAt: string;
 };
 
