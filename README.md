@@ -12,7 +12,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - Protected organizer workspace with organization listing and creation.
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
 - Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates. The organizer workspace and editor have dedicated responsive layouts.
-- Vybe and Connect have distinct module accents. Vybe customer discovery now includes catalogue listings and read-only offering details backed by public catalogue endpoints. Availability, booking, checkout and payment are not implied by discovery; see [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md). Connect remains deferred.
+- Vybe and Connect have distinct module accents. Vybe customer discovery now includes catalogue listings, read-only offering details, quantity-pool availability and scheduled-session discovery with inventory-mode-specific read-only availability. No holds or bookings are created; checkout and payment remain deferred. See [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md), [Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md) and [Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md). Connect remains deferred.
 
 ## Stack
 
@@ -29,6 +29,8 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Frontend implementation plan](docs/FRONTEND_IMPLEMENTATION_PLAN.md) — delivery phases, current implementation status and acceptance criteria.
 - [Product design blueprint](docs/PRODUCT_DESIGN_BLUEPRINT.md) — page-by-page layouts, interaction algorithms, visual tokens, motion, responsive behaviour and accessibility acceptance.
 - [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md) — Phase 1 scope, verified API contract, discovery UX, algorithms, motion and acceptance criteria.
+- [Vybe Customer Availability — Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md) — quantity-pool availability and inventory-model boundaries.
+- [Vybe Customer Time-Slot Discovery — Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md) — public occurrence discovery, timezone handling and inventory-mode-specific read-only availability.
 
 Locked decisions:
 - Hybrid navigation: shared platform navigation plus module-specific navigation.
