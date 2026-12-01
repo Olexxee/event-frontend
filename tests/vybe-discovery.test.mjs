@@ -5,6 +5,7 @@ import {
   formatVybePrice,
   getRepresentedCategories,
   getVybeAttributeEntries,
+  getVybeAvailabilityState,
 } from "../src/modules/vybe/vybe-discovery.utils.mjs";
 
 test("catalogue path includes only supported, trimmed filters", () => {
@@ -71,4 +72,12 @@ test("category attributes are rendered as safe scalar labels only", () => {
     { label: "min Party Size", value: "2" },
     { label: "accepts Groups", value: "Yes" },
   ]);
+});
+
+test("availability classifier never confuses unsupported inventory with sold out", () => {
+  assert.equal(getVybeAvailabilityState({ inventoryEnabled: false, availableQuantity: 0 }), "not-exposed");
+  assert.equal(getVybeAvailabilityState({ inventoryEnabled: true, availableQuantity: 0 }), "sold-out");
+  assert.equal(getVybeAvailabilityState({ inventoryEnabled: true, availableQuantity: 4 }), "available");
+  assert.equal(getVybeAvailabilityState({ inventoryEnabled: true, availableQuantity: -1 }), "unknown");
+  assert.equal(getVybeAvailabilityState(null), "unknown");
 });
