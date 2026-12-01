@@ -95,11 +95,11 @@ No evidence array is sent. The frontend must not create fake storage references,
 
 ## Next phase
 
-Build the category-specific offering editor at:
+Build a content-only category-specific offering editor at:
 - /organizer/:organizationId/vybe/offerings/new
 - /organizer/:organizationId/vybe/offerings/:offeringId/edit
 
-Use the merged managed offering detail endpoint for draft resume and the existing POST/PATCH draft APIs. Add media management only through the server-managed uploader and relational attachment endpoint. Publish remains backend-confirmed and category-activation-gated.
+Use the merged managed offering detail endpoint for draft resume and the existing POST/PATCH draft APIs. Add media management only through the server-managed uploader and relational attachment endpoint. Keep publish controls hidden until the provider inventory management, private evidence and offering-readiness gaps in the [backend inventory audit](https://github.com/Olexxee/Events/blob/main/docs/VYBE_PROVIDER_INVENTORY_MANAGEMENT_AUDIT.md) are closed.
 
 
 **Merge:** [PR #35](https://github.com/Olexxee/event-frontend/pull/35), merge commit 17500215e8e748ccc9b07539419f9be4201cc6d2.
