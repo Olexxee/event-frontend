@@ -28,6 +28,12 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md) — layering, module boundaries, navigation, discovery, privacy and quality rules.
 - [Frontend implementation plan](docs/FRONTEND_IMPLEMENTATION_PLAN.md) — delivery phases, current implementation status and acceptance criteria.
 - [Product design blueprint](docs/PRODUCT_DESIGN_BLUEPRINT.md) — page-by-page layouts, interaction algorithms, visual tokens, motion, responsive behaviour and accessibility acceptance.
+- [Engineering standards](docs/ENGINEERING_STANDARDS.md) — required feature workflow, dependency analysis, architecture, testing, security and delivery principles.
+- [Dependency graph](docs/DEPENDENCY_GRAPH.md) — prerequisites, implementation order and parallel work.
+- [Frontend route audit](docs/FRONTEND_ROUTE_AUDIT.md) — route-by-route implementation status, backend contract gaps and prioritized next steps.
+- [Testing strategy](docs/TESTING_STRATEGY.md) — risk-based test layers and regression requirements.
+- [Release checklist](docs/RELEASE_CHECKLIST.md) — pre-merge, deployment and production verification.
+- [Architecture Decision Records](docs/DECISIONS/README.md) — durable decisions and ADR template.
 - [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md) — Phase 1 scope, verified API contract, discovery UX, algorithms, motion and acceptance criteria.
 - [Vybe Customer Availability — Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md) — quantity-pool availability and inventory-model boundaries.
 - [Vybe Customer Time-Slot Discovery — Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md) — public occurrence discovery, timezone handling and inventory-mode-specific read-only availability.
