@@ -67,7 +67,7 @@ export function OrganizationBrandingManager({
   }
 
   async function uploadAndAttach() {
-    if (!pending || !accessToken || busy) return;
+    if (!pending || !accessToken || busy || !query.isSuccess) return;
     setBusy(true);
     setError("");
     try {
@@ -125,7 +125,7 @@ export function OrganizationBrandingManager({
   }
 
   async function remove(role: BrandingRole) {
-    if (!accessToken || busy) return;
+    if (!accessToken || busy || !query.isSuccess) return;
     setBusy(true);
     setError("");
     try {
@@ -163,7 +163,10 @@ export function OrganizationBrandingManager({
 
       {query.isPending && <p>Loading current branding…</p>}
       {query.isError && (
-        <p role="status">Current branding could not be loaded. You can retry the request before replacing assets.</p>
+        <div role="alert">
+          <p>Current branding could not be loaded. Do not replace assets until the existing set is available.</p>
+          <button type="button" className="button-secondary" onClick={() => void query.refetch()}>Retry branding lookup</button>
+        </div>
       )}
 
       <div className="organization-branding-grid">
@@ -179,7 +182,7 @@ export function OrganizationBrandingManager({
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
-              disabled={busy}
+              disabled={busy || !query.isSuccess}
               onChange={(event) => {
                 chooseFile("BRAND_LOGO", event.target.files?.[0]);
                 event.currentTarget.value = "";
@@ -187,7 +190,7 @@ export function OrganizationBrandingManager({
             />
           </label>
           {logo && (
-            <button type="button" className="button-secondary" disabled={busy} onClick={() => void remove("BRAND_LOGO")}>
+            <button type="button" className="button-secondary" disabled={busy || !query.isSuccess} onClick={() => void remove("BRAND_LOGO")}>
               Remove logo
             </button>
           )}
@@ -205,7 +208,7 @@ export function OrganizationBrandingManager({
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
-              disabled={busy}
+              disabled={busy || !query.isSuccess}
               onChange={(event) => {
                 chooseFile("BRAND_COVER", event.target.files?.[0]);
                 event.currentTarget.value = "";
@@ -213,7 +216,7 @@ export function OrganizationBrandingManager({
             />
           </label>
           {cover && (
-            <button type="button" className="button-secondary" disabled={busy} onClick={() => void remove("BRAND_COVER")}>
+            <button type="button" className="button-secondary" disabled={busy || !query.isSuccess} onClick={() => void remove("BRAND_COVER")}>
               Remove cover
             </button>
           )}
