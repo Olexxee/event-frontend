@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import { getVybeOffering, type VybeOffering } from "./vybe.api";
+import { getVybeInventoryAvailability, getVybeOffering, type VybeOffering } from "./vybe.api";
 import { formatVybePrice, getVybeAttributeEntries } from "./vybe-discovery.utils.mjs";
 
 const categoryLabels: Record<string, string> = {
@@ -30,6 +30,12 @@ function DetailList({ title, items, exclusions = false }: { title: string; items
 }
 
 function OfferingDetails({ offering }: { offering: VybeOffering }) {
+  const availabilityQuery = useQuery({
+    queryKey: ["vybe-inventory-availability", offering.id],
+    queryFn: () => getVybeInventoryAvailability(offering.id),
+    staleTime: 15_000,
+    retry: 1,
+  });
   const content = offering.content ?? {};
   const location = [content.location?.city, content.location?.state, content.location?.country]
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
@@ -77,6 +83,25 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
           )}
         </main>
         <aside className="vybe-detail-aside">
+          <section className="vybe-detail-panel vybe-availability-panel" aria-live="polite" aria-busy={availabilityQuery.isPending}>
+            <h2 className="vybe-detail-section-title">Availability</h2>
+            {availabilityQuery.isPending && <p>Checking current inventory…</p>}
+            {availabilityQuery.isError && (
+              <p role="status">We could not verify current inventory. This listing is informational only; no reservation has been made.</p>
+            )}
+            {availabilityQuery.isSuccess && !availabilityQuery.data.inventoryEnabled && (
+              <p>Online inventory is not enabled for this experience yet.</p>
+            )}
+            {availabilityQuery.isSuccess && availabilityQuery.data.inventoryEnabled && availabilityQuery.data.availableQuantity > 0 && (
+              <>
+                <strong>{availabilityQuery.data.availableQuantity} {availabilityQuery.data.availableQuantity === 1 ? "unit" : "units"} currently available</strong>
+                <p>Availability is indicative and can change before a reservation is made.</p>
+              </>
+            )}
+            {availabilityQuery.isSuccess && availabilityQuery.data.inventoryEnabled && availabilityQuery.data.availableQuantity === 0 && (
+              <p>No units are currently available in the online inventory allocation.</p>
+            )}
+          </section>
           {price && (
             <section className="vybe-detail-price">
               <p className="vybe-detail-price-label">Listed price</p>
