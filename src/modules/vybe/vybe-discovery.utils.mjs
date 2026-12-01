@@ -198,27 +198,40 @@ export function getVybeAccommodationAvailabilityState(
     availability.checkInDate !== expected.checkInDate ||
     availability.checkOutDate !== expected.checkOutDate ||
     availability.requestedRoomQuantity !== expected.roomQuantity ||
+    !Number.isInteger(expected.roomQuantity) ||
+    expected.roomQuantity < 1 ||
     typeof availability.isAvailable !== "boolean" ||
     !Number.isSafeInteger(availability.minimumAvailableQuantity) ||
     availability.minimumAvailableQuantity < 0 ||
     !Array.isArray(availability.nights) ||
-    availability.nights.length === 0 ||
-    availability.nights.some((night) =>
+    !isValidVybeStayDateRange(expected.checkInDate, expected.checkOutDate)
+  ) return "unknown";
+
+  const expectedDates = [];
+  const numberOfNights =
+    (parseVybeDateOnly(expected.checkOutDate).getTime() -
+      parseVybeDateOnly(expected.checkInDate).getTime()) / 86_400_000;
+  for (let index = 0; index < numberOfNights; index += 1) {
+    expectedDates.push(addVybeCalendarDays(expected.checkInDate, index));
+  }
+  if (
+    availability.nights.length !== expectedDates.length ||
+    availability.nights.some((night, index) =>
       !night ||
-      typeof night.stayDate !== "string" ||
+      night.stayDate !== expectedDates[index] ||
       !Number.isSafeInteger(night.availableQuantity) ||
       night.availableQuantity < 0
     )
   ) return "unknown";
-  if (availability.minimumAvailableQuantity === 0 && !availability.isAvailable) return "sold-out";
+
+  const calculatedMinimum = Math.min(
+    ...availability.nights.map((night) => night.availableQuantity),
+  );
   if (
-    availability.minimumAvailableQuantity >= expected.roomQuantity &&
-    availability.isAvailable
-  ) return "available";
-  if (
-    availability.minimumAvailableQuantity > 0 &&
-    availability.minimumAvailableQuantity < expected.roomQuantity &&
-    !availability.isAvailable
-  ) return "insufficient";
-  return "unknown";
+    calculatedMinimum !== availability.minimumAvailableQuantity ||
+    availability.isAvailable !== (calculatedMinimum >= expected.roomQuantity)
+  ) return "unknown";
+  if (calculatedMinimum === 0) return "sold-out";
+  if (calculatedMinimum >= expected.roomQuantity) return "available";
+  return "insufficient";
 }
