@@ -54,8 +54,8 @@ export function VybeOfferingMediaManager({
   function selectFile(file?: File) {
     if (!file) return;
     setError("");
-    const isImage = file.type.startsWith("image/");
-    const isVideo = file.type.startsWith("video/");
+    const isImage = ["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type);
+    const isVideo = ["video/mp4", "video/quicktime", "video/webm"].includes(file.type);
     if (!isImage && !isVideo) {
       setError("Choose an image or video file.");
       return;
@@ -181,7 +181,7 @@ export function VybeOfferingMediaManager({
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm"
-            disabled={busy || ordered.length >= 12}
+            disabled={busy || Boolean(pending) || ordered.length >= 12}
             onChange={(event) => {
               selectFile(event.target.files?.[0]);
               event.currentTarget.value = "";
@@ -197,9 +197,9 @@ export function VybeOfferingMediaManager({
           {ordered.map((item, index) => (
             <article className="vybe-editor-media-card" key={item.mediaAsset.id}>
               {item.mediaAsset.resourceType === "VIDEO" ? (
-                <video src={item.mediaAsset.secureUrl ?? undefined} muted preload="metadata" />
+                <video src={item.mediaAsset.secureUrl ?? undefined} muted preload="metadata" aria-label={"Vybe offering video " + (index + 1)} />
               ) : (
-                <img src={item.mediaAsset.secureUrl ?? undefined} alt={`Vybe offering media ${index + 1}`} />
+                {item.mediaAsset.secureUrl ? <img src={item.mediaAsset.secureUrl} alt={"Vybe offering media " + (index + 1)} /> : <span className="vybe-editor-media-missing">Media unavailable</span>}
               )}
               <div className="vybe-editor-media-actions">
                 <button
@@ -224,6 +224,7 @@ export function VybeOfferingMediaManager({
                   className="button-secondary"
                   type="button"
                   disabled={busy}
+                  aria-label={"Remove media " + (index + 1)}
                   onClick={() => void removeAttachment(item.mediaAsset.id)}
                 >
                   Remove
