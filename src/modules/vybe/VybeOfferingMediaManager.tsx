@@ -131,6 +131,7 @@ export function VybeOfferingMediaManager({
   async function removeAttachment(assetId: string) {
     if (busy) return;
     setBusy(true);
+    onBusyChange?.(true);
     setError("");
     try {
       const saved = await replaceMediaAttachments(
@@ -157,6 +158,7 @@ export function VybeOfferingMediaManager({
     [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
 
     setBusy(true);
+    onBusyChange?.(true);
     setError("");
     try {
       const saved = await replaceMediaAttachments(
