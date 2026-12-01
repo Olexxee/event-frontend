@@ -111,30 +111,16 @@ export function EventMediaManager({
 
       const next = [
         ...(pending.role === "COVER"
-          ? []
-          : attachments
-              .filter((item) => item.role === "COVER")
-              .map((item) => ({
-                mediaAssetId: item.mediaAsset.id,
-                role: item.role
-              }))),
-        ...(pending.role === "COVER"
-          ? []
-          : gallery.map((item) => ({
-              mediaAssetId: item.mediaAsset.id,
-              role: item.role
-            }))),
-        ...(pending.role === "COVER"
           ? [{ mediaAssetId: asset.id, role: "COVER" as const }]
-          : []),
+          : cover
+            ? [{ mediaAssetId: cover.mediaAsset.id, role: "COVER" as const }]
+            : []),
+        ...gallery.map((item) => ({
+          mediaAssetId: item.mediaAsset.id,
+          role: "GALLERY" as const
+        })),
         ...(pending.role === "GALLERY"
-          ? [
-              ...gallery.map((item) => ({
-                mediaAssetId: item.mediaAsset.id,
-                role: item.role
-              })),
-              { mediaAssetId: asset.id, role: "GALLERY" as const }
-            ]
+          ? [{ mediaAssetId: asset.id, role: "GALLERY" as const }]
           : [])
       ];
 
