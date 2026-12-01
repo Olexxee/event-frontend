@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import type { Organization } from "../organizer/organizer.api";
@@ -13,6 +13,7 @@ import {
   type VybeProviderApplicationInput,
 } from "./vybe-provider.api";
 import { getVybeCategoryWorkspaceState } from "./vybe-provider.utils.mjs";
+import { getVybeCategoryActivations } from "./vybe-offering-editor.api";
 import "./vybe-provider.css";
 
 const categories: Array<{ id: VybeCategory; label: string; description: string }> = [
@@ -265,6 +266,12 @@ export function VybeProviderWorkspacePage() {
     staleTime: 30_000,
   });
 
+  const categoryActivations = useQuery({
+    queryKey: ["vybe-category-activations"],
+    queryFn: getVybeCategoryActivations,
+    staleTime: 60_000,
+  });
+
   const offerings = useInfiniteQuery({
     queryKey: offeringsKey(organizationId),
     queryFn: ({ pageParam }) => {
@@ -436,6 +443,26 @@ export function VybeProviderWorkspacePage() {
                     <p className="vybe-provider-inline-note">The application is marked approved, but no current approval record was returned. Contact platform support before proceeding.</p>
                   )}
 
+                  <div className="vybe-provider-platform-state">
+                    <span>Platform launch</span>
+                    <strong>
+                      {categoryActivations.isError
+                        ? "Status unavailable"
+                        : categoryActivations.isPending
+                          ? "Checking status…"
+                          : categoryActivations.data?.find((item) => item.category === category.id)?.isActive
+                            ? "Active"
+                            : "Not active"}
+                    </strong>
+                  </div>
+                  {categoryState.state === "APPROVED" && (
+                    <Link
+                      className="button-secondary vybe-provider-apply-button"
+                      to={`/organizer/${encodeURIComponent(organizationId)}/vybe/offerings/new?category=${category.id}`}
+                    >
+                      Create offering draft
+                    </Link>
+                  )}
                   {categoryState.canApply && (
                     <button
                       className="button-secondary vybe-provider-apply-button"
@@ -509,6 +536,11 @@ export function VybeProviderWorkspacePage() {
                     {offering.draftVersion && <span>Draft v{offering.draftVersion.version}</span>}
                     <span>Updated {formatDate(offering.updatedAt)}</span>
                   </div>
+                  {offering.status !== "ARCHIVED" && (
+                    <Link className="button-secondary vybe-provider-apply-button" to={`/organizer/${encodeURIComponent(organizationId)}/vybe/offerings/${encodeURIComponent(offering.id)}/edit`}>
+                      Edit offering draft
+                    </Link>
+                  )}
                 </article>
               );
             })}
