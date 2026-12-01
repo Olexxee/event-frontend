@@ -205,9 +205,13 @@ export function VybeOfferingMediaManager({
           {ordered.map((item, index) => (
             <article className="vybe-editor-media-card" key={item.mediaAsset.id}>
               {item.mediaAsset.resourceType === "VIDEO" ? (
-                <video src={item.mediaAsset.secureUrl ?? undefined} muted preload="metadata" aria-label={"Vybe offering video " + (index + 1)} />
+                item.mediaAsset.secureUrl
+                  ? <video src={item.mediaAsset.secureUrl} muted preload="metadata" aria-label={"Vybe offering video " + (index + 1)} />
+                  : <span className="vybe-editor-media-missing">Media unavailable</span>
               ) : (
-                item.mediaAsset.secureUrl ? <img src={item.mediaAsset.secureUrl} alt={"Vybe offering media " + (index + 1)} /> : <span className="vybe-editor-media-missing">Media unavailable</span>
+                item.mediaAsset.secureUrl
+                  ? <img src={item.mediaAsset.secureUrl} alt={"Vybe offering media " + (index + 1)} />
+                  : <span className="vybe-editor-media-missing">Media unavailable</span>
               )}
               <div className="vybe-editor-media-actions">
                 <button
