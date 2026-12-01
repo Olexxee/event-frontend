@@ -71,3 +71,6 @@
 @media (prefers-reduced-motion: reduce) {
   .vybe-editor-progress span { transition: none; }
 }
+
+.vybe-editor-draft-status { display: inline-flex; justify-self: start; padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: .64rem; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
+.vybe-editor-media-missing { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 7px; background: var(--surface); color: var(--text-muted); font-size: .65rem; }
