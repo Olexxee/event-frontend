@@ -37,6 +37,13 @@ export type VybeProviderApplication = {
   reviews: Array<{ action: string; reason: string; createdAt: string }>;
 };
 
+export type VybeProviderApplicationCreated = Omit<
+  VybeProviderApplication,
+  "evidence" | "reviews"
+> & {
+  evidence: Array<Omit<VybeProviderApplication["evidence"][number], "reviewReason">>;
+};
+
 export type VybeProviderApprovalStatus =
   | "ACTIVE"
   | "EXPIRED"
@@ -138,7 +145,7 @@ export async function submitVybeProviderApplication(
   input: VybeProviderApplicationInput,
 ) {
   const response = await apiRequest<
-    ApiEnvelope<{ application: VybeProviderApplication }>
+    ApiEnvelope<{ application: VybeProviderApplicationCreated }>
   >(
     "/vybe/provider-applications",
     { method: "POST", accessToken, body: input },
