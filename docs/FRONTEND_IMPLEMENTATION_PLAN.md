@@ -118,14 +118,16 @@ Deliver Vybe as a staged experiences marketplace, without coupling discovery to 
 
 ### Phase 6.1 — Customer discovery
 
-**Status:** Customer discovery UI implemented; verification in progress.
+**Status:** Catalogue discovery implemented; read-only offering detail and responsive refinement in progress.
 
 Source of truth: [Vybe Customer Discovery — Phase 1](./VYBE_CUSTOMER_DISCOVERY_PHASE_1.md).
 
 Deliver:
 - A real `/vybe` discovery surface connected to `GET /api/v1/vybe/catalogue`.
 - Manual city/state selection and backend-supported category filtering, persisted in URL state.
-- Responsive offering cards using only public published catalogue data.
+- Responsive offering cards linking to read-only detail pages backed by a public single-offering endpoint.
+- Currency-correct rendering of the backend's string-valued minor-unit price contract.
+- Grid-first responsive layout with paired actions kept side by side.
 - Honest loading, empty, error, retry and capped-result states.
 
 Current API limitations are explicit: no server-side text search, pagination, price/date filters, public active-category endpoint or verified public media URL resolver. Do not simulate these capabilities in the frontend. Catalogue presence is not proof of real-time bookability.
@@ -134,7 +136,7 @@ Acceptance requires tests, typecheck, production build, responsive/accessibility
 
 ### Later Vybe slices
 
-- Listing detail and media delivery contract.
+- Public media URL resolution contract (still required; media references remain unresolved).
 - Inventory-model-specific availability selection.
 - Customer holds and booking management.
 - Provider operations and fulfilment.
