@@ -572,6 +572,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
                       <span>Category</span><strong>{categoryLabels[category]}</strong><small>Category cannot be changed after offering creation.</small>
                     </div>
                   )}
+                  <p className="vybe-editor-inline-note">Listing scope: provider-wide. Event-linked offering modes remain unavailable until public discovery enforces their visibility rules.</p>
                   <Field label="Offering title" value={draft.title} onChange={(value) => updateDraft("title", value)} placeholder="e.g. Private rooftop dining" />
                   <label className="vybe-editor-field">
                     Description
