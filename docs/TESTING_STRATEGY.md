@@ -29,7 +29,8 @@ Test deterministic functions in isolation:
 - URL query parsing/normalization;
 - response/state classification;
 - validation and formatting;
-- state transition rules, including Vybe application/approval precedence, expiry and reapplication eligibility.
+- state transition rules, including Vybe application/approval precedence, expiry and reapplication eligibility;
+- Vybe offering editor money conversion, category defaults and line-based content normalization.
 
 Include boundary values, invalid inputs and timezone cases.
 
