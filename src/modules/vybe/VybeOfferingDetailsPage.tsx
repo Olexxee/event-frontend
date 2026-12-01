@@ -17,6 +17,33 @@ function safeText(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function VybeMediaGallery({
+  media,
+  title
+}: {
+  media: VybeOffering["media"];
+  title: string;
+}) {
+  if (media.length === 0) return null;
+
+  return (
+    <section className="vybe-detail-panel vybe-media-gallery">
+      <h2 className="vybe-detail-section-title">Photos and videos</h2>
+      <div className="vybe-media-grid">
+        {media.map((item, index) => (
+          <figure className="vybe-media-item" key={item.id}>
+            {item.resourceType === "VIDEO" ? (
+              <video src={item.url ?? undefined} controls preload="metadata" />
+            ) : (
+              <img src={item.url ?? undefined} alt={`${title} gallery image ${index + 1}`} />
+            )}
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function DetailList({ title, items, exclusions = false }: { title: string; items: unknown[]; exclusions?: boolean }) {
   const values = items.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
   if (!values.length) return null;
@@ -284,13 +311,24 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
       <Link className="vybe-back-link" to="/vybe">← Back to experiences</Link>
       <div className="vybe-detail-layout">
         <main className="vybe-detail-main">
-          <div className="vybe-detail-cover" aria-hidden="true"><span className="vybe-detail-cover-mark">V</span></div>
+          {offering.media[0]?.url ? (
+            <div className="vybe-detail-cover vybe-detail-cover-media">
+              {offering.media[0].resourceType === "VIDEO" ? (
+                <video src={offering.media[0].url} controls preload="metadata" />
+              ) : (
+                <img src={offering.media[0].url} alt={safeText(content.title) || "Vybe experience"} />
+              )}
+            </div>
+          ) : (
+            <div className="vybe-detail-cover" aria-hidden="true"><span className="vybe-detail-cover-mark">V</span></div>
+          )}
           <section className="vybe-detail-panel">
             <p className="vybe-detail-eyebrow">{categoryLabels[offering.category] ?? "Experience"}</p>
             <h1 id="vybe-detail-heading" className="vybe-detail-title">{safeText(content.title) || "Experience"}</h1>
             <p className="vybe-detail-provider">Provided by {safeText(offering.providerName) || "Provider information unavailable"}</p>
             <p className="vybe-detail-description">{safeText(content.description) || "Details are not available for this offering."}</p>
           </section>
+          <VybeMediaGallery media={offering.media.slice(1)} title={safeText(content.title) || "Vybe experience"} />
           <DetailList title="What's included" items={Array.isArray(content.inclusions) ? content.inclusions : []} />
           <DetailList title="What isn't included" items={Array.isArray(content.exclusions) ? content.exclusions : []} exclusions />
           {attributes.length > 0 && (
