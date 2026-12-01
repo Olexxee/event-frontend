@@ -15,6 +15,7 @@ import {
   getVybeCategoryActivations,
   updateVybeOfferingDraft,
   type VybeOfferingAttributes,
+  type VybeCancellationPolicy,
   type VybeOfferingContent,
   type VybeManagedOfferingContent,
   type VybePriceUnit,
@@ -41,6 +42,7 @@ type DraftForm = {
   inclusions: string;
   exclusions: string;
   cancellationTerms: string;
+  cancellationPolicy?: VybeCancellationPolicy;
   fulfilmentTerms: string;
   city: string;
   state: string;
@@ -148,6 +150,7 @@ function formFromContent(content: VybeManagedOfferingContent): DraftForm {
     inclusions: joinLines(content.inclusions),
     exclusions: joinLines(content.exclusions),
     cancellationTerms: content.cancellationTerms,
+    ...(content.cancellationPolicy ? { cancellationPolicy: content.cancellationPolicy } : {}),
     fulfilmentTerms: content.fulfilmentTerms,
     city: content.location.city,
     state: content.location.state,
@@ -272,6 +275,7 @@ function buildContent(draft: DraftForm, category: VybeCategory, location: Approv
     eventAssociation: "PROVIDER_WIDE",
     price: { amountMinor, currency: "NGN", unit: draft.priceUnit },
     cancellationTerms: requiredText(draft.cancellationTerms, "Cancellation terms", 20, 2000),
+    ...(draft.cancellationPolicy ? { cancellationPolicy: draft.cancellationPolicy } : {}),
     fulfilmentTerms: requiredText(draft.fulfilmentTerms, "Fulfilment terms", 20, 2000),
     attributes,
   };
@@ -691,6 +695,20 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
                       <textarea rows={4} minLength={20} maxLength={2000} value={draft.fulfilmentTerms} onChange={(event) => updateDraft("fulfilmentTerms", event.target.value)} placeholder="Explain how and when the provider delivers the service." />
                     </label>
                   </div>
+                  {draft.cancellationPolicy && (
+                    <div className="vybe-editor-existing-policy">
+                      <strong>Structured cancellation policy v{draft.cancellationPolicy.policyVersion}</strong>
+                      <span>{draft.cancellationPolicy.customerCancellation.displayText}</span>
+                      <small>
+                        Customer cancellation is {draft.cancellationPolicy.customerCancellation.allowed ? "allowed" : "not allowed"}.
+                        {draft.cancellationPolicy.customerCancellation.cutoffMinutesBeforeService !== null
+                          ? ` Cutoff: ${draft.cancellationPolicy.customerCancellation.cutoffMinutesBeforeService} minutes before service.`
+                          : ""}
+                        {" "}Timezone: {draft.cancellationPolicy.customerCancellation.timezone}.
+                      </small>
+                      <small>This existing structured policy is preserved when the draft is saved. Policy editing is not part of this slice.</small>
+                    </div>
+                  )}
                 </section>
 
                 {mode === "edit" && offering.data?.draftVersion && (
