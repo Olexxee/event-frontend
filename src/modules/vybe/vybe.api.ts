@@ -1,0 +1,51 @@
+import { apiRequest } from "../../shared/api/api-client";
+import { buildVybeCataloguePath } from "./vybe-discovery.utils.mjs";
+
+export type VybeCategory =
+  | "ACCOMMODATION"
+  | "DINING"
+  | "DRINKS"
+  | "TABLES_LOUNGES"
+  | "VIP_EXPERIENCES"
+  | "OTHER_SERVICES";
+
+export type VybePrice = {
+  amountMinor?: number;
+  currency?: string;
+  unit?: string;
+};
+
+export type VybeOfferingContent = {
+  title?: string;
+  description?: string;
+  mediaRefs?: unknown[];
+  inclusions?: unknown[];
+  exclusions?: unknown[];
+  location?: { city?: string; state?: string; country?: string };
+  price?: VybePrice;
+  attributes?: unknown;
+};
+
+export type VybeOffering = {
+  id: string;
+  category: VybeCategory;
+  providerName: string;
+  version: number;
+  content: VybeOfferingContent;
+  publishedAt: string;
+};
+
+type ApiEnvelope<T> = { success: true; data: T };
+
+export type VybeCatalogueFilters = {
+  city?: string;
+  state?: string;
+  category?: VybeCategory;
+};
+
+export async function getVybeCatalogue(filters: VybeCatalogueFilters = {}) {
+  const response = await apiRequest<ApiEnvelope<{ offerings: VybeOffering[] }>>(
+    buildVybeCataloguePath(filters),
+  );
+  return response.data.offerings;
+}

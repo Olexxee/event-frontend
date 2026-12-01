@@ -5,6 +5,7 @@ import { RequireAuth } from "./guards/RequireAuth";
 import { HomePage } from "./pages/HomePage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPages";
+import { VybeDiscoveryPage } from "../modules/vybe/VybeDiscoveryPage";
 import { AccountPage, AuthPage, VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage } from "../modules/identity/IdentityPages";
 import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/organizer/OrganizerPages";
 import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
@@ -23,7 +24,7 @@ export const router = createBrowserRouter([
     { path: "verify-email", element: <VerifyEmailPage /> },
     { path: "forgot-password", element: <ForgotPasswordPage /> },
     { path: "reset-password", element: <ResetPasswordPage /> },
-    { path: "vybe/*", element: <PlaceholderPage title="Vybe" description="A staged module for discovering places, services and experiences. Launch scope, provider rules and availability are being prepared." /> },
+    { path: "vybe", element: <VybeDiscoveryPage /> },
     { path: "connect/*", element: <PlaceholderPage title="Connect" description="A future connection layer shaped around shared real-world experiences. Its purpose, privacy and safety boundaries are still being defined." /> },
   ] },
   { path: "/organizer", element: <RequireAuth><OrganizerLayout /></RequireAuth>, children: [

@@ -118,7 +118,7 @@ Deliver Vybe as a staged experiences marketplace, without coupling discovery to 
 
 ### Phase 6.1 — Customer discovery
 
-**Status:** Scope documented; implementation not yet started.
+**Status:** Customer discovery UI implemented; verification in progress.
 
 Source of truth: [Vybe Customer Discovery — Phase 1](./VYBE_CUSTOMER_DISCOVERY_PHASE_1.md).
 
