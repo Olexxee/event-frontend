@@ -76,8 +76,8 @@ flowchart TD
 
 Recommended execution order:
 
-1. Build category-specific offering editor and draft-resume flow.
-2. Add Vybe offering media management and backend-confirmed publish flow.
+1. Build the category-specific content editor, draft-resume flow and server-managed draft media attachments; keep publishing disabled.
+2. Close provider inventory management reads/lifecycle, private evidence and offering-readiness contracts; then build inventory setup and enable backend-confirmed publishing.
 3. Build Organizer Guest Access UI against verified Event Access DTOs and permissions.
 4. Build Organizer Ticket Catalogue UI against verified Ticketing DTOs.
 5. Complete responsive, accessibility and browser-journey QA across the delivered routes.
