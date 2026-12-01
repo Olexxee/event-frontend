@@ -46,6 +46,7 @@ export function EventMediaManager({
   const [pending, setPending] = useState<PendingUpload | null>(null);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [attaching, setAttaching] = useState(false);
   const [error, setError] = useState("");
   const abortRef = useRef<AbortController | null>(null);
 
@@ -124,6 +125,7 @@ export function EventMediaManager({
           : [])
       ];
 
+      setAttaching(true);
       const saved = await replaceMediaAttachments(
         accessToken,
         "events",
@@ -141,6 +143,7 @@ export function EventMediaManager({
       }
     } finally {
       abortRef.current = null;
+      setAttaching(false);
       setBusy(false);
     }
   }
@@ -321,11 +324,12 @@ export function EventMediaManager({
             <button type="button" onClick={() => void uploadAndAttach()} disabled={busy}>
               {busy ? "Uploading…" : pending.asset ? "Retry attachment" : "Upload and attach"}
             </button>
-            {busy && (
+            {busy && !attaching && (
               <button className="button-secondary" type="button" onClick={() => abortRef.current?.abort()}>
                 Cancel upload
               </button>
             )}
+            {busy && attaching && <span>Attaching media to this draft…</span>}
             {!busy && (
               <button
                 className="button-secondary"
