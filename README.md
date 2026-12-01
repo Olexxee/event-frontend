@@ -107,3 +107,12 @@ Creating an organization makes the signed-in user its owner; it does not grant o
 - Keep feature API access behind the shared API client.
 - Add automated tests for state classification and user-facing loading, error, empty and success states.
 - Keep the consumer and organizer layouts distinct while reusing shared design tokens and primitives.
+
+
+## Media uploads and attachments
+
+- Event drafts support organization-authorized cover and gallery uploads from the organizer editor, including upload progress, cancellation, retry, removal and gallery ordering.
+- Organization Settings supports logo and cover image management.
+- Public Event pages render attached cover/gallery media; public Vybe offering pages render media from the published offering version.
+- Uploads use the backend's server-managed Cloudinary multipart endpoint. Frontend code never receives Cloudinary API credentials or controls upload folders/public IDs.
+- Provider-side Vybe media editing remains pending until the provider offering editor is implemented.
