@@ -68,6 +68,7 @@ export function VybeOfferingMediaManager({
       return;
     }
     setPending({ file, asset: null });
+    onBusyChange?.(true);
     setProgress(0);
   }
 
@@ -76,6 +77,7 @@ export function VybeOfferingMediaManager({
     setBusy(true);
     onBusyChange?.(true);
     setError("");
+    let attached = false;
     try {
       let asset = pending.asset;
       if (!asset) {
@@ -113,6 +115,7 @@ export function VybeOfferingMediaManager({
       );
       setAttachments(saved);
       setPending(null);
+      attached = true;
       setProgress(0);
     } catch (uploadError) {
       if (uploadError instanceof DOMException && uploadError.name === "AbortError") {
@@ -124,7 +127,7 @@ export function VybeOfferingMediaManager({
       abortRef.current = null;
       setAttaching(false);
       setBusy(false);
-      onBusyChange?.(false);
+      onBusyChange?.(!attached);
     }
   }
 
@@ -145,7 +148,7 @@ export function VybeOfferingMediaManager({
       setError(errorMessage(removeError));
     } finally {
       setBusy(false);
-      onBusyChange?.(false);
+      onBusyChange?.(Boolean(pending));
     }
   }
 
@@ -172,7 +175,7 @@ export function VybeOfferingMediaManager({
       setError(errorMessage(reorderError));
     } finally {
       setBusy(false);
-      onBusyChange?.(false);
+      onBusyChange?.(Boolean(pending));
     }
   }
 
@@ -218,7 +221,7 @@ export function VybeOfferingMediaManager({
                   className="button-secondary"
                   type="button"
                   aria-label={`Move media ${index + 1} earlier`}
-                  disabled={busy || index === 0}
+                  disabled={busy || Boolean(pending) || index === 0}
                   onClick={() => void moveAttachment(item.mediaAsset.id, -1)}
                 >
                   ↑
@@ -227,7 +230,7 @@ export function VybeOfferingMediaManager({
                   className="button-secondary"
                   type="button"
                   aria-label={`Move media ${index + 1} later`}
-                  disabled={busy || index === ordered.length - 1}
+                  disabled={busy || Boolean(pending) || index === ordered.length - 1}
                   onClick={() => void moveAttachment(item.mediaAsset.id, 1)}
                 >
                   ↓
@@ -235,7 +238,7 @@ export function VybeOfferingMediaManager({
                 <button
                   className="button-secondary"
                   type="button"
-                  disabled={busy}
+                  disabled={busy || Boolean(pending)}
                   aria-label={"Remove media " + (index + 1)}
                   onClick={() => void removeAttachment(item.mediaAsset.id)}
                 >
@@ -267,7 +270,7 @@ export function VybeOfferingMediaManager({
             )}
             {busy && attaching && <span>Attaching media to this draft…</span>}
             {!busy && (
-              <button className="button-secondary" type="button" onClick={() => { setPending(null); setProgress(0); setError(""); }}>
+              <button className="button-secondary" type="button" onClick={() => { setPending(null); setProgress(0); setError(""); onBusyChange?.(false); }}>
                 Discard
               </button>
             )}
