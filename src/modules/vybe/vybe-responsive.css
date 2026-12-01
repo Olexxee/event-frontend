@@ -58,3 +58,23 @@
 @media (prefers-reduced-motion: reduce) {
   .vybe-card-link:hover .vybe-card { transform: none; }
 }
+
+
+.vybe-time-slots-panel { display: grid; gap: 14px; }
+.vybe-time-slots-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.vybe-time-slots-window { margin: 5px 0 0; color: var(--text-muted); font-size: .7rem; line-height: 1.5; }
+.vybe-time-slot-list { display: grid; gap: 9px; }
+.vybe-time-slot-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(130px,.55fr); align-items: center; gap: 14px; padding: 13px; border: 1px solid var(--border-subtle); border-radius: 12px; background: rgba(255,255,255,.018); }
+.vybe-time-slot-main,.vybe-time-slot-status { display: grid; gap: 5px; min-width: 0; }
+.vybe-time-slot-main strong { color: var(--text-primary); font-size: .82rem; line-height: 1.45; }
+.vybe-time-slot-main span,.vybe-time-slot-main small,.vybe-time-slot-status small { color: var(--text-muted); font-size: .68rem; line-height: 1.5; overflow-wrap: anywhere; }
+.vybe-time-slot-status { justify-items: end; text-align: right; }
+.vybe-time-slot-available,.vybe-time-slot-sold-out,.vybe-time-slot-neutral { font-size: .72rem; font-weight: 700; line-height: 1.45; }
+.vybe-time-slot-available { color: #72d9b0; }
+.vybe-time-slot-sold-out { color: #ff9b9b; }
+.vybe-time-slot-neutral { color: var(--text-secondary); }
+.vybe-time-slots-disclaimer { margin: 0; color: var(--text-muted); font-size: .68rem; line-height: 1.6; }
+@media (max-width: 560px) {
+  .vybe-time-slot-card { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .vybe-time-slot-status { justify-items: start; text-align: left; }
+}

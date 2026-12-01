@@ -1,7 +1,7 @@
 # Frontend Implementation Plan
 
 **Status:** Active delivery roadmap  
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-01  
 **Repository:** `Olexxee/event-frontend`  
 **Architecture:** See [Frontend Architecture](./FRONTEND_ARCHITECTURE.md).  
 **Design:** See [Product Design Blueprint](./PRODUCT_DESIGN_BLUEPRINT.md).
@@ -112,13 +112,13 @@ Acceptance:
 
 ## Phase 6 — Vybe staged experience
 
-**Status:** In progress — Phase 1 documented on 2026-11-30.
+**Status:** In progress — catalogue, offering detail, quantity-pool availability and public time-slot discovery slices implemented; customer booking remains out of scope.
 
 Deliver Vybe as a staged experiences marketplace, without coupling discovery to payment implementation. Backend catalogue, provider and inventory foundations exist; customer-facing discovery is the first frontend slice.
 
 ### Phase 6.1 — Customer discovery
 
-**Status:** Catalogue discovery implemented; read-only offering detail and responsive refinement in progress.
+**Status:** Implemented — catalogue discovery and read-only offering details are merged.
 
 Source of truth: [Vybe Customer Discovery — Phase 1](./VYBE_CUSTOMER_DISCOVERY_PHASE_1.md).
 
@@ -136,7 +136,7 @@ Acceptance requires tests, typecheck, production build, responsive/accessibility
 
 ### Phase 6.2 — Customer availability (read-only)
 
-**Status:** Quantity-pool availability signal implemented; time-slot and accommodation discovery contracts remain blocked.
+**Status:** Quantity-pool availability implemented; time-slot occurrence discovery backend merged and customer UI in progress; accommodation discovery remains blocked.
 
 Source of truth: [Vybe Customer Availability — Phase 2A](./VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md).
 
@@ -146,9 +146,10 @@ Delivered in the first slice:
 - Keep offering details available when availability lookup fails.
 - Do not create holds or imply that an availability snapshot guarantees a reservation.
 
-Remaining backend contract work:
-- Publicly discover eligible time-slot occurrences by offering and date/time window before calling occurrence availability.
-- Publicly discover eligible accommodation room categories by offering before querying local-date room-night availability.
+Delivered/active next slices:
+- Backend PR #54 adds public time-slot occurrence discovery by offering and bounded UTC window; customer UI is being wired to the occurrence and availability endpoints.
+- Customer time-slot display must use each occurrence's IANA timezone and call the matching CAPACITY or EXCLUSIVE availability endpoint.
+- Publicly discover eligible accommodation room categories by offering before querying local-date room-night availability; this remains blocked pending a separate backend contract.
 - Keep each inventory model's timezone, date and resource semantics separate; do not flatten them into one generic availability request.
 
 ### Later Vybe slices
@@ -175,7 +176,7 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-The first full visual implementation pass is merged across the current route set. Vybe Phase 6.1 is now the next focused product slice; route-wide responsive and accessibility QA remains a required quality gate rather than a substitute for the missing Vybe journey.
+Vybe customer discovery and read-only availability are now the active vertical slice. The public time-slot discovery backend contract is merged; complete and verify the customer-facing occurrence/timezone/availability UI. Accommodation room-category discovery remains the next inventory-model gap. Route-wide responsive and accessibility QA remains a required quality gate.
 
 Priority order:
 1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.

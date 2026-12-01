@@ -87,3 +87,48 @@ export function getVybeAvailabilityState(availability) {
   }
   return availability.availableQuantity > 0 ? "available" : "sold-out";
 }
+
+
+export function buildVybeTimeSlotWindow(days = 14, now = new Date()) {
+  const safeDays = Number.isInteger(days) && days >= 1 && days <= 31 ? days : 14;
+  const start = new Date(now);
+  const end = new Date(start.getTime() + safeDays * 24 * 60 * 60 * 1000);
+  return { from: start.toISOString(), to: end.toISOString(), days: safeDays };
+}
+
+export function formatVybeOccurrenceDateTime(value, timezone) {
+  if (typeof value !== "string" || typeof timezone !== "string" || !timezone.trim()) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat("en-NG", {
+      timeZone: timezone,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(date);
+  } catch {
+    return null;
+  }
+}
+
+export function getVybeTimeSlotAvailabilityState(occurrence, availability) {
+  if (!occurrence || !availability || availability.occurrenceId !== occurrence.id) return "unknown";
+  if (occurrence.inventoryMode === "CAPACITY") {
+    if (availability.inventoryMode !== "CAPACITY" ||
+        !Number.isSafeInteger(availability.availableQuantity) ||
+        availability.availableQuantity < 0) return "unknown";
+    return availability.availableQuantity > 0 ? "available" : "sold-out";
+  }
+  if (occurrence.inventoryMode === "EXCLUSIVE") {
+    if (availability.inventoryMode !== "EXCLUSIVE" ||
+        !Number.isSafeInteger(availability.availableResourceCount) ||
+        availability.availableResourceCount < 0) return "unknown";
+    return availability.availableResourceCount > 0 ? "available" : "sold-out";
+  }
+  return "unknown";
+}
