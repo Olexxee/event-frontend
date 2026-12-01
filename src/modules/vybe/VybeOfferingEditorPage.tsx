@@ -16,6 +16,7 @@ import {
   updateVybeOfferingDraft,
   type VybeOfferingAttributes,
   type VybeOfferingContent,
+  type VybeManagedOfferingContent,
   type VybePriceUnit,
 } from "./vybe-offering-editor.api";
 import {
@@ -126,7 +127,7 @@ function emptyDraft(category: VybeCategory, location?: ApprovedLocation): DraftF
   };
 }
 
-function formFromContent(content: VybeOfferingContent): DraftForm {
+function formFromContent(content: VybeManagedOfferingContent): DraftForm {
   const attributes = content.attributes as VybeOfferingAttributes;
   const attributeValues = Object.fromEntries(
     Object.entries(attributes).map(([key, value]) => [
@@ -330,9 +331,10 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
   const [category, setCategory] = useState<VybeCategory | "">(initialCategory ?? "");
   const [draft, setDraft] = useState<DraftForm>(() => emptyDraft(initialCategory ?? "DINING"));
   const [isDirty, setIsDirty] = useState(false);
+  const [isMediaBusy, setIsMediaBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const hydratedKeyRef = useRef<string | null>(null);
-  const blocker = useBlocker(isDirty);
+  const blocker = useBlocker(isDirty || isMediaBusy);
 
   const approvals = useQuery({
     queryKey: approvalsKey(organization.id),
@@ -407,14 +409,14 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
   }, [blocker.state, blocker.proceed, blocker.reset]);
 
   useEffect(() => {
-    if (!isDirty) return;
+    if (!isDirty && !isMediaBusy) return;
     const warnBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warnBeforeUnload);
     return () => window.removeEventListener("beforeunload", warnBeforeUnload);
-  }, [isDirty]);
+  }, [isDirty, isMediaBusy]);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -497,7 +499,11 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
   const sourceVersion = mode === "edit"
     ? offering.data?.draftVersion ?? offering.data?.publishedVersion ?? null
     : null;
-  const canSave = Boolean(accessToken && category && selectedApproval && selectedLocation && !saveMutation.isPending);
+  const unsupportedExistingOffering = mode === "edit" && Boolean(
+    (sourceVersion && sourceVersion.content.eventAssociation !== "PROVIDER_WIDE") ||
+    offering.data?.offering.status === "ARCHIVED"
+  );
+  const canSave = Boolean(accessToken && category && selectedApproval && selectedLocation && !saveMutation.isPending && !isMediaBusy);
   const title = mode === "create" ? "Create a Vybe draft" : "Edit Vybe draft";
 
   return (
@@ -523,6 +529,17 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
       {!loading && !loadError && approvals.isSuccess && (
         <>
           {mode === "edit" && !offering.data && <p className="state-message">Offering not found in this organization.</p>}
+          {unsupportedExistingOffering && (
+            <div className="state-panel">
+              <h3>This offering cannot be edited in this draft flow</h3>
+              <p>
+                {sourceVersion?.content.eventAssociation !== "PROVIDER_WIDE"
+                  ? "This offering uses an event-linked association mode. Event-linked visibility rules are not supported by the current provider editor."
+                  : "This offering is archived and cannot be edited."}
+              </p>
+              <Link to={`/organizer/${encodeURIComponent(organization.id)}/vybe`}>Return to provider workspace</Link>
+            </div>
+          )}
           {mode === "create" && availableCategories.length === 0 && (
             <div className="state-panel">
               <h3>No active provider approvals</h3>
@@ -530,7 +547,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
               <Link to={`/organizer/${encodeURIComponent(organization.id)}/vybe`}>Return to provider workspace</Link>
             </div>
           )}
-          {(mode === "create" ? availableCategories.length > 0 : Boolean(offering.data && sourceVersion)) && category && (
+          {(mode === "create" ? availableCategories.length > 0 : Boolean(offering.data && sourceVersion)) && category && !unsupportedExistingOffering && (
             <div className="vybe-editor-layout">
               <form className="vybe-editor-form" onSubmit={submit}>
                 <section className="vybe-editor-section">
@@ -563,9 +580,10 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
                     <label className="vybe-editor-field">
                       Service location
                       <select
-                        value={Math.max(0, locations.findIndex((location) => location.city === draft.city && location.state === draft.state && location.country === draft.country)).toString()}
+                        value={selectedLocation ? String(locations.findIndex((location) => location.city === selectedLocation.city && location.state === selectedLocation.state && location.country === selectedLocation.country)) : ""}
                         onChange={(event) => chooseLocation(event.target.value)}
                       >
+                        <option value="" disabled>Select an approved location</option>
                         {locations.map((location, index) => <option key={`${location.city}-${location.state}-${index}`} value={index}>{location.city}, {location.state}, {location.country}</option>)}
                       </select>
                     </label>
@@ -680,15 +698,20 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
                     organizationId={organization.id}
                     offeringId={offeringId}
                     initialAttachments={offering.data.draftVersion.mediaAttachments}
+                    onBusyChange={setIsMediaBusy}
                   />
                 )}
 
                 <div className="vybe-editor-readiness-note">
                   <strong>Draft only — publishing is not available yet.</strong>
                   <span>
-                    {categoryActivation?.isActive
-                      ? "This category is active on the platform, but inventory readiness is not yet verified. Save and manage the draft; no publish control is exposed."
-                      : "This category is not active on the platform. You can save a draft, but publishing remains unavailable."}
+                    {activations.isError
+                      ? "Platform category activation status is unavailable. Save the draft; publishing remains unavailable."
+                      : activations.isPending
+                        ? "Checking platform category activation. Save the draft; publishing remains unavailable."
+                        : categoryActivation?.isActive
+                          ? "This category is active on the platform, but inventory readiness is not yet verified. Save and manage the draft; no publish control is exposed."
+                          : "This category is not active on the platform. You can save a draft, but publishing remains unavailable."}
                   </span>
                 </div>
 
