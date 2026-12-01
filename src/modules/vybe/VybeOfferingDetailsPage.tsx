@@ -156,7 +156,7 @@ function AccommodationAvailabilitySection({ offeringId }: { offeringId: string }
           <h2 className="vybe-detail-section-title">Stay availability</h2>
           {roomCategory && (
             <p className="vybe-accommodation-subtitle">
-              {roomCategory.name} · up to {roomCategory.maxOccupancy} guests per room
+              {roomCategory.property.name} · {roomCategory.name} · up to {roomCategory.maxOccupancy} guests per room
             </p>
           )}
         </div>
