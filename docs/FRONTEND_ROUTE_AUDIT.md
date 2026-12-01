@@ -61,7 +61,7 @@ The browser-history remount behaviour follows React Router's updated `useSearchP
 
 ### P1 — Vybe provider workspace and offering editor
 
-The organization-scoped provider application/status workspace is being implemented in this slice. The category-specific offering editor, draft resume and media manager remain outstanding.
+The organization-scoped provider application/status workspace and managed offering summaries were merged in event-frontend PR #35. The category-specific content editor and draft media manager remain outstanding.
 
 Backend capabilities verified:
 - `POST /api/v1/vybe/provider-applications`
@@ -69,15 +69,18 @@ Backend capabilities verified:
 - `GET /api/v1/organizations/:organizationId/vybe/provider-approvals`
 - `GET /api/v1/organizations/:organizationId/vybe/offerings`
 - `GET /api/v1/organizations/:organizationId/vybe/offerings/:id`
+- `GET /api/v1/vybe/catalogue/categories/activation`
 - `POST /api/v1/vybe/offerings`
 - `PATCH /api/v1/vybe/offerings/:id/draft`
 - `POST /api/v1/vybe/offerings/:id/publish`
 - `POST /api/v1/media/upload` with purpose `VYBE_OFFERING`
 - `PUT /api/v1/media/attachments/vybe-offerings/:offeringId`
 
-The create/update/publish service requires an active category approval covering the offering's city/state/country and organization OWNER/ADMIN authority. Publishing also requires the category activation gate to be active.
+The create/update/publish service requires an active category approval covering the offering's city/state/country and organization OWNER/ADMIN authority. Publishing also requires the category activation gate to be active. However, do not expose Publish yet: provider-side inventory reads/lifecycle, private evidence and an offering-readiness gate are still missing. See the [backend provider inventory audit](https://github.com/Olexxee/Events/blob/main/docs/VYBE_PROVIDER_INVENTORY_MANAGEMENT_AUDIT.md).
 
-**Read-contract status:** The organization-scoped application, approval and managed-offering read gaps were closed in Events PR #60. The frontend must use these endpoints for provider management; it must not fall back to the applicant-scoped `mine` endpoint or public catalogue detail for draft editing.
+**Read-contract status:** Organization-scoped application, approval and managed-offering reads were closed in Events PR #60; the public category activation read was added in PR #61. The frontend must use these endpoints for provider management; it must not fall back to the applicant-scoped `mine` endpoint or public catalogue detail for draft editing.
+
+**Safe next slice:** Build category-specific content drafts and draft-version media attachments only. Keep inventory setup and publishing controls hidden until the provider inventory management and readiness contracts are delivered.
 
 **Evidence boundary:** Provider evidence currently uses a `storageReference` field. Do not build a document uploader or expose private evidence URLs until a dedicated private evidence storage/access contract exists.
 
