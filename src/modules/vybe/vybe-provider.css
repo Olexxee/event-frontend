@@ -87,3 +87,7 @@
 
 .vybe-provider-requested-locations { display: grid; gap: 6px; }
 .vybe-provider-requested-locations > strong { color: var(--text-muted); font-size: .65rem; text-transform: uppercase; letter-spacing: .04em; }
+
+.vybe-provider-platform-state { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--line); }
+.vybe-provider-platform-state span { color: var(--text-muted); font-size: .65rem; }
+.vybe-provider-platform-state strong { color: var(--text-secondary); font-size: .68rem; }
