@@ -56,6 +56,16 @@ export type VybeOfferingAttributes =
       fulfilmentEvidence: string;
     };
 
+export type VybeCancellationPolicy = {
+  policyVersion: string;
+  customerCancellation: {
+    allowed: boolean;
+    cutoffMinutesBeforeService: number | null;
+    timezone: string;
+    displayText: string;
+  };
+};
+
 export type VybeOfferingContent = {
   title: string;
   description: string;
@@ -66,6 +76,7 @@ export type VybeOfferingContent = {
   eventAssociation: "PROVIDER_WIDE";
   price: { amountMinor: string; currency: "NGN"; unit: VybePriceUnit };
   cancellationTerms: string;
+  cancellationPolicy?: VybeCancellationPolicy;
   fulfilmentTerms: string;
   attributes: VybeOfferingAttributes;
 };
