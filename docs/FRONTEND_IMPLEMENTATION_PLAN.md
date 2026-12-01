@@ -118,7 +118,7 @@ Deliver Vybe as a staged experiences marketplace, without coupling discovery to 
 
 ### Phase 6.1 — Customer discovery
 
-**Status:** Implemented — catalogue discovery and read-only offering details are merged.
+**Status:** Implemented — catalogue discovery, read-only offering details and published relational media display are merged.
 
 Source of truth: [Vybe Customer Discovery — Phase 1](./VYBE_CUSTOMER_DISCOVERY_PHASE_1.md).
 
@@ -130,7 +130,7 @@ Deliver:
 - Grid-first responsive layout with paired actions kept side by side.
 - Honest loading, empty, error, retry and capped-result states.
 
-Current API limitations are explicit: no server-side text search, pagination, price/date filters, public active-category endpoint or verified public media URL resolver. Do not simulate these capabilities in the frontend. Catalogue presence is not proof of real-time bookability.
+Current API limitations are explicit: no server-side text search, pagination, price/date filters or public active-category endpoint. Published offering media now comes from active relational attachments; the frontend does not trust legacy arbitrary mediaRefs URLs. Catalogue presence is not proof of real-time bookability.
 
 Acceptance requires tests, typecheck, production build, responsive/accessibility checks and latest-head CI success.
 
@@ -154,7 +154,7 @@ Delivered/active next slices:
 
 ### Later Vybe slices
 
-- Public media URL resolution contract (still required; media references remain unresolved).
+- Provider-side Vybe offering media management UI (the public customer gallery is integrated; provider editing remains pending).
 - Customer holds and booking management.
 - Provider operations and fulfilment.
 - Commerce coordination with Ticketing for mixed orders.
@@ -176,7 +176,7 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-Vybe customer discovery and read-only availability are now implemented across quantity-pool, time-slot and accommodation inventory models. Next close the public media URL resolver gap, then audit the complete customer hold/booking lifecycle before exposing reservation controls. Route-wide responsive and accessibility QA remains a required quality gate.
+Vybe customer discovery, read-only availability and published offering media display are implemented across the current public catalogue. Next build the provider-side offering editor and media manager, then audit the complete customer hold/booking lifecycle before exposing reservation controls. Route-wide responsive and accessibility QA remains a required quality gate.
 
 Priority order:
 1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.
@@ -196,6 +196,7 @@ Delivered in the initial workspace slice:
 - Added organization-scoped navigation for Events, Guests & Access, Ticketing, Event Operations and Organization Settings.
 - Kept the existing live organization context, organization switching, managed event listing, event draft editor and backend-gated publishing.
 - Added honest capability/status pages for unfinished organizer areas. These pages do not fabricate requests, invitations, ticket sales, attendees, check-ins, revenue or organization members.
+- Added organization logo/cover upload and replacement in Organization Settings, using organization-scoped backend media attachments.
 - Documented which backend foundations exist and which front-end integrations or backend capabilities remain.
 
 Implementation sequence:
