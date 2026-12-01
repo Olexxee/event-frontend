@@ -211,3 +211,10 @@ Acceptance rules:
 - Backend authorization remains authoritative; frontend role checks are navigation aids only.
 - Access grants are never labelled tickets; inventory holds are never labelled sales; ticket sales are never labelled verified payments.
 - Payment/checkout remains deferred to the independent integration phase.
+
+
+## Engineering workflow
+
+All substantial new phases use the [Engineering Standards](./ENGINEERING_STANDARDS.md): define scope and acceptance criteria, inspect backend contracts, map dependencies, topologically order the work, identify safe parallel tasks, implement vertical slices and verify by risk. Track active prerequisites in [Dependency Graph](./DEPENDENCY_GRAPH.md). Use [Testing Strategy](./TESTING_STRATEGY.md), [Decision Records](./DECISIONS/README.md) and [Release Checklist](./RELEASE_CHECKLIST.md) as the supporting standards.
+
+This process is risk-based. Small copy or isolated styling changes may use a shortened workflow; cross-module, multi-page and security-sensitive work must document dependencies and contracts before implementation.
