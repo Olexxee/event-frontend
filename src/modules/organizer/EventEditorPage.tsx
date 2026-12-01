@@ -5,6 +5,7 @@ import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
 import { isoToLocalDateTime, localDateTimeToIso } from "./event-time.mjs";
+import { EventMediaManager } from "./EventMediaManager";
 
 type EditorMode = "create" | "edit";
 type ScheduleDraft = { id: string; label: string; startsAtLocal: string; endsAtLocal: string };
@@ -137,10 +138,17 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         ? createEventDraft(accessToken, organizationId, input)
         : updateEventDraft(accessToken, eventId, input);
     },
-    onSuccess: async () => {
+    onSuccess: async (savedEvent) => {
       await queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] });
-      if (mode === "edit") await queryClient.invalidateQueries({ queryKey: ["managed-event", userId, eventId] });
-      navigate(`/organizer/${encodeURIComponent(organizationId)}`);
+      if (mode === "create") {
+        navigate(
+          `/organizer/${encodeURIComponent(organizationId)}/events/${encodeURIComponent(savedEvent.id)}/edit`,
+          { replace: true }
+        );
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["managed-event", userId, eventId] });
+      setIsDirty(false);
     },
   });
 
@@ -279,6 +287,21 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             )}
           </section>
 
+          {mode === "edit" && existingEvent.data && accessToken && (
+            <EventMediaManager
+              accessToken={accessToken}
+              organizationId={organizationId}
+              eventId={eventId}
+              initialAttachments={existingEvent.data.mediaAttachments}
+            />
+          )}
+          {mode === "create" && (
+            <section className="event-editor-section event-media-create-note">
+              <p className="eyebrow">05 / EVENT MEDIA</p>
+              <h2>Add your event visuals after saving.</h2>
+              <p className="event-editor-help">Save this draft first. The cover and gallery manager will open next, where you can upload and arrange your media.</p>
+            </section>
+          )}
           {(formError || saveMutation.isError) && <p className="auth-error" role="alert">{formError || errorMessage(saveMutation.error)}</p>}
           <div className="event-editor-footer"><p>Saving creates or updates a draft. It does not publish the event.</p><button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : "Save draft"}</button></div>
         </form>
