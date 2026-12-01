@@ -188,11 +188,10 @@ Integrate the separately designed payment system only after non-payment modules 
 The route-by-route source and API audit is recorded in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md). Do not start a broad visual redesign: the Modern Nightlife system and most current routes already exist. Close the verified gaps and implement the missing organizer/provider journeys in dependency order.
 
 Priority order:
-1. Complete the Vybe provider application/status workspace against the merged organization-scoped read APIs.
-2. Implement the category-specific offering editor, draft resume, Vybe media manager and backend-confirmed publish flow.
-3. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
-4. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
-5. Complete route-wide responsive, accessibility and browser-journey QA.
+1. Implement the category-specific offering editor, draft resume, Vybe media manager and backend-confirmed publish flow.
+2. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
+3. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
+4. Complete route-wide responsive, accessibility and browser-journey QA.
 
 The dependency order and blockers are tracked in [Dependency Graph](./DEPENDENCY_GRAPH.md). Provider eligibility must never be inferred from a historical application status. Keep customer booking, checkout, payments, Connect and unsupported event operations deferred.
 
@@ -224,7 +223,7 @@ Acceptance rules:
 
 ## Phase 10 — Vybe provider workspace and offering management
 
-**Status:** Backend read contracts merged in Events PR #60; provider application/status workspace implementation started on 2026-12-01.
+**Status:** Backend read contracts merged in Events PR #60; provider application/status workspace merged in event-frontend PR #35 on 2026-12-01.
 
 Planned scope:
 - Organization-scoped provider application and status workspace.
