@@ -67,7 +67,8 @@ export async function getVybeInventoryAvailability(offeringId: string) {
     "/vybe/offerings/" + encodeURIComponent(offeringId) + "/availability",
   );
   return response.data.availability;
-};
+}
+
 export async function getVybeCatalogue(filters: VybeCatalogueFilters = {}) {
   const response = await apiRequest<ApiEnvelope<{ offerings: VybeOffering[] }>>(
     buildVybeCataloguePath(filters),
