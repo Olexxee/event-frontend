@@ -1,7 +1,7 @@
 # Vybe Provider Workspace — Phase 1
 
 **Route:** /organizer/:organizationId/vybe  
-**Status:** Implementation in progress  
+**Status:** Merged in event-frontend PR #35 (2026-12-01)  
 **Backend dependency:** Events PR #60 (merged 2026-12-01)
 
 ## Outcome
@@ -100,3 +100,6 @@ Build the category-specific offering editor at:
 - /organizer/:organizationId/vybe/offerings/:offeringId/edit
 
 Use the merged managed offering detail endpoint for draft resume and the existing POST/PATCH draft APIs. Add media management only through the server-managed uploader and relational attachment endpoint. Publish remains backend-confirmed and category-activation-gated.
+
+
+**Merge:** [PR #35](https://github.com/Olexxee/event-frontend/pull/35), merge commit 17500215e8e748ccc9b07539419f9be4201cc6d2.
