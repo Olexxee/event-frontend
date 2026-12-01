@@ -26,9 +26,18 @@ function EventCard({ event, returnTo }: { event: PublicEvent; returnTo: string }
   return (
     <Link className="event-card" to={`/events/${event.id}`} state={{ from: returnTo }}>
       <div className="event-card-art" aria-hidden="true">
-        <span className="event-card-art-kicker">{event.category.slug.replaceAll("-", " ").toUpperCase()}</span>
-        <span className="event-card-art-title">{event.category.name}</span>
-        <span className="event-card-art-footer">YOUR NEXT EXPERIENCE <i>↗</i></span>
+        {event.mediaAttachments.find((item) => item.role === "COVER")?.mediaAsset.secureUrl ? (
+          <img
+            src={event.mediaAttachments.find((item) => item.role === "COVER")?.mediaAsset.secureUrl ?? undefined}
+            alt=""
+          />
+        ) : (
+          <>
+            <span className="event-card-art-kicker">{event.category.slug.replaceAll("-", " ").toUpperCase()}</span>
+            <span className="event-card-art-title">{event.category.name}</span>
+            <span className="event-card-art-footer">YOUR NEXT EXPERIENCE <i>↗</i></span>
+          </>
+        )}
       </div>
       <div className="event-card-content">
         <div className="event-card-top">
@@ -207,10 +216,19 @@ export function EventDetailsPage() {
           </div>
         </div>
         <div className="event-detail-art" aria-hidden="true">
-          <span className="detail-art-circle" />
-          <span className="detail-art-star">✳</span>
-          <span className="detail-art-word">{event.category.name}</span>
-          <span className="detail-art-foot">SHOW UP / BE THERE</span>
+          {event.mediaAttachments.find((item) => item.role === "COVER")?.mediaAsset.secureUrl ? (
+            <img
+              src={event.mediaAttachments.find((item) => item.role === "COVER")?.mediaAsset.secureUrl ?? undefined}
+              alt=""
+            />
+          ) : (
+            <>
+              <span className="detail-art-circle" />
+              <span className="detail-art-star">✳</span>
+              <span className="detail-art-word">{event.category.name}</span>
+              <span className="detail-art-foot">SHOW UP / BE THERE</span>
+            </>
+          )}
         </div>
       </header>
 
@@ -221,6 +239,26 @@ export function EventDetailsPage() {
             <h2>About this event</h2>
             <p>{event.description}</p>
           </section>
+          {event.mediaAttachments.some((item) => item.role === "GALLERY") && (
+            <section className="event-public-gallery">
+              <p className="eyebrow">THE MOMENTS</p>
+              <h2>Event gallery</h2>
+              <div className="event-public-gallery-grid">
+                {event.mediaAttachments
+                  .filter((item) => item.role === "GALLERY")
+                  .sort((a, b) => a.sortOrder - b.sortOrder)
+                  .map((item, index) => (
+                    <figure key={item.mediaAsset.id}>
+                      {item.mediaAsset.resourceType === "VIDEO" ? (
+                        <video src={item.mediaAsset.secureUrl ?? undefined} controls preload="metadata" />
+                      ) : (
+                        <img src={item.mediaAsset.secureUrl ?? undefined} alt={`${event.title} gallery item ${index + 1}`} />
+                      )}
+                    </figure>
+                  ))}
+              </div>
+            </section>
+          )}
           <section className="event-schedule">
             <p className="eyebrow">SAVE THE MOMENT</p>
             <h2>When it's happening</h2>

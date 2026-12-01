@@ -1,3 +1,4 @@
+import type { MediaAttachment } from "../media/media.api";
 import { apiRequest } from "../../shared/api/api-client";
 
 type ApiEnvelope<T> = { success: true; data: T };
@@ -100,6 +101,7 @@ export type ManagedEvent = {
     privateUrl: string | null;
   } | null;
   organization: { id: string; name: string; slug: string; status: string };
+  mediaAttachments: MediaAttachment[];
   createdAt: string;
   updatedAt: string;
 };
