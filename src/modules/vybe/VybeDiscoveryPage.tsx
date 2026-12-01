@@ -35,7 +35,7 @@ function OfferingCard({ offering }: { offering: VybeOffering }) {
       </div>
       <h3>{cleanText(content.title, "Experience")}</h3>
       <p className="vybe-card-description">{cleanText(content.description, "Explore this offering from its provider.")}</p>
-      <p className="vybe-card-provider">Provided by {cleanText(offering.providerName, "Verified provider")}</p>
+      <p className="vybe-card-provider">Provided by {cleanText(offering.providerName, "Provider information unavailable")}</p>
       {location && <div className="vybe-card-meta"><span aria-label="Location">⌖ {location}</span></div>}
       {inclusions.length > 0 && (
         <ul className="vybe-inclusions" aria-label="Included">
@@ -59,7 +59,8 @@ export function VybeDiscoveryPage() {
   const [params, setParams] = useSearchParams();
   const city = (params.get("city") ?? "").trim();
   const state = (params.get("state") ?? "").trim();
-  const category = (params.get("category") ?? "").trim() as VybeCategory | "";
+  const rawCategory = (params.get("category") ?? "").trim();
+  const category = Object.prototype.hasOwnProperty.call(categorySymbols, rawCategory) ? rawCategory as VybeCategory : "";
   const baseFilters = { city: city || undefined, state: state || undefined };
   const catalogueFilters = { ...baseFilters, category: category || undefined };
 
@@ -120,7 +121,7 @@ export function VybeDiscoveryPage() {
         </div>
       </header>
 
-      <form className="vybe-filter-panel" onSubmit={applyLocation}>
+      <form key={params.toString()} className="vybe-filter-panel" onSubmit={applyLocation}>
         <label>
           City
           <input name="city" defaultValue={city} placeholder="e.g. Ibadan" autoComplete="address-level2" />
