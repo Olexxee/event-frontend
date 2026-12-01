@@ -38,7 +38,7 @@ flowchart TD
 
 | Workstream | Prerequisites | Can parallelize with | Main constraint |
 |---|---|---|---|
-| Events consumer discovery/detail | Existing public API contracts and shared shell | Independent organizer work | Fix URL/form synchronization and add journey regression coverage |
+| Events consumer discovery/detail | Existing public API contracts and shared shell | Independent organizer work | URL/form synchronization is fixed; continue pagination and journey regression coverage |
 | Identity/session hardening | Auth API contract and shared API client | Public discovery QA | Preserve anonymous vs unavailable distinction; test refresh and logout |
 | Organizer Guest Access | Managed events plus Event Access route/DTO/permission review | Vybe provider contract work | Requests, invitations and grants are separate audited entities |
 | Organizer Ticket Catalogue | Ticketing managed type and inventory contracts | Other independent UI work | No sales, revenue, payments or admission claims |
@@ -76,8 +76,7 @@ flowchart TD
 
 Recommended execution order:
 
-1. Fix event discovery URL/form synchronization and add regression tests (small independent slice).
-2. Close the Vybe provider read-contract gaps: organization-visible application state, current approvals/locations, managed offering list and draft detail.
+1. Close the Vybe provider read-contract gaps: organization-visible application state, current approvals/locations, managed offering list and draft detail.
 3. Build provider application/status workspace.
 4. Build category-specific offering list/editor and draft-resume flow.
 5. Add Vybe offering media management and backend-confirmed publish flow.
