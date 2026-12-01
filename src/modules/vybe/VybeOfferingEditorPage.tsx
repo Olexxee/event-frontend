@@ -711,7 +711,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
                     <strong>₦{draft.priceAmount || "0.00"} / {priceUnits.find((unit) => unit.value === draft.priceUnit)?.label.toLowerCase()}</strong>
                   </div>
                   {draft.cancellationTerms.trim() && <div><small>Cancellation</small><p>{draft.cancellationTerms}</p></div>}
-                  <span className="vybe-provider-status status-draft">Unpublished draft</span>
+                  <span className="vybe-editor-draft-status">Unpublished draft</span>
                 </div>
               </aside>
             </div>
