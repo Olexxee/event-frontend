@@ -45,7 +45,7 @@ describe("Vybe offering editor utilities", () => {
       "TABLES_LOUNGES",
       "VIP_EXPERIENCES",
       "OTHER_SERVICES"
-    ]) {
+    ] as const) {
       expect(defaultVybeAttributes(category).category).toBe(category);
     }
   });
