@@ -10,7 +10,7 @@
 
 The frontend is not a blank redesign. The Modern Nightlife design direction and most current consumer, identity and event-organizer routes already exist. The correct next move is to close verified interaction gaps and build the missing provider-management journey, not redesign every existing screen from scratch.
 
-The highest-value active feature is the Vybe provider workspace and offering editor. The required organization-scoped application, approval, managed offering list and draft detail reads were merged in Events PR #60. The current frontend slice implements application/status visibility and managed offering summaries; the category-specific editor, draft resume and media manager follow next.
+The highest-value active feature is the Vybe provider workspace and offering editor. The required organization-scoped application, approval, managed offering list and draft detail reads were merged in Events PR #60. The provider application/status workspace and managed offering summaries were merged in event-frontend PR #35; the category-specific editor, draft resume and media manager follow next.
 
 ## 1. Route inventory
 
@@ -140,12 +140,11 @@ flowchart TD
 
 | Priority | Slice | Prerequisites | Acceptance outcome |
 |---|---|---|---|
-| 0 | Complete provider application/status workspace | Existing auth/org context; merged org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
-| 1 | Offering editor and draft resume | Provider eligibility + merged managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
-| 2 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
-| 3 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
-| 4 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
-| 5 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
+| 0 | Offering editor and draft resume | Provider eligibility + merged managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
+| 1 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
+| 2 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
+| 3 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
+| 4 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
 
 
 A small URL-state fix can ship independently. Keep one focused implementation PR open at a time, consistent with the repository delivery rule.
