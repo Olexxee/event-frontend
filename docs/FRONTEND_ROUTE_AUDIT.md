@@ -52,11 +52,11 @@ The highest-value planned feature is the Vybe provider workspace and offering ed
 
 ## 3. Findings and gaps
 
-### P1 — Event discovery form can drift from URL state
+### Resolved — Event discovery form could drift from URL state
 
-`EventDiscoveryPage` initializes search/city/category controls with `defaultValue`, but unlike the Vybe filter form it does not key/remount the form when search parameters change. Clearing filters or using browser back/forward can update the URL/query while leaving uncontrolled input values visually stale.
+The discovery form now keys its uncontrolled controls by `params.toString()`, so a changed search-parameter string remounts the controls with current URL values. Filter parsing and serialization are centralized in `event-discovery.utils.mjs`; only trimmed `search`, `city` and `category` fields are serialized. Node-native regression tests cover URL parsing, blanks, stable serialization, round trips and exclusion of unsupported fields.
 
-**Fix:** Make the controls controlled from URL state or key the form by `params.toString()`. Prefer controlled values if preserving partially typed values during navigation is not required. Add tests for submit, clear, browser back/forward and filter composition.
+The browser-history remount behaviour follows React Router's updated `useSearchParams` value and the keyed form. A dedicated browser-level history test remains part of later UI journey coverage; the current test suite does not include a DOM/browser harness.
 
 ### P1 — Vybe provider workspace and editor are absent
 
@@ -141,14 +141,14 @@ flowchart TD
 
 | Priority | Slice | Prerequisites | Acceptance outcome |
 |---|---|---|---|
-| 0 | Fix event discovery URL/form synchronization | Existing discovery page | URL, form controls and query results stay in sync across submit, clear and browser history |
-| 1 | Close Vybe provider read contracts | Backend ownership and authorization review | Authorized org admins can see current applications, live approvals/locations and managed offerings/drafts |
-| 2 | Provider application and status workspace | Existing auth/org context; org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
-| 3 | Offering list and draft editor | Provider eligibility read + managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
-| 4 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
-| 5 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
-| 6 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
-| 7 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
+| 0 | Close Vybe provider read contracts | Backend ownership and authorization review | Authorized org admins can see current applications, live approvals/locations and managed offerings/drafts |
+| 1 | Provider application and status workspace | Existing auth/org context; org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
+| 2 | Offering list and draft editor | Provider eligibility read + managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
+| 3 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
+| 4 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
+| 5 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
+| 6 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
+
 
 A small URL-state fix can ship independently. Keep one focused implementation PR open at a time, consistent with the repository delivery rule.
 

@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { type FormEvent } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { discoverEvents, getEventCategories, getPublicEvent, type EventFilters, type PublicEvent } from "./events.api";
+import { buildEventSearchParams, getEventFiltersFromSearchParams } from "./event-discovery.utils.mjs";
 
 function dateLabel(value: string, timezone: string) {
   return new Intl.DateTimeFormat("en-NG", {
@@ -61,9 +62,7 @@ export function EventDiscoveryPage() {
   const returnTo = `${location.pathname}${location.search}`;
   const [params, setParams] = useSearchParams();
   const filters: EventFilters = {
-    search: params.get("search") || undefined,
-    city: params.get("city") || undefined,
-    category: params.get("category") || undefined,
+    ...getEventFiltersFromSearchParams(params),
     limit: 20,
   };
   const categories = useQuery({
@@ -81,12 +80,11 @@ export function EventDiscoveryPage() {
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const next = new URLSearchParams();
-    for (const key of ["search", "city", "category"]) {
-      const value = String(form.get(key) ?? "").trim();
-      if (value) next.set(key, value);
-    }
-    setParams(next);
+    setParams(buildEventSearchParams({
+      search: String(form.get("search") ?? ""),
+      city: String(form.get("city") ?? ""),
+      category: String(form.get("category") ?? ""),
+    }));
   }
 
   const items = Array.from(
@@ -110,7 +108,7 @@ export function EventDiscoveryPage() {
         </div>
       </header>
 
-      <form className="event-filters" onSubmit={applyFilters}>
+      <form key={params.toString()} className="event-filters" onSubmit={applyFilters}>
         <label className="filter-search">
           <span>Search events</span>
           <input name="search" type="search" defaultValue={filters.search ?? ""} placeholder="What are you in the mood for?" />
