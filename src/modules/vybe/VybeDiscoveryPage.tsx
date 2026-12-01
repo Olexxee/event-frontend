@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import "./vybe-responsive.css";
 import { type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getVybeCatalogue, type VybeCategory, type VybeOffering } from "./vybe.api";
@@ -28,6 +30,7 @@ function OfferingCard({ offering }: { offering: VybeOffering }) {
     : [];
 
   return (
+    <Link className="vybe-card-link" to={"/vybe/" + offering.id}>
     <article className="vybe-card">
       <div className="vybe-card-topline">
         <span className="vybe-card-category">{offering.category.replaceAll("_", " ")}</span>
@@ -44,6 +47,7 @@ function OfferingCard({ offering }: { offering: VybeOffering }) {
       )}
       {price && <div className="vybe-card-price">{price.amount}<small>{price.unit}</small></div>}
     </article>
+    </Link>
   );
 }
 
