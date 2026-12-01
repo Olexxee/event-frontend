@@ -227,3 +227,16 @@ CI must be evaluated on the latest PR head SHA. Do not merge a failing or stale 
 - Vybe booking or Connect social features.
 
 These boundaries keep the first vertical slice small without compromising the intended architecture.
+
+
+## 12. Engineering workflow
+
+Substantial feature work follows the repository [Engineering Standards](./ENGINEERING_STANDARDS.md). Define backend contracts and feature dependencies before parallel implementation, topologically order the dependency DAG, and use explicit decision records for consequential architectural changes.
+
+- [Dependency Graph](./DEPENDENCY_GRAPH.md) records prerequisites, parallel work and implementation order.
+- [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md) records verified route coverage and backend gaps.
+- [Testing Strategy](./TESTING_STRATEGY.md) defines risk-based verification.
+- [Architecture Decision Records](./DECISIONS/README.md) preserve accepted decisions and rationale.
+- [Release Checklist](./RELEASE_CHECKLIST.md) defines merge and production verification.
+
+These practices supplement the architecture boundaries above; they do not authorize new backend capabilities or change the modular-monolith decision.
