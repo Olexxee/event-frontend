@@ -140,3 +140,28 @@ Priority order:
 5. Keep Connect functional scope deferred, Vybe operational scope staged, and payments/checkout excluded until their separate contracts are approved.
 
 Post-publication attendee access and registration remain blocked on the backend Event Access and Ticketing contracts.
+
+
+## Phase 9 — Organizer workspace expansion
+
+**Status:** Foundation started on 2026-11-30.
+
+Delivered in the initial workspace slice:
+- Added organization-scoped navigation for Events, Guests & Access, Ticketing, Event Operations and Organization Settings.
+- Kept the existing live organization context, organization switching, managed event listing, event draft editor and backend-gated publishing.
+- Added honest capability/status pages for unfinished organizer areas. These pages do not fabricate requests, invitations, ticket sales, attendees, check-ins, revenue or organization members.
+- Documented which backend foundations exist and which front-end integrations or backend capabilities remain.
+
+Implementation sequence:
+1. Complete the Guest Access UI against the actual backend route and response contracts; reuse Event Access records and audit history.
+2. Complete organization profile and member management only after verifying existing backend endpoints and permission checks.
+3. Implement ticket-type configuration and inventory views against Ticketing APIs; do not add checkout or payment state.
+4. Implement event staff permissions, online QR validation and attendance operations after the backend lifecycle is available.
+5. Add event lifecycle controls and operational notifications only when their audited backend transitions are implemented.
+
+Acceptance rules:
+- A placeholder is not presented as a working feature.
+- No fabricated metrics or sample operational records in production screens.
+- Backend authorization remains authoritative; frontend role checks are navigation aids only.
+- Access grants are never labelled tickets; inventory holds are never labelled sales; ticket sales are never labelled verified payments.
+- Payment/checkout remains deferred to the independent integration phase.

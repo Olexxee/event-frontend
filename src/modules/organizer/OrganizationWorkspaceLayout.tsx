@@ -41,6 +41,14 @@ export function OrganizationWorkspaceLayout() {
     return <section className="state-panel workspace-state-panel"><p className="eyebrow">ACCESS RESTRICTED</p><h1>Event management isn't available to this role.</h1><p>You are a member of {organization.name}, but event management requires an active owner or admin membership.</p><Link to="/organizer">Choose another organization</Link></section>;
   }
 
+  const links = [
+    { to: `/organizer/${organization.id}`, label: "Events", end: true },
+    { to: `/organizer/${organization.id}/access`, label: "Guests & access" },
+    { to: `/organizer/${organization.id}/ticketing`, label: "Ticketing" },
+    { to: `/organizer/${organization.id}/operations`, label: "Event operations" },
+    { to: `/organizer/${organization.id}/settings`, label: "Organization settings" },
+  ];
+
   return (
     <section className="organization-workspace">
       <header className="organization-context-header">
@@ -56,9 +64,12 @@ export function OrganizationWorkspaceLayout() {
         </label>
       </header>
       <nav className="organization-subnav" aria-label="Organization workspace navigation">
-        <NavLink end to={`/organizer/${organization.id}`} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>Events</NavLink>
-        <NavLink to={`/organizer/${organization.id}/events/new`} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>Create event <span aria-hidden="true">＋</span></NavLink>
-        <NavLink to="/organizer/applications" className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>Organizer applications</NavLink>
+        {links.map((item) => (
+          <NavLink key={item.to} end={item.end} to={item.to} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>
+            {item.label}
+          </NavLink>
+        ))}
+        <NavLink to={`/organizer/${organization.id}/events/new`} className={({ isActive }) => isActive ? "organization-nav-link organization-create-link is-active" : "organization-nav-link organization-create-link"}>＋ Create event</NavLink>
       </nav>
       <Outlet context={{ organization }} />
     </section>
