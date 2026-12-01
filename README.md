@@ -107,3 +107,8 @@ Creating an organization makes the signed-in user its owner; it does not grant o
 - Keep feature API access behind the shared API client.
 - Add automated tests for state classification and user-facing loading, error, empty and success states.
 - Keep the consumer and organizer layouts distinct while reusing shared design tokens and primitives.
+
+
+## Engineering playbook
+
+Substantial feature work follows [Engineering Standards](docs/ENGINEERING_STANDARDS.md). Supporting documents: [Dependency Graph](docs/DEPENDENCY_GRAPH.md), [Testing Strategy](docs/TESTING_STRATEGY.md), [Architecture Decision Records](docs/DECISIONS/README.md), and [Release Checklist](docs/RELEASE_CHECKLIST.md). The playbook formalizes dependency-aware planning, contract-first integration, risk-based testing and exact-head CI/release verification. It supplements the existing architecture and product blueprint; it does not authorize new product capabilities.
