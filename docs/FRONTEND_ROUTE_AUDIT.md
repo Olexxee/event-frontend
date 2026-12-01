@@ -32,6 +32,7 @@ The highest-value planned feature is the Vybe provider workspace and offering ed
 | `/organizer/:organizationId/ticketing` | Honest capability placeholder | Ticket-type and inventory APIs exist; organizer catalogue UI is pending; checkout/payment remains excluded |
 | `/organizer/:organizationId/operations` | Honest capability placeholder | Backend event staff/admission operations are not ready; keep as placeholder |
 | `/organizer/:organizationId/settings` | Branding manager plus capability information | Logo/cover upload works; profile and member-management UI/API remain pending |
+| `/organizer/:organizationId/vybe` | Provider application/status workspace | Implemented in current slice against merged organization-scoped application, approval and offering read APIs; offering editor remains next |
 | `/vybe` | Public catalogue and location/category filters | Implemented; no server pagination/text search/price/date filtering in current API |
 | `/vybe/:offeringId` | Public details, media gallery, quantity/time-slot/accommodation availability | Implemented as read-only discovery; no customer hold or booking controls |
 | `/connect/*` | Deferred-state placeholder | Correctly deferred; do not add social features without approved scope |
@@ -58,27 +59,25 @@ The discovery form now keys its uncontrolled controls by `params.toString()`, so
 
 The browser-history remount behaviour follows React Router's updated `useSearchParams` value and the keyed form. A dedicated browser-level history test remains part of later UI journey coverage; the current test suite does not include a DOM/browser harness.
 
-### P1 — Vybe provider workspace and editor are absent
+### P1 — Vybe provider workspace and offering editor
 
-The frontend has no provider application/status page, managed offering list, draft editor or offering media manager.
+The organization-scoped provider application/status workspace is being implemented in this slice. The category-specific offering editor, draft resume and media manager remain outstanding.
 
 Backend capabilities verified:
+- `POST /api/v1/vybe/provider-applications`
+- `GET /api/v1/organizations/:organizationId/vybe/provider-applications`
+- `GET /api/v1/organizations/:organizationId/vybe/provider-approvals`
+- `GET /api/v1/organizations/:organizationId/vybe/offerings`
+- `GET /api/v1/organizations/:organizationId/vybe/offerings/:id`
 - `POST /api/v1/vybe/offerings`
 - `PATCH /api/v1/vybe/offerings/:id/draft`
 - `POST /api/v1/vybe/offerings/:id/publish`
-- `POST /api/v1/vybe/provider-applications`
-- `GET /api/v1/vybe/provider-applications/mine`
 - `POST /api/v1/media/upload` with purpose `VYBE_OFFERING`
 - `PUT /api/v1/media/attachments/vybe-offerings/:offeringId`
 
 The create/update/publish service requires an active category approval covering the offering's city/state/country and organization OWNER/ADMIN authority. Publishing also requires the category activation gate to be active.
 
-**Backend read-contract blockers:**
-1. The provider application read route returns only applications submitted by the current user, not all applications for an organization the user is authorized to manage. Another OWNER/ADMIN can receive an "application already open" conflict without being able to see its status.
-2. There is no authorized read endpoint exposing current active/suspended/revoked/expired provider approvals and their approved locations. Application status alone is not a reliable current-approval record.
-3. There is no managed-offerings list or managed-offering detail endpoint that returns the current draft version and its media attachments. Public catalogue detail cannot be used to edit unpublished drafts.
-
-These contracts should be added/approved before implementing the full provider dashboard/editor. Do not guess an approval from historical application status or use public detail as a draft read.
+**Read-contract status:** The organization-scoped application, approval and managed-offering read gaps were closed in Events PR #60. The frontend must use these endpoints for provider management; it must not fall back to the applicant-scoped `mine` endpoint or public catalogue detail for draft editing.
 
 **Evidence boundary:** Provider evidence currently uses a `storageReference` field. Do not build a document uploader or expose private evidence URLs until a dedicated private evidence storage/access contract exists.
 
