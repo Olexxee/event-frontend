@@ -220,7 +220,7 @@ function VybeApplicationForm({
         </label>
         <label className="vybe-provider-checkbox">
           <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} required />
-          <span>I have read and accept the current Vybe provider terms.</span>
+          <span>I accept the Vybe provider terms (version vybe-provider-v1).</span>
         </label>
       </div>
 
