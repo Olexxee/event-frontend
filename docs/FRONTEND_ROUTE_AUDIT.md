@@ -10,7 +10,7 @@
 
 The frontend is not a blank redesign. The Modern Nightlife design direction and most current consumer, identity and event-organizer routes already exist. The correct next move is to close verified interaction gaps and build the missing provider-management journey, not redesign every existing screen from scratch.
 
-The highest-value planned feature is the Vybe provider workspace and offering editor. However, frontend implementation must be sequenced behind missing backend read contracts: authorized organization-level provider application/approval status, managed offering listing, and managed offering detail including the current draft and draft-version media. Without these reads, the UI cannot reliably show eligibility or resume/edit existing drafts.
+The highest-value active feature is the Vybe provider workspace and offering editor. The required organization-scoped application, approval, managed offering list and draft detail reads were merged in Events PR #60. The current frontend slice implements application/status visibility and managed offering summaries; the category-specific editor, draft resume and media manager follow next.
 
 ## 1. Route inventory
 
@@ -32,6 +32,7 @@ The highest-value planned feature is the Vybe provider workspace and offering ed
 | `/organizer/:organizationId/ticketing` | Honest capability placeholder | Ticket-type and inventory APIs exist; organizer catalogue UI is pending; checkout/payment remains excluded |
 | `/organizer/:organizationId/operations` | Honest capability placeholder | Backend event staff/admission operations are not ready; keep as placeholder |
 | `/organizer/:organizationId/settings` | Branding manager plus capability information | Logo/cover upload works; profile and member-management UI/API remain pending |
+| `/organizer/:organizationId/vybe` | Provider application/status workspace | Implemented in current slice against merged organization-scoped application, approval and offering read APIs; offering editor remains next |
 | `/vybe` | Public catalogue and location/category filters | Implemented; no server pagination/text search/price/date filtering in current API |
 | `/vybe/:offeringId` | Public details, media gallery, quantity/time-slot/accommodation availability | Implemented as read-only discovery; no customer hold or booking controls |
 | `/connect/*` | Deferred-state placeholder | Correctly deferred; do not add social features without approved scope |
@@ -58,27 +59,25 @@ The discovery form now keys its uncontrolled controls by `params.toString()`, so
 
 The browser-history remount behaviour follows React Router's updated `useSearchParams` value and the keyed form. A dedicated browser-level history test remains part of later UI journey coverage; the current test suite does not include a DOM/browser harness.
 
-### P1 — Vybe provider workspace and editor are absent
+### P1 — Vybe provider workspace and offering editor
 
-The frontend has no provider application/status page, managed offering list, draft editor or offering media manager.
+The organization-scoped provider application/status workspace is being implemented in this slice. The category-specific offering editor, draft resume and media manager remain outstanding.
 
 Backend capabilities verified:
+- `POST /api/v1/vybe/provider-applications`
+- `GET /api/v1/organizations/:organizationId/vybe/provider-applications`
+- `GET /api/v1/organizations/:organizationId/vybe/provider-approvals`
+- `GET /api/v1/organizations/:organizationId/vybe/offerings`
+- `GET /api/v1/organizations/:organizationId/vybe/offerings/:id`
 - `POST /api/v1/vybe/offerings`
 - `PATCH /api/v1/vybe/offerings/:id/draft`
 - `POST /api/v1/vybe/offerings/:id/publish`
-- `POST /api/v1/vybe/provider-applications`
-- `GET /api/v1/vybe/provider-applications/mine`
 - `POST /api/v1/media/upload` with purpose `VYBE_OFFERING`
 - `PUT /api/v1/media/attachments/vybe-offerings/:offeringId`
 
 The create/update/publish service requires an active category approval covering the offering's city/state/country and organization OWNER/ADMIN authority. Publishing also requires the category activation gate to be active.
 
-**Backend read-contract blockers:**
-1. The provider application read route returns only applications submitted by the current user, not all applications for an organization the user is authorized to manage. Another OWNER/ADMIN can receive an "application already open" conflict without being able to see its status.
-2. There is no authorized read endpoint exposing current active/suspended/revoked/expired provider approvals and their approved locations. Application status alone is not a reliable current-approval record.
-3. There is no managed-offerings list or managed-offering detail endpoint that returns the current draft version and its media attachments. Public catalogue detail cannot be used to edit unpublished drafts.
-
-These contracts should be added/approved before implementing the full provider dashboard/editor. Do not guess an approval from historical application status or use public detail as a draft read.
+**Read-contract status:** The organization-scoped application, approval and managed-offering read gaps were closed in Events PR #60. The frontend must use these endpoints for provider management; it must not fall back to the applicant-scoped `mine` endpoint or public catalogue detail for draft editing.
 
 **Evidence boundary:** Provider evidence currently uses a `storageReference` field. Do not build a document uploader or expose private evidence URLs until a dedicated private evidence storage/access contract exists.
 
@@ -102,7 +101,7 @@ The public event detail currently renders a common error presentation for all qu
 
 ### P2 — Automated UI journey coverage is absent
 
-The repository currently has three Node-native test files covering event-time utilities, session error classification and Vybe discovery utilities (23 test cases by source inspection). There are no React component interaction or browser end-to-end test dependencies/scripts in `package.json`.
+The repository currently has four Node-native test files covering event-time utilities, session error classification, Vybe discovery utilities and Vybe provider application/approval state rules (30 test cases by source inspection). There are no React component interaction or browser end-to-end test dependencies/scripts in `package.json`.
 
 Current CI runs `npm ci`, `npm test`, `npm run typecheck` and `npm run build`. It does not currently run lint, browser E2E or automated accessibility checks. Do not report those as enforced gates until configured.
 
@@ -141,13 +140,12 @@ flowchart TD
 
 | Priority | Slice | Prerequisites | Acceptance outcome |
 |---|---|---|---|
-| 0 | Close Vybe provider read contracts | Backend ownership and authorization review | Authorized org admins can see current applications, live approvals/locations and managed offerings/drafts |
-| 1 | Provider application and status workspace | Existing auth/org context; org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
-| 2 | Offering list and draft editor | Provider eligibility read + managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
-| 3 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
-| 4 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
-| 5 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
-| 6 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
+| 0 | Complete provider application/status workspace | Existing auth/org context; merged org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
+| 1 | Offering editor and draft resume | Provider eligibility + merged managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
+| 2 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
+| 3 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
+| 4 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
+| 5 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
 
 
 A small URL-state fix can ship independently. Keep one focused implementation PR open at a time, consistent with the repository delivery rule.

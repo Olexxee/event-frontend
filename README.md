@@ -13,6 +13,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
 - Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates. The organizer workspace and editor have dedicated responsive layouts.
 - Vybe and Connect have distinct module accents. Vybe customer discovery now includes catalogue listings, read-only offering details, quantity-pool availability, scheduled-session availability and accommodation room-night availability using property-local stay dates. No holds or bookings are created; checkout and payment remain deferred. See [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md), [Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md), [Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md) and [Phase 2C](docs/VYBE_CUSTOMER_ACCOMMODATION_AVAILABILITY_PHASE_2C.md). Connect remains deferred.
+- Organization-scoped Vybe provider application/status workspace with current approvals, approved locations and managed offering summaries. The category-specific editor and publish flow are the next phase.
 
 ## Stack
 
@@ -38,6 +39,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Vybe Customer Availability — Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md) — quantity-pool availability and inventory-model boundaries.
 - [Vybe Customer Time-Slot Discovery — Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md) — public occurrence discovery, timezone handling and inventory-mode-specific read-only availability.
 - [Vybe Customer Accommodation Availability — Phase 2C](docs/VYBE_CUSTOMER_ACCOMMODATION_AVAILABILITY_PHASE_2C.md) — property-local check-in/check-out dates, room quantity and per-night availability.
+- [Vybe Provider Workspace — Phase 1](docs/VYBE_PROVIDER_WORKSPACE_PHASE_1.md) — organization-scoped provider applications, approval state and managed offering summaries.
 
 Locked decisions:
 - Hybrid navigation: shared platform navigation plus module-specific navigation.

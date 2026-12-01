@@ -1,0 +1,525 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { useOutletContext } from "react-router-dom";
+import { useAuth } from "../../app/providers/AuthProvider";
+import { ApiError } from "../../shared/api/api-client";
+import type { Organization } from "../organizer/organizer.api";
+import type { VybeCategory } from "./vybe.api";
+import {
+  getOrganizationManagedVybeOfferings,
+  getOrganizationVybeProviderApplications,
+  getOrganizationVybeProviderApprovals,
+  submitVybeProviderApplication,
+  type VybeProviderApplicationInput,
+} from "./vybe-provider.api";
+import { getVybeCategoryWorkspaceState } from "./vybe-provider.utils.mjs";
+import "./vybe-provider.css";
+
+const categories: Array<{ id: VybeCategory; label: string; description: string }> = [
+  { id: "ACCOMMODATION", label: "Accommodation", description: "Hotels, apartments and places to stay." },
+  { id: "DINING", label: "Dining", description: "Restaurants, private dining and food experiences." },
+  { id: "DRINKS", label: "Drinks", description: "Drink packages, bars and beverage service." },
+  { id: "TABLES_LOUNGES", label: "Tables & lounges", description: "Reserved tables, lounges and seating areas." },
+  { id: "VIP_EXPERIENCES", label: "VIP experiences", description: "Premium access and hosted experiences." },
+  { id: "OTHER_SERVICES", label: "Other services", description: "Other event-related services and resources." },
+];
+
+const categoryLabels = Object.fromEntries(categories.map((item) => [item.id, item.label])) as Record<VybeCategory, string>;
+
+const statusLabels: Record<string, string> = {
+  NOT_APPLIED: "Not applied",
+  IN_REVIEW: "In review",
+  NEEDS_INFORMATION: "More information needed",
+  APPROVED: "Approved",
+  EXPIRED: "Approval expired",
+  SUSPENDED: "Suspended",
+  REVOKED: "Revoked",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  APPROVAL_MISSING: "Approval record unavailable",
+};
+
+const applicationsKey = (organizationId: string) => ["vybe-provider-applications", organizationId] as const;
+const approvalsKey = (organizationId: string) => ["vybe-provider-approvals", organizationId] as const;
+const offeringsKey = (organizationId: string) => ["managed-vybe-offerings", organizationId] as const;
+
+function errorMessage(error: unknown) {
+  return error instanceof ApiError
+    ? error.message
+    : "The request could not be completed. Try again.";
+}
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return "Not set";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat("en-NG", { dateStyle: "medium" }).format(date);
+}
+
+function approvalLocations(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is { city: string; state: string; country: string } => {
+    return typeof item === "object" && item !== null &&
+      "city" in item && typeof item.city === "string" &&
+      "state" in item && typeof item.state === "string" &&
+      "country" in item && typeof item.country === "string";
+  });
+}
+
+function conditionsList(value: unknown) {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+}
+
+function VybeApplicationForm({
+  category,
+  pending,
+  error,
+  onCancel,
+  onSubmit,
+}: {
+  category: VybeCategory;
+  pending: boolean;
+  error: string;
+  onCancel: () => void;
+  onSubmit: (input: Omit<VybeProviderApplicationInput, "organizationId">) => void;
+}) {
+  const [serviceDescription, setServiceDescription] = useState("");
+  const [supplyAuthorityStatement, setSupplyAuthorityStatement] = useState("");
+  const [supplyAuthorityAttested, setSupplyAuthorityAttested] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [locations, setLocations] = useState([{ city: "", state: "", country: "" }]);
+  const [formError, setFormError] = useState("");
+
+  function updateLocation(index: number, field: "city" | "state" | "country", value: string) {
+    setLocations((current) => current.map((location, locationIndex) =>
+      locationIndex === index ? { ...location, [field]: value } : location
+    ));
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalizedLocations = locations.map((location) => ({
+      city: location.city.trim(),
+      state: location.state.trim(),
+      country: location.country.trim(),
+    }));
+    if (serviceDescription.trim().length < 20) {
+      setFormError("Describe the service in at least 20 characters.");
+      return;
+    }
+    if (supplyAuthorityStatement.trim().length < 20) {
+      setFormError("Explain your authority to supply this service in at least 20 characters.");
+      return;
+    }
+    if (normalizedLocations.some((location) =>
+      location.city.length < 2 || location.state.length < 2 || location.country.length < 2
+    )) {
+      setFormError("Complete the city, state and country for every service location.");
+      return;
+    }
+    if (!supplyAuthorityAttested || !termsAccepted) {
+      setFormError("Confirm supply authority and accept the provider terms before submitting.");
+      return;
+    }
+    setFormError("");
+    onSubmit({
+      category,
+      serviceDescription: serviceDescription.trim(),
+      supplyAuthorityStatement: supplyAuthorityStatement.trim(),
+      supplyAuthorityAttested: true,
+      termsAccepted: true,
+      locations: normalizedLocations,
+    });
+  }
+
+  return (
+    <form className="vybe-provider-application-form" onSubmit={submit}>
+      <div className="vybe-provider-form-heading">
+        <div>
+          <p className="eyebrow">NEW PROVIDER APPLICATION</p>
+          <h3>{categoryLabels[category]}</h3>
+          <p>Apply for this category on behalf of the organization. Approval is scoped to the locations you declare.</p>
+        </div>
+      </div>
+
+      <div className="vybe-provider-form-fields">
+        <label className="vybe-provider-field vybe-provider-field-wide">
+          What service will you provide?
+          <textarea
+            value={serviceDescription}
+            onChange={(event) => setServiceDescription(event.target.value)}
+            minLength={20}
+            maxLength={1500}
+            rows={4}
+            required
+            placeholder="Describe the service, the experience you provide and how it will serve event customers."
+          />
+        </label>
+        <label className="vybe-provider-field vybe-provider-field-wide">
+          Why is your organization authorized to supply this service?
+          <textarea
+            value={supplyAuthorityStatement}
+            onChange={(event) => setSupplyAuthorityStatement(event.target.value)}
+            minLength={20}
+            maxLength={2000}
+            rows={4}
+            required
+            placeholder="Explain your ownership, operating authority, partnership or other right to provide this service."
+          />
+        </label>
+      </div>
+
+      <section className="vybe-provider-location-editor" aria-labelledby="vybe-location-title">
+        <div className="vybe-provider-section-heading">
+          <div><p className="eyebrow">SERVICE AREA</p><h4 id="vybe-location-title">Where will you operate?</h4></div>
+          <span>{locations.length} of 10</span>
+        </div>
+        <div className="vybe-provider-location-list">
+          {locations.map((location, index) => (
+            <div className="vybe-provider-location-row" key={index}>
+              <label className="vybe-provider-field">
+                City
+                <input value={location.city} onChange={(event) => updateLocation(index, "city", event.target.value)} minLength={2} maxLength={100} required placeholder="Ibadan" />
+              </label>
+              <label className="vybe-provider-field">
+                State
+                <input value={location.state} onChange={(event) => updateLocation(index, "state", event.target.value)} minLength={2} maxLength={100} required placeholder="Oyo" />
+              </label>
+              <label className="vybe-provider-field">
+                Country
+                <input value={location.country} onChange={(event) => updateLocation(index, "country", event.target.value)} minLength={2} maxLength={100} required placeholder="Nigeria" />
+              </label>
+              <button
+                className="vybe-provider-remove-location"
+                type="button"
+                disabled={locations.length === 1}
+                onClick={() => setLocations((current) => current.filter((_, locationIndex) => locationIndex !== index))}
+                aria-label={`Remove service location ${index + 1}`}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+        <button
+          className="button-secondary vybe-provider-add-location"
+          type="button"
+          disabled={locations.length >= 10}
+          onClick={() => setLocations((current) => [...current, { city: "", state: "", country: "" }])}
+        >
+          + Add another location
+        </button>
+      </section>
+
+      <div className="vybe-provider-attestations">
+        <label className="vybe-provider-checkbox">
+          <input type="checkbox" checked={supplyAuthorityAttested} onChange={(event) => setSupplyAuthorityAttested(event.target.checked)} required />
+          <span>I confirm that this organization has the authority to supply the service described above.</span>
+        </label>
+        <label className="vybe-provider-checkbox">
+          <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} required />
+          <span>I accept the Vybe provider terms (version vybe-provider-v1).</span>
+        </label>
+      </div>
+
+      <p className="vybe-provider-evidence-note">
+        Do not upload documents here. Private provider-evidence storage is not yet available. If the review team requests more information, the request and reason will appear in this workspace.
+      </p>
+      {(formError || error) && <p className="auth-error" role="alert">{formError || error}</p>}
+      <div className="vybe-provider-form-actions">
+        <button type="submit" disabled={pending}>{pending ? "Submitting application…" : "Submit application"}</button>
+        <button className="button-secondary" type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+export function VybeProviderWorkspacePage() {
+  const { organization } = useOutletContext<{ organization: Organization }>();
+  const auth = useAuth();
+  const accessToken = auth.status === "authenticated" ? auth.accessToken : null;
+  const organizationId = organization.id;
+  const queryClient = useQueryClient();
+  const [formCategory, setFormCategory] = useState<VybeCategory | null>(null);
+  const [notice, setNotice] = useState("");
+
+  const applications = useQuery({
+    queryKey: applicationsKey(organizationId),
+    queryFn: () => {
+      if (!accessToken) throw new Error("Sign in to view provider applications.");
+      return getOrganizationVybeProviderApplications(accessToken, organizationId);
+    },
+    enabled: Boolean(accessToken),
+    staleTime: 30_000,
+  });
+
+  const approvals = useQuery({
+    queryKey: approvalsKey(organizationId),
+    queryFn: () => {
+      if (!accessToken) throw new Error("Sign in to view provider approvals.");
+      return getOrganizationVybeProviderApprovals(accessToken, organizationId);
+    },
+    enabled: Boolean(accessToken),
+    staleTime: 30_000,
+  });
+
+  const offerings = useInfiniteQuery({
+    queryKey: offeringsKey(organizationId),
+    queryFn: ({ pageParam }) => {
+      if (!accessToken) throw new Error("Sign in to view managed Vybe offerings.");
+      return getOrganizationManagedVybeOfferings(accessToken, organizationId, {
+        limit: 20,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      });
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    enabled: Boolean(accessToken),
+    staleTime: 30_000,
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: (input: VybeProviderApplicationInput) => {
+      if (!accessToken) throw new Error("Sign in to submit a provider application.");
+      return submitVybeProviderApplication(accessToken, input);
+    },
+    onSuccess: async () => {
+      setFormCategory(null);
+      setNotice("Your provider application has been submitted.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: applicationsKey(organizationId) }),
+        queryClient.invalidateQueries({ queryKey: approvalsKey(organizationId) }),
+      ]);
+    },
+    onError: async (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: applicationsKey(organizationId) }),
+          queryClient.invalidateQueries({ queryKey: approvalsKey(organizationId) }),
+        ]);
+        setNotice("The category status has changed. The latest application and approval records have been refreshed.");
+      }
+    },
+  });
+
+  const applicationError = submitMutation.isError ? errorMessage(submitMutation.error) : "";
+
+  return (
+    <section className="vybe-provider-page">
+      <header className="vybe-provider-hero">
+        <div>
+          <p className="eyebrow">VYBE PROVIDER WORKSPACE</p>
+          <h2>Offer experiences through {organization.name}.</h2>
+          <p>Apply for provider categories, track approval conditions and review the offerings managed by this organization.</p>
+        </div>
+        <div className="vybe-provider-hero-note">
+          <strong>Approval is not publication.</strong>
+          <span>Provider approval, category activation and offering publication are separate controls.</span>
+        </div>
+      </header>
+
+      {notice && <p className="vybe-provider-notice" role="status">{notice}</p>}
+
+      <section className="vybe-provider-section" aria-labelledby="provider-categories-title">
+        <div className="vybe-provider-section-heading">
+          <div><p className="eyebrow">ELIGIBILITY & APPLICATIONS</p><h3 id="provider-categories-title">Provider categories</h3></div>
+          <span>6 categories</span>
+        </div>
+
+        {(applications.isPending || approvals.isPending) && (
+          <p className="state-message">Loading provider applications and approvals…</p>
+        )}
+        {applications.isError && (
+          <div className="state-panel">
+            <h4>Provider applications could not be loaded</h4>
+            <p>{errorMessage(applications.error)}</p>
+            <button type="button" onClick={() => void applications.refetch()}>Retry applications</button>
+          </div>
+        )}
+        {approvals.isError && (
+          <div className="state-panel">
+            <h4>Provider approvals could not be loaded</h4>
+            <p>{errorMessage(approvals.error)}</p>
+            <button type="button" onClick={() => void approvals.refetch()}>Retry approvals</button>
+          </div>
+        )}
+
+        {applications.isSuccess && approvals.isSuccess && (
+          <div className="vybe-provider-category-grid">
+            {categories.map((category) => {
+              const categoryState = getVybeCategoryWorkspaceState(
+                category.id,
+                applications.data,
+                approvals.data,
+              );
+              const application = categoryState.application;
+              const approval = categoryState.approval;
+              const locations = approvalLocations(approval?.locations);
+              const conditions = conditionsList(approval?.conditions);
+              return (
+                <article className="vybe-provider-category-card" key={category.id}>
+                  <div className="vybe-provider-category-heading">
+                    <div><h4>{category.label}</h4><p>{category.description}</p></div>
+                    <span className={`vybe-provider-status status-${categoryState.state.toLowerCase().replaceAll("_", "-")}`}>
+                      {statusLabels[categoryState.state]}
+                    </span>
+                  </div>
+
+                  {application && (
+                    <div className="vybe-provider-record">
+                      <p>Application submitted {formatDate(application.submittedAt)}</p>
+                      {application.reviewedAt && <p>Reviewed {formatDate(application.reviewedAt)}</p>}
+                      {application.locations.length > 0 && (
+                        <div className="vybe-provider-requested-locations">
+                          <strong>Requested locations</strong>
+                          <div className="vybe-provider-location-chips">
+                            {application.locations.map((location) => (
+                              <span key={location.id}>{location.city}, {location.state}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {application.decisionReason && <p className="vybe-provider-reason">{application.decisionReason}</p>}
+                      {application.reviews.length > 0 && (
+                        <ol className="vybe-provider-review-history">
+                          {application.reviews.map((review, index) => (
+                            <li key={`${review.createdAt}-${index}`}>
+                              <span>{review.action.replaceAll("_", " ").toLowerCase()} · {formatDate(review.createdAt)}</span>
+                              <p>{review.reason}</p>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      {application.evidence.length > 0 && (
+                        <ul className="vybe-provider-evidence-list">
+                          {application.evidence.map((item) => (
+                            <li key={item.id}>
+                              <strong>{item.evidenceType}</strong>
+                              <span>{item.status.replaceAll("_", " ").toLowerCase()}</span>
+                              <small>{item.requirementReason}</small>
+                              {item.reviewReason && <small>{item.reviewReason}</small>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {approval && (
+                    <div className="vybe-provider-record">
+                      <p>Approved {formatDate(approval.approvedAt)}</p>
+                      {approval.expiresAt && <p>Expires {formatDate(approval.expiresAt)}</p>}
+                      {locations.length > 0 && (
+                        <div className="vybe-provider-location-chips" aria-label="Approved service locations">
+                          {locations.map((location, index) => (
+                            <span key={`${location.city}-${location.state}-${index}`}>{location.city}, {location.state}</span>
+                          ))}
+                        </div>
+                      )}
+                      {conditions.length > 0 && (
+                        <div className="vybe-provider-conditions">
+                          <strong>Approval conditions</strong>
+                          <ul>{conditions.map((condition, index) => <li key={index}>{condition}</li>)}</ul>
+                        </div>
+                      )}
+                      {approval.suspensionReason && <p className="vybe-provider-reason">{approval.suspensionReason}</p>}
+                      {approval.revocationReason && <p className="vybe-provider-reason">{approval.revocationReason}</p>}
+                    </div>
+                  )}
+
+                  {categoryState.state === "NEEDS_INFORMATION" && (
+                    <p className="vybe-provider-inline-note">The review team requested more information. Evidence upload is not available in this workspace yet.</p>
+                  )}
+                  {categoryState.state === "APPROVAL_MISSING" && (
+                    <p className="vybe-provider-inline-note">The application is marked approved, but no current approval record was returned. Contact platform support before proceeding.</p>
+                  )}
+
+                  {categoryState.canApply && (
+                    <button
+                      className="button-secondary vybe-provider-apply-button"
+                      type="button"
+                      onClick={() => { setNotice(""); setFormCategory(category.id); }}
+                    >
+                      {categoryState.state === "NOT_APPLIED" ? "Apply for category" : "Apply again"}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {formCategory && applications.isSuccess && approvals.isSuccess && (
+        <VybeApplicationForm
+          category={formCategory}
+          pending={submitMutation.isPending}
+          error={applicationError}
+          onCancel={() => { setFormCategory(null); submitMutation.reset(); }}
+          onSubmit={(input) => submitMutation.mutate({ ...input, organizationId })}
+        />
+      )}
+
+      <section className="vybe-provider-section" aria-labelledby="managed-offerings-title">
+        <div className="vybe-provider-section-heading">
+          <div><p className="eyebrow">MANAGED INVENTORY</p><h3 id="managed-offerings-title">Your Vybe offerings</h3></div>
+          {offerings.data && <span>{offerings.data.pages.reduce((count, page) => count + page.offerings.length, 0)} loaded</span>}
+        </div>
+
+        {offerings.isPending && <p className="state-message">Loading managed offerings…</p>}
+        {offerings.isError && (
+          <div className="state-panel">
+            <h4>Managed offerings could not be loaded</h4>
+            <p>{errorMessage(offerings.error)}</p>
+            <button type="button" onClick={() => void offerings.refetch()}>Retry offerings</button>
+          </div>
+        )}
+        {offerings.isSuccess && offerings.data.pages.every((page) => page.offerings.length === 0) && (
+          <div className="state-panel">
+            <h4>No offerings yet</h4>
+            <p>Once a category is approved, the offering editor will let your team create and maintain its listing. The editor is the next implementation slice.</p>
+          </div>
+        )}
+        {offerings.isSuccess && offerings.data.pages.some((page) => page.offerings.length > 0) && (
+          <div className="vybe-provider-offering-grid">
+            {offerings.data.pages.flatMap((page) => page.offerings).map((offering) => {
+              const version = offering.draftVersion ?? offering.publishedVersion;
+              const title = typeof version?.content.title === "string" ? version.content.title : categoryLabels[offering.category];
+              const location = version?.content.location;
+              const locationRecord = typeof location === "object" && location !== null
+                ? location as Record<string, unknown>
+                : null;
+              const locationLabel = locationRecord
+                ? [locationRecord.city, locationRecord.state].filter((item) => typeof item === "string" && item.length > 0).join(", ")
+                : "";
+              return (
+                <article className="vybe-provider-offering-card" key={offering.id}>
+                  <div className="vybe-provider-offering-topline">
+                    <span>{categoryLabels[offering.category]}</span>
+                    <span className={`vybe-provider-status status-${(offering.draftVersion ? "draft" : offering.status).toLowerCase().replaceAll("_", "-")}`}>
+                      {offering.draftVersion ? "Draft changes" : offering.status.replaceAll("_", " ").toLowerCase()}
+                    </span>
+                  </div>
+                  <h4>{title}</h4>
+                  {locationLabel && <p>{locationLabel}</p>}
+                  <div className="vybe-provider-offering-meta">
+                    {offering.publishedVersion && <span>Published v{offering.publishedVersion.version}</span>}
+                    {offering.draftVersion && <span>Draft v{offering.draftVersion.version}</span>}
+                    <span>Updated {formatDate(offering.updatedAt)}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+        {offerings.hasNextPage && (
+          <button className="button-secondary vybe-provider-load-more" type="button" onClick={() => void offerings.fetchNextPage()} disabled={offerings.isFetchingNextPage}>
+            {offerings.isFetchingNextPage ? "Loading…" : "Load more offerings"}
+          </button>
+        )}
+      </section>
+    </section>
+  );
+}

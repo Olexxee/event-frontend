@@ -616,11 +616,12 @@ Until those decisions exist, retain a transparent deferred-state page. Do not ad
 - Every status includes text, not colour alone. Form fields have visible labels and field-level errors.
 - Announce submission and asynchronous status changes through an appropriate live region.
 
-**Backend prerequisites**
-- Authorized organization-scoped application reads. Current `GET /vybe/provider-applications/mine` is applicant-scoped and cannot show another OWNER/ADMIN's application.
-- Current provider approval read with category, status, expiry, conditions and approved locations.
+**Backend prerequisites — delivered in Events PR #60**
+- Organization-scoped application reads for active OWNER/ADMIN members.
+- Current provider approval reads with category, effective status, expiry, conditions and approved locations.
 - Managed offering list and managed offering detail including latest draft and attachment set.
-- Private provider evidence access/storage contract before evidence upload is added.
+
+**Remaining backend boundary:** Private provider evidence access/storage contract before evidence upload is added.
 
 ### 5.20 Vybe offering editor — `/organizer/:organizationId/vybe/offerings/new` and `/organizer/:organizationId/vybe/offerings/:offeringId/edit`
 

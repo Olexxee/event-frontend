@@ -188,12 +188,11 @@ Integrate the separately designed payment system only after non-payment modules 
 The route-by-route source and API audit is recorded in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md). Do not start a broad visual redesign: the Modern Nightlife system and most current routes already exist. Close the verified gaps and implement the missing organizer/provider journeys in dependency order.
 
 Priority order:
-1. Close the Vybe provider backend read contracts: organization-visible applications, current category approvals and approved locations, managed offering list and draft detail with media attachments.
-2. Design and implement the Vybe provider application/status workspace.
-3. Design and implement the category-specific offering editor, draft resume, Vybe media manager and publish flow.
-4. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
-5. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
-6. Complete route-wide responsive, accessibility and browser-journey QA.
+1. Complete the Vybe provider application/status workspace against the merged organization-scoped read APIs.
+2. Implement the category-specific offering editor, draft resume, Vybe media manager and backend-confirmed publish flow.
+3. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
+4. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
+5. Complete route-wide responsive, accessibility and browser-journey QA.
 
 The dependency order and blockers are tracked in [Dependency Graph](./DEPENDENCY_GRAPH.md). Provider eligibility must never be inferred from a historical application status. Keep customer booking, checkout, payments, Connect and unsupported event operations deferred.
 
@@ -225,7 +224,7 @@ Acceptance rules:
 
 ## Phase 10 — Vybe provider workspace and offering management
 
-**Status:** Design and API contract audit required before implementation.
+**Status:** Backend read contracts merged in Events PR #60; provider application/status workspace implementation started on 2026-12-01.
 
 Planned scope:
 - Organization-scoped provider application and status workspace.
@@ -235,9 +234,9 @@ Planned scope:
 - Draft media gallery using the server-managed upload endpoint and Vybe offering attachment endpoint.
 - Explicit preview and backend-confirmed publish flow.
 
-Hard backend prerequisites:
-- An authorized organization-level read of provider applications (the existing `/vybe/provider-applications/mine` is applicant-scoped).
-- A read of current provider approvals, status, expiry, conditions and approved locations.
-- Managed offering list and offering detail reads including the current draft version and its media attachments.
+Backend read prerequisites delivered in Events PR #60:
+- Organization-scoped provider application reads.
+- Current provider approval reads with status, expiry, conditions and approved locations.
+- Managed offering list and detail reads including the current draft version and its media attachments.
 
 Do not expose private evidence upload until a private evidence storage/access contract exists. Do not infer current eligibility from a historical APPROVED application. Published offering versions and their media snapshots must remain immutable. The exact route/page blueprint is in [Product Design Blueprint](./PRODUCT_DESIGN_BLUEPRINT.md), and the audit is in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md).
