@@ -83,7 +83,7 @@ function VybeApplicationForm({
   pending: boolean;
   error: string;
   onCancel: () => void;
-  onSubmit: (input: VybeProviderApplicationInput) => void;
+  onSubmit: (input: Omit<VybeProviderApplicationInput, "organizationId">) => void;
 }) {
   const [serviceDescription, setServiceDescription] = useState("");
   const [supplyAuthorityStatement, setSupplyAuthorityStatement] = useState("");
@@ -125,7 +125,6 @@ function VybeApplicationForm({
     }
     setFormError("");
     onSubmit({
-      organizationId: "",
       category,
       serviceDescription: serviceDescription.trim(),
       supplyAuthorityStatement: supplyAuthorityStatement.trim(),
@@ -469,8 +468,11 @@ export function VybeProviderWorkspacePage() {
               const version = offering.draftVersion ?? offering.publishedVersion;
               const title = typeof version?.content.title === "string" ? version.content.title : categoryLabels[offering.category];
               const location = version?.content.location;
-              const locationLabel = typeof location === "object" && location !== null
-                ? [location.city, location.state].filter((item) => typeof item === "string" && item.length > 0).join(", ")
+              const locationRecord = typeof location === "object" && location !== null
+                ? location as Record<string, unknown>
+                : null;
+              const locationLabel = locationRecord
+                ? [locationRecord.city, locationRecord.state].filter((item) => typeof item === "string" && item.length > 0).join(", ")
                 : "";
               return (
                 <article className="vybe-provider-offering-card" key={offering.id}>
