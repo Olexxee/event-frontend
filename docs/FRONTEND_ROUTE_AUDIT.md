@@ -10,7 +10,7 @@
 
 The frontend is not a blank redesign. The Modern Nightlife design direction and most current consumer, identity and event-organizer routes already exist. The correct next move is to close verified interaction gaps and build the missing provider-management journey, not redesign every existing screen from scratch.
 
-The highest-value planned feature is the Vybe provider workspace and offering editor. However, frontend implementation must be sequenced behind missing backend read contracts: authorized organization-level provider application/approval status, managed offering listing, and managed offering detail including the current draft and draft-version media. Without these reads, the UI cannot reliably show eligibility or resume/edit existing drafts.
+The highest-value active feature is the Vybe provider workspace and offering editor. The required organization-scoped application, approval, managed offering list and draft detail reads were merged in Events PR #60. The current frontend slice implements application/status visibility and managed offering summaries; the category-specific editor, draft resume and media manager follow next.
 
 ## 1. Route inventory
 
