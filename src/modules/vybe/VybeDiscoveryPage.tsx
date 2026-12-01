@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import "./vybe-responsive.css";
-import "./vybe-responsive.css";
 import { type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getVybeCatalogue, type VybeCategory, type VybeOffering } from "./vybe.api";
