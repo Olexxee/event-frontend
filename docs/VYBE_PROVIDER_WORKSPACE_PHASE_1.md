@@ -80,17 +80,17 @@ No evidence array is sent. The frontend must not create fake storage references,
 
 ## Acceptance criteria
 
-- [ ] OWNER/ADMIN can load organization applications, approvals and managed offerings.
-- [ ] Member/outsider cannot access the workspace APIs; frontend navigation is not treated as security.
-- [ ] Application evidence response types do not contain storageReference.
-- [ ] Current approval state overrides historical application state.
-- [ ] Expired approvals allow reapplication; suspended/revoked approvals do not.
-- [ ] Open applications prevent duplicate submission.
-- [ ] Approved application without approval record is shown as an inconsistency, not as eligible.
-- [ ] Application form enforces all current backend field constraints and sends no evidence references.
-- [ ] 409 refreshes application/approval state.
-- [ ] Offering list handles empty, failure, first-page and next-page states.
-- [ ] Public customer availability remains read-only; no booking/checkout/payment controls are introduced.
+- [x] OWNER/ADMIN can load organization applications, approvals and managed offerings.
+- [x] Member/outsider cannot access the workspace APIs; frontend navigation is not treated as security.
+- [x] Application evidence response types do not contain storageReference.
+- [x] Current approval state overrides historical application state.
+- [x] Expired approvals allow reapplication; suspended/revoked approvals do not.
+- [x] Open applications prevent duplicate submission.
+- [x] Approved application without approval record is shown as an inconsistency, not as eligible.
+- [x] Application form enforces all current backend field constraints and sends no evidence references.
+- [x] 409 refreshes application/approval state.
+- [x] Offering list handles empty, failure, first-page and next-page states.
+- [x] Public customer availability remains read-only; no booking/checkout/payment controls are introduced.
 - [ ] Browser/device accessibility QA is completed before production release.
 
 ## Next phase
