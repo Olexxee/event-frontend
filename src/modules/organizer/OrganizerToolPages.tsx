@@ -1,5 +1,6 @@
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import type { Organization } from "./organizer.api";
+import { OrganizationBrandingManager } from "./OrganizationBrandingManager";
 
 type ToolKey = "access" | "ticketing" | "operations" | "settings";
 
@@ -68,12 +69,13 @@ const toolContent: Record<ToolKey, {
     eyebrow: "ORGANIZATION SETTINGS",
     title: "Manage your organization.",
     description: "Keep organization identity, membership and operational permissions in one place.",
-    backend: "Organization and membership foundations exist; management endpoints need verification",
-    frontend: "Profile and member-management interface pending",
+    backend: "Organization identity, branding attachments and membership foundations exist",
+    frontend: "Branding manager integrated; profile and member-management interface pending",
     available: [
       "Organization creation and membership context",
       "Owner, admin and member role resolution",
       "Organization switching",
+      "Upload and replace organization logo and cover image",
     ],
     waiting: [
       "Edit organization profile and public contact details",
@@ -107,6 +109,8 @@ export function OrganizerToolPage({ tool }: { tool: ToolKey }) {
           <strong>{content.frontend}</strong>
         </div>
       </section>
+
+      {tool === "settings" && <OrganizationBrandingManager organizationId={organization.id} />}
 
       {content.available.length > 0 && (
         <section className="organizer-tool-section">
