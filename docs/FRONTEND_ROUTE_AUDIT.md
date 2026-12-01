@@ -101,7 +101,7 @@ The public event detail currently renders a common error presentation for all qu
 
 ### P2 — Automated UI journey coverage is absent
 
-The repository currently has three Node-native test files covering event-time utilities, session error classification and Vybe discovery utilities (23 test cases by source inspection). There are no React component interaction or browser end-to-end test dependencies/scripts in `package.json`.
+The repository currently has four Node-native test files covering event-time utilities, session error classification, Vybe discovery utilities and Vybe provider application/approval state rules (30 test cases by source inspection). There are no React component interaction or browser end-to-end test dependencies/scripts in `package.json`.
 
 Current CI runs `npm ci`, `npm test`, `npm run typecheck` and `npm run build`. It does not currently run lint, browser E2E or automated accessibility checks. Do not report those as enforced gates until configured.
 
