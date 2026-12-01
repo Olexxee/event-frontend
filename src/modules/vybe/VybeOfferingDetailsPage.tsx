@@ -53,7 +53,7 @@ function TimeSlotAvailabilitySection({ offeringId }: { offeringId: string }) {
       <div className="vybe-time-slots-heading">
         <div>
           <h2 className="vybe-detail-section-title">Scheduled sessions</h2>
-          <p className="vybe-time-slots-window">Next 14 days · times shown in the experience’s local timezone</p>
+          <p className="vybe-time-slots-window">Next 14 days · up to 50 sessions · times shown in the experience’s local timezone</p>
         </div>
       </div>
       {occurrencesQuery.isPending && <p>Finding scheduled sessions…</p>}
@@ -83,7 +83,7 @@ function TimeSlotAvailabilitySection({ offeringId }: { offeringId: string }) {
                   {availabilityQuery?.isPending && <span className="vybe-time-slot-neutral">Checking availability…</span>}
                   {availabilityQuery?.isError && <span className="vybe-time-slot-neutral">Availability not verified</span>}
                   {availabilityQuery?.isSuccess && state === "available" && (
-                    <span className="vybe-time-slot-available">{count} {occurrence.inventoryMode === "CAPACITY" ? (count === 1 ? "place" : "places") : (count === 1 ? "resource" : "resources")} available</span>
+                    <span className="vybe-time-slot-available">{count} {occurrence.inventoryMode === "CAPACITY" ? (count === 1 ? "spot" : "spots") : (count === 1 ? "option" : "options")} available</span>
                   )}
                   {availabilityQuery?.isSuccess && state === "sold-out" && <span className="vybe-time-slot-sold-out">No availability at last check</span>}
                   {availabilityQuery?.isSuccess && state === "unknown" && <span className="vybe-time-slot-neutral">Availability could not be interpreted</span>}
