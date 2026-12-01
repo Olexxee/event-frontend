@@ -76,11 +76,16 @@ export type VybeCategoryActivation = {
   activatedAt: string | null;
 };
 
+export type VybeManagedOfferingContent = Omit<VybeOfferingContent, "eventAssociation"> & {
+  eventAssociation: "PROVIDER_WIDE" | "EVENT_SPECIFIC" | "EVENT_ASSOCIATED";
+  eventId?: string;
+};
+
 export type VybeManagedOfferingVersionDetail = {
   id: string;
   version: number;
   status: "DRAFT" | "PUBLISHED";
-  content: VybeOfferingContent;
+  content: VybeManagedOfferingContent;
   createdAt: string;
   publishedAt: string | null;
   mediaAttachments: MediaAttachment[];
