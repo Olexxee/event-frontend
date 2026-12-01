@@ -134,10 +134,26 @@ Current API limitations are explicit: no server-side text search, pagination, pr
 
 Acceptance requires tests, typecheck, production build, responsive/accessibility checks and latest-head CI success.
 
+### Phase 6.2 — Customer availability (read-only)
+
+**Status:** Quantity-pool availability signal implemented; time-slot and accommodation discovery contracts remain blocked.
+
+Source of truth: [Vybe Customer Availability — Phase 2A](./VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md).
+
+Delivered in the first slice:
+- Read the public quantity-pool availability endpoint by offering ID on the offering detail page.
+- Distinguish an enabled pool with zero remaining units from inventory that is not exposed through the quantity-pool model.
+- Keep offering details available when availability lookup fails.
+- Do not create holds or imply that an availability snapshot guarantees a reservation.
+
+Remaining backend contract work:
+- Publicly discover eligible time-slot occurrences by offering and date/time window before calling occurrence availability.
+- Publicly discover eligible accommodation room categories by offering before querying local-date room-night availability.
+- Keep each inventory model's timezone, date and resource semantics separate; do not flatten them into one generic availability request.
+
 ### Later Vybe slices
 
 - Public media URL resolution contract (still required; media references remain unresolved).
-- Inventory-model-specific availability selection.
 - Customer holds and booking management.
 - Provider operations and fulfilment.
 - Commerce coordination with Ticketing for mixed orders.
