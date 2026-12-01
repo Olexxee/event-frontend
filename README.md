@@ -112,3 +112,6 @@ Creating an organization makes the signed-in user its owner; it does not grant o
 ## Engineering playbook
 
 Substantial feature work follows [Engineering Standards](docs/ENGINEERING_STANDARDS.md). Supporting documents: [Dependency Graph](docs/DEPENDENCY_GRAPH.md), [Testing Strategy](docs/TESTING_STRATEGY.md), [Architecture Decision Records](docs/DECISIONS/README.md), and [Release Checklist](docs/RELEASE_CHECKLIST.md). The playbook formalizes dependency-aware planning, contract-first integration, risk-based testing and exact-head CI/release verification. It supplements the existing architecture and product blueprint; it does not authorize new product capabilities.
+
+
+- [Frontend route audit](docs/FRONTEND_ROUTE_AUDIT.md) — route-by-route implementation status, backend contract gaps, verified findings and prioritized dependency order.
