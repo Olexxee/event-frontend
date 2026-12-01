@@ -8,6 +8,7 @@ import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPa
 import { VybeDiscoveryPage } from "../modules/vybe/VybeDiscoveryPage";
 import { VybeOfferingDetailsPage } from "../modules/vybe/VybeOfferingDetailsPage";
 import { VybeProviderWorkspacePage } from "../modules/vybe/VybeProviderWorkspacePage";
+import { VybeOfferingEditorPage } from "../modules/vybe/VybeOfferingEditorPage";
 import { AccountPage, AuthPage, VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage } from "../modules/identity/IdentityPages";
 import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/organizer/OrganizerPages";
 import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
@@ -38,6 +39,8 @@ export const router = createBrowserRouter([
       { path: "events/new", element: <EventEditorPage mode="create" /> },
       { path: "events/:eventId/edit", element: <EventEditorPage mode="edit" /> },
       { path: "vybe", element: <VybeProviderWorkspacePage /> },
+      { path: "vybe/offerings/new", element: <VybeOfferingEditorPage mode="create" /> },
+      { path: "vybe/offerings/:offeringId/edit", element: <VybeOfferingEditorPage mode="edit" /> },
       { path: "access", element: <OrganizerToolPage tool="access" /> },
       { path: "ticketing", element: <OrganizerToolPage tool="ticketing" /> },
       { path: "operations", element: <OrganizerToolPage tool="operations" /> },
