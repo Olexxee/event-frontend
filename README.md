@@ -39,6 +39,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Vybe Customer Availability — Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md) — quantity-pool availability and inventory-model boundaries.
 - [Vybe Customer Time-Slot Discovery — Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md) — public occurrence discovery, timezone handling and inventory-mode-specific read-only availability.
 - [Vybe Customer Accommodation Availability — Phase 2C](docs/VYBE_CUSTOMER_ACCOMMODATION_AVAILABILITY_PHASE_2C.md) — property-local check-in/check-out dates, room quantity and per-night availability.
+- [Vybe Provider Workspace — Phase 1](docs/VYBE_PROVIDER_WORKSPACE_PHASE_1.md) — organization-scoped provider applications, approval state and managed offering summaries.
 
 Locked decisions:
 - Hybrid navigation: shared platform navigation plus module-specific navigation.
