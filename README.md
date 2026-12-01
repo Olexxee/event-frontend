@@ -1,6 +1,6 @@
 # Events Frontend
 
-React 19 + TypeScript frontend for the Events platform. The current route set includes public discovery and event details, browser identity and recovery, organizer onboarding and event draft management. The Modern Nightlife design system is implemented across the current pages. Vybe remains staged and Connect remains deferred.
+React 19 + TypeScript frontend for the Events platform. The current route set includes public discovery and event details, browser identity and recovery, organizer onboarding and event draft management. The Modern Nightlife design system is implemented across the current pages. Vybe is staged, with its customer discovery phase now defined; Connect remains deferred.
 
 ## Current implementation
 
@@ -12,7 +12,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - Protected organizer workspace with organization listing and creation.
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
 - Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates. The organizer workspace and editor have dedicated responsive layouts.
-- Vybe and Connect have distinct, transparent staged pages and module accents; neither presents unimplemented functionality as live. Payments and checkout are deliberately excluded from this delivery.
+- Vybe and Connect have distinct module accents. Vybe customer discovery is the next staged implementation slice; its scope and verified public catalogue contract are documented in [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md). Booking, checkout and payment are not implied by discovery. Connect remains deferred.
 
 ## Stack
 
@@ -28,6 +28,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md) — layering, module boundaries, navigation, discovery, privacy and quality rules.
 - [Frontend implementation plan](docs/FRONTEND_IMPLEMENTATION_PLAN.md) — delivery phases, current implementation status and acceptance criteria.
 - [Product design blueprint](docs/PRODUCT_DESIGN_BLUEPRINT.md) — page-by-page layouts, interaction algorithms, visual tokens, motion, responsive behaviour and accessibility acceptance.
+- [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md) — Phase 1 scope, verified API contract, discovery UX, algorithms, motion and acceptance criteria.
 
 Locked decisions:
 - Hybrid navigation: shared platform navigation plus module-specific navigation.
