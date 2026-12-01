@@ -33,7 +33,7 @@
 | Browser identity and recovery | Modern Nightlife UI implemented | Refresh, concurrency, sign-out and recovery integration tests |
 | Organizer onboarding | Modern Nightlife UI implemented | Application lifecycle and permission integration tests |
 | Organizer workspace and event editor | Modern Nightlife UI implemented | Browser-level verification of the unsaved-draft guard and broader workflow coverage |
-| Vybe | Honest staged page implemented | Lock service scope and provider/availability contracts before feature work |
+| Vybe | Phase 1 customer discovery contract documented; implementation starting | Connect the public catalogue API; add discovery UI and verify query/state behaviour. Booking and availability remain later slices |
 | Connect | Honest deferred page implemented | Define purpose, privacy, safety and moderation before feature work |
 | Payments | Deferred | Separate payment-system integration phase |
 
@@ -112,9 +112,36 @@ Acceptance:
 
 ## Phase 6 — Vybe staged experience
 
-**Status:** Not started.
+**Status:** In progress — Phase 1 documented on 2026-11-30.
 
-Deliver the approved staged Vybe experience without coupling it to payment implementation. Define the staged launch's exact user journeys and backend capabilities before implementation. Do not assume booking, inventory or hospitality partner capabilities.
+Deliver Vybe as a staged experiences marketplace, without coupling discovery to payment implementation. Backend catalogue, provider and inventory foundations exist; customer-facing discovery is the first frontend slice.
+
+### Phase 6.1 — Customer discovery
+
+**Status:** Scope documented; implementation not yet started.
+
+Source of truth: [Vybe Customer Discovery — Phase 1](./VYBE_CUSTOMER_DISCOVERY_PHASE_1.md).
+
+Deliver:
+- A real `/vybe` discovery surface connected to `GET /api/v1/vybe/catalogue`.
+- Manual city/state selection and backend-supported category filtering, persisted in URL state.
+- Responsive offering cards using only public published catalogue data.
+- Honest loading, empty, error, retry and capped-result states.
+
+Current API limitations are explicit: no server-side text search, pagination, price/date filters, public active-category endpoint or verified public media URL resolver. Do not simulate these capabilities in the frontend. Catalogue presence is not proof of real-time bookability.
+
+Acceptance requires tests, typecheck, production build, responsive/accessibility checks and latest-head CI success.
+
+### Later Vybe slices
+
+- Listing detail and media delivery contract.
+- Inventory-model-specific availability selection.
+- Customer holds and booking management.
+- Provider operations and fulfilment.
+- Commerce coordination with Ticketing for mixed orders.
+- Independent Payments integration and final ticket/booking confirmation.
+
+Checkout, payment and ticket issuance remain outside Phase 6.1.
 
 ## Phase 7 — Connect
 
@@ -130,7 +157,7 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-The first full visual implementation pass is merged across the current route set. The next phase is not another broad redesign; it is **behaviour parity and responsive quality assurance**.
+The first full visual implementation pass is merged across the current route set. Vybe Phase 6.1 is now the next focused product slice; route-wide responsive and accessibility QA remains a required quality gate rather than a substitute for the missing Vybe journey.
 
 Priority order:
 1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.
