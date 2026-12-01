@@ -25,7 +25,7 @@
 .vybe-editor-readiness-note { display: grid; gap: 6px; padding: 13px 15px; border: 1px solid rgba(255,184,77,.28); border-radius: 10px; background: rgba(255,184,77,.05); }
 .vybe-editor-readiness-note strong { color: var(--text-primary); font-size: .75rem; }
 .vybe-editor-readiness-note span { color: var(--text-secondary); font-size: .69rem; line-height: 1.6; }
-.vybe-editor-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; }
+.vybe-editor-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(80px,auto); gap: 9px; }
 .vybe-editor-actions > * { min-height: 42px; }
 .vybe-editor-preview { position: sticky; top: 18px; }
 .vybe-editor-preview-card { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
@@ -65,7 +65,6 @@
   .vybe-editor-header { flex-direction: column; }
   .vybe-editor-field-grid { grid-template-columns: minmax(0,1fr); }
   .vybe-editor-field-wide { grid-column: auto; }
-  .vybe-editor-actions { grid-template-columns: minmax(0,1fr); }
   .vybe-editor-section-heading { align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
