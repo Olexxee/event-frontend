@@ -112,7 +112,7 @@ Acceptance:
 
 ## Phase 6 — Vybe staged experience
 
-**Status:** In progress — catalogue, offering detail, quantity-pool availability and public time-slot discovery slices implemented; customer booking remains out of scope.
+**Status:** In progress — catalogue, offering detail, quantity-pool availability, time-slot discovery/availability and accommodation room-night discovery/availability implemented; customer booking remains out of scope.
 
 Deliver Vybe as a staged experiences marketplace, without coupling discovery to payment implementation. Backend catalogue, provider and inventory foundations exist; customer-facing discovery is the first frontend slice.
 
@@ -136,7 +136,7 @@ Acceptance requires tests, typecheck, production build, responsive/accessibility
 
 ### Phase 6.2 — Customer availability (read-only)
 
-**Status:** Quantity-pool availability implemented; time-slot occurrence discovery backend merged and customer UI in progress; accommodation discovery remains blocked.
+**Status:** Quantity-pool, time-slot and accommodation read-only availability slices implemented. Customer holds and booking remain out of scope.
 
 Source of truth: [Vybe Customer Availability — Phase 2A](./VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md).
 
@@ -147,10 +147,10 @@ Delivered in the first slice:
 - Do not create holds or imply that an availability snapshot guarantees a reservation.
 
 Delivered/active next slices:
-- Backend PR #54 adds public time-slot occurrence discovery by offering and bounded UTC window; customer UI is being wired to the occurrence and availability endpoints.
-- Customer time-slot display must use each occurrence's IANA timezone and call the matching CAPACITY or EXCLUSIVE availability endpoint.
-- Publicly discover eligible accommodation room categories by offering before querying local-date room-night availability; this remains blocked pending a separate backend contract.
-- Keep each inventory model's timezone, date and resource semantics separate; do not flatten them into one generic availability request.
+- Backend PR #54 and frontend PR #29 implement public time-slot discovery and inventory-mode-specific availability; customer UI uses each occurrence's IANA timezone.
+- Backend PR #55 exposes accommodation room-category discovery; the frontend now uses the property's IANA timezone to calculate local calendar dates and queries the existing room-night availability endpoint.
+- Keep accommodation's local date-only `[checkInDate, checkOutDate)` model separate from timestamp-based time-slot occurrences.
+- All availability remains indicative; no hold or booking is created by these discovery screens.
 
 ### Later Vybe slices
 
@@ -176,7 +176,7 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-Vybe customer discovery and read-only availability are now the active vertical slice. The public time-slot discovery backend contract is merged; complete and verify the customer-facing occurrence/timezone/availability UI. Accommodation room-category discovery remains the next inventory-model gap. Route-wide responsive and accessibility QA remains a required quality gate.
+Vybe customer discovery and read-only availability are now implemented across quantity-pool, time-slot and accommodation inventory models. Next close the public media URL resolver gap, then audit the complete customer hold/booking lifecycle before exposing reservation controls. Route-wide responsive and accessibility QA remains a required quality gate.
 
 Priority order:
 1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.
