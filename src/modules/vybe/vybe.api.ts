@@ -23,6 +23,8 @@ export type VybeOfferingContent = {
   exclusions?: unknown[];
   location?: { city?: string; state?: string; country?: string; address?: string };
   price?: VybePrice;
+  cancellationTerms?: string;
+  fulfilmentTerms?: string;
   attributes?: unknown;
 };
 
