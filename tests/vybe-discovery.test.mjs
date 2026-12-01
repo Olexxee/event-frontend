@@ -6,6 +6,9 @@ import {
   getRepresentedCategories,
   getVybeAttributeEntries,
   getVybeAvailabilityState,
+  buildVybeTimeSlotWindow,
+  formatVybeOccurrenceDateTime,
+  getVybeTimeSlotAvailabilityState,
 } from "../src/modules/vybe/vybe-discovery.utils.mjs";
 
 test("catalogue path includes only supported, trimmed filters", () => {
@@ -80,4 +83,44 @@ test("availability classifier never confuses unsupported inventory with sold out
   assert.equal(getVybeAvailabilityState({ inventoryEnabled: true, availableQuantity: 4 }), "available");
   assert.equal(getVybeAvailabilityState({ inventoryEnabled: true, availableQuantity: -1 }), "unknown");
   assert.equal(getVybeAvailabilityState(null), "unknown");
+});
+
+
+test("time-slot window is bounded to the supported 31-day maximum", () => {
+  const now = new Date("2026-11-30T12:00:00.000Z");
+  const window = buildVybeTimeSlotWindow(14, now);
+  assert.equal(window.from, "2026-11-30T12:00:00.000Z");
+  assert.equal(window.to, "2026-12-14T12:00:00.000Z");
+  assert.equal(window.days, 14);
+  assert.equal(buildVybeTimeSlotWindow(90, now).days, 14);
+});
+
+test("occurrence times are formatted in the occurrence IANA timezone", () => {
+  const value = "2026-12-01T18:00:00.000Z";
+  assert.match(formatVybeOccurrenceDateTime(value, "Africa/Lagos"), /7:00/);
+  assert.equal(formatVybeOccurrenceDateTime(value, "Not/A_Timezone"), null);
+  assert.equal(formatVybeOccurrenceDateTime("invalid", "Africa/Lagos"), null);
+});
+
+test("time-slot availability respects CAPACITY and EXCLUSIVE response contracts", () => {
+  const capacity = { id: "capacity-1", inventoryMode: "CAPACITY" };
+  const exclusive = { id: "exclusive-1", inventoryMode: "EXCLUSIVE" };
+  assert.equal(getVybeTimeSlotAvailabilityState(capacity, {
+    occurrenceId: "capacity-1", inventoryMode: "CAPACITY", availableQuantity: 3,
+  }), "available");
+  assert.equal(getVybeTimeSlotAvailabilityState(capacity, {
+    occurrenceId: "capacity-1", inventoryMode: "CAPACITY", availableQuantity: 0,
+  }), "sold-out");
+  assert.equal(getVybeTimeSlotAvailabilityState(exclusive, {
+    occurrenceId: "exclusive-1", inventoryMode: "EXCLUSIVE", availableResourceCount: 2,
+  }), "available");
+  assert.equal(getVybeTimeSlotAvailabilityState(exclusive, {
+    occurrenceId: "exclusive-1", inventoryMode: "EXCLUSIVE", availableResourceCount: 0,
+  }), "sold-out");
+  assert.equal(getVybeTimeSlotAvailabilityState(capacity, {
+    occurrenceId: "capacity-1", inventoryMode: "EXCLUSIVE", availableResourceCount: 1,
+  }), "unknown");
+  assert.equal(getVybeTimeSlotAvailabilityState(capacity, {
+    occurrenceId: "wrong-id", inventoryMode: "CAPACITY", availableQuantity: 1,
+  }), "unknown");
 });
