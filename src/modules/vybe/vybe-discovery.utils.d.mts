@@ -9,3 +9,10 @@ export function getVybeAvailabilityState(availability?: { inventoryEnabled?: boo
 export function buildVybeTimeSlotWindow(days?: number, now?: Date): { from: string; to: string; days: number };
 export function formatVybeOccurrenceDateTime(value: string, timezone: string): string | null;
 export function getVybeTimeSlotAvailabilityState(occurrence: { id: string; inventoryMode: "CAPACITY" | "EXCLUSIVE" }, availability: { occurrenceId: string; inventoryMode: "CAPACITY"; availableQuantity: number } | { occurrenceId: string; inventoryMode: "EXCLUSIVE"; availableResourceCount: number } | null | undefined): "unknown" | "available" | "sold-out";
+
+export type VybeStayAvailabilityState = "unknown" | "available" | "sold-out" | "insufficient";
+export function getVybePropertyLocalDate(timezone: string, now?: Date): string | null;
+export function addVybeCalendarDays(value: string, days: number): string | null;
+export function isValidVybeStayDateRange(checkInDate: string, checkOutDate: string): boolean;
+export function formatVybeStayDate(value: string): string | null;
+export function getVybeAccommodationAvailabilityState(availability: { roomCategoryId: string; checkInDate: string; checkOutDate: string; nights: Array<{ stayDate: string; availableQuantity: number }>; minimumAvailableQuantity: number; requestedRoomQuantity: number; isAvailable: boolean } | null | undefined, expected: { roomCategoryId: string; checkInDate: string; checkOutDate: string; roomQuantity: number }): VybeStayAvailabilityState;
