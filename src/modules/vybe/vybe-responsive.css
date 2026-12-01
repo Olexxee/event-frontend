@@ -1,0 +1,60 @@
+/* Grid-first responsive Vybe layout. Paired actions stay side by side at every breakpoint. */
+.vybe-card-link { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 16px; }
+.vybe-card-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+.vybe-card-link .vybe-card { height: 100%; }
+.vybe-card-link:hover .vybe-card { transform: translateY(-2px); border-color: rgba(167, 139, 250, .48); }
+.vybe-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.vybe-filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vybe-filter-actions { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vybe-filter-actions button { width: 100%; min-width: 0; white-space: nowrap; }
+.vybe-details-page { padding: clamp(28px, 5vw, 64px) 0 88px; }
+.vybe-back-link { display: inline-flex; align-items: center; min-height: 42px; margin-bottom: 22px; color: #c4b5fd; font-size: .8rem; font-weight: 700; text-decoration: none; }
+.vybe-back-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 5px; }
+.vybe-detail-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .6fr); gap: 18px; align-items: start; }
+.vybe-detail-main, .vybe-detail-aside { min-width: 0; display: grid; gap: 16px; }
+.vybe-detail-cover { display: grid; min-height: 260px; place-items: center; overflow: hidden; border: 1px solid rgba(167,139,250,.25); border-radius: 22px; background: radial-gradient(circle at 50% 30%, rgba(139,92,246,.32), transparent 50%), linear-gradient(135deg,#252035,#171520); }
+.vybe-detail-cover-mark { display: grid; width: 104px; aspect-ratio: 1; place-items: center; border: 1px solid rgba(196,181,253,.35); border-radius: 30px; background: linear-gradient(145deg,#9b78ff,#5c3ba8); color: #fff; font-size: 3.7rem; font-weight: 800; box-shadow: 0 20px 70px rgba(139,92,246,.3); }
+.vybe-detail-panel { min-width: 0; padding: clamp(20px,3vw,30px); border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+.vybe-detail-eyebrow { margin: 0 0 10px; color: #c4b5fd; font-size: .68rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.vybe-detail-title { margin: 0; color: var(--text-primary); font-size: clamp(2rem,5vw,3.8rem); line-height: 1; letter-spacing: -.065em; overflow-wrap: anywhere; }
+.vybe-detail-provider { margin: 14px 0 0; color: var(--text-secondary); font-size: .82rem; }
+.vybe-detail-description { margin: 22px 0 0; color: var(--text-secondary); font-size: .9rem; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+.vybe-detail-section-title { margin: 0 0 13px; font-size: 1rem; letter-spacing: -.025em; }
+.vybe-detail-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vybe-detail-list li { padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; color: var(--text-secondary); font-size: .76rem; line-height: 1.55; overflow-wrap: anywhere; }
+.vybe-detail-list li::before { content: "＋"; margin-right: 8px; color: #c4b5fd; }
+.vybe-detail-list.exclusions li::before { content: "−"; color: var(--status-danger); }
+.vybe-detail-attribute-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.vybe-detail-attribute { min-width: 0; display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
+.vybe-detail-attribute span { color: var(--text-muted); font-size: .65rem; text-transform: capitalize; }
+.vybe-detail-attribute strong { color: var(--text-primary); font-size: .78rem; overflow-wrap: anywhere; }
+.vybe-detail-price { padding: 22px; border: 1px solid rgba(167,139,250,.3); border-radius: 17px; background: radial-gradient(circle at 90% 10%,rgba(139,92,246,.16),transparent 45%),var(--surface); }
+.vybe-detail-price-label { margin: 0 0 8px; color: var(--text-muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; }
+.vybe-detail-price strong { display: block; font-size: clamp(1.5rem,3vw,2.1rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.vybe-detail-price small { color: var(--text-secondary); font-size: .75rem; font-weight: 500; }
+.vybe-detail-meta { display: grid; gap: 9px; }
+.vybe-detail-meta p { margin: 0; color: var(--text-secondary); font-size: .76rem; line-height: 1.6; overflow-wrap: anywhere; }
+.vybe-detail-terms { color: var(--text-secondary); font-size: .78rem; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.vybe-detail-disclaimer { margin: 0; padding: 14px; border-left: 2px solid var(--brand-highlight); background: rgba(255,184,77,.05); color: var(--text-secondary); font-size: .72rem; line-height: 1.65; }
+.vybe-detail-state { margin-top: 8px; }
+.vybe-detail-error-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: 10px; }
+.vybe-detail-error-actions .vybe-back-link { margin: 0; }
+.vybe-detail-error-actions button { min-height: 42px; padding: 0 15px; border: 1px solid transparent; border-radius: 9px; background: #a78bfa; color: #171322; font: inherit; font-size: .78rem; font-weight: 750; cursor: pointer; }
+.vybe-detail-error-actions button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+@media (max-width: 800px) {
+  .vybe-detail-layout { grid-template-columns: minmax(0,1fr); }
+  .vybe-detail-aside { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vybe-detail-price { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .vybe-filter-panel { grid-template-columns: 1fr; }
+  .vybe-filter-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vybe-detail-cover { min-height: 190px; }
+  .vybe-detail-cover-mark { width: 78px; border-radius: 24px; font-size: 2.8rem; }
+  .vybe-detail-aside { grid-template-columns: minmax(0,1fr); }
+  .vybe-detail-price { grid-column: auto; }
+  .vybe-detail-attribute-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vybe-card-link:hover .vybe-card { transform: none; }
+}

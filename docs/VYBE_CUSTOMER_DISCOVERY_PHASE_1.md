@@ -1,6 +1,6 @@
 # Vybe Customer Discovery — Phase 1
 
-**Status:** Approved scope; implementation starting  
+**Status:** Catalogue discovery implemented; read-only offering detail in progress  
 **Owner:** Events Frontend  
 **Date:** 2026-11-30  
 **Product mode:** Staged launch  
@@ -21,7 +21,7 @@ The customer should be able to:
 - Understand what Vybe offers.
 - Browse offerings in a selected city/state.
 - Narrow results by an activated category.
-- Inspect concise listing information and open a detail view when that view is implemented in a later slice.
+- Inspect concise listing information and open a read-only offering detail view.
 - Understand when no eligible listings are available.
 
 Phase 1 is discovery only. It does not reserve inventory or promise availability.
@@ -80,13 +80,13 @@ Relevant published content fields include:
 - `cancellationTerms`, `fulfilmentTerms`
 - category-specific `attributes`
 
-The response is an array, not a paginated page object.
+The list response is an array, not a paginated page object. The detail endpoint returns `data.offering` and queries by ID, so direct links do not depend on the 100-result list cap.
 
 ### Important API limitations
 
-The current implementation returns at most 100 candidate offerings and applies location/category filtering in the backend. It does not expose cursor pagination or free-text search. Do not implement fake pagination, claim the results are exhaustive, or filter only the first 100 results and present that as a complete search.
+The discovery list currently returns at most 100 candidate offerings and applies location/category filtering in the backend. It does not expose cursor pagination or free-text search. Do not implement fake pagination, claim the results are exhaustive, or filter only the first 100 results and present that as a complete search.
 
-The `mediaRefs` are references, not guaranteed browser-ready image URLs. Do not pass them directly to an image element until the media delivery contract is verified. Use a deliberate category fallback image where no resolved public asset is available.
+The `price.amountMinor` value is a string of minor units and `currency` is currently `NGN`; frontend formatting must preserve the integer precision. The `mediaRefs` are references, not guaranteed browser-ready image URLs. Do not pass them directly to an image element until the media delivery contract is verified. Use a deliberate category fallback image where no resolved public asset is available.
 
 The backend applies an additional future-supply eligibility check for accommodation. For other categories, catalogue visibility must not be mistaken for real-time inventory availability. No category should display “available now” or a bookable badge from catalogue presence alone.
 
@@ -120,9 +120,9 @@ The backend applies an additional future-supply eligibility check for accommodat
    - Service-unavailable state distinct from an empty catalogue.
    - Partial/limited-result disclosure if the API remains capped at 100.
 5. **Listing action**
-   - Phase 1 may open a read-only listing detail route only if that route is implemented with the same published snapshot.
+   - Cards link to a read-only detail route backed by the same published catalogue snapshot.
    - Do not label the action “Book now”. Use “Explore” or “View details”.
-   - If detail routing is not part of the first code slice, cards remain non-booking discovery cards and the next slice adds the detail page.
+   - Offering detail is fetched by ID from the public catalogue; a refresh or shared link does not rely on the discovery list cache.
 
 ### Responsive behaviour
 
@@ -163,7 +163,7 @@ The backend applies an additional future-supply eligibility check for accommodat
 ### 6.4 Listing card rendering
 
 - Treat the published `content` snapshot as untrusted display data: validate optional fields and provide safe fallbacks.
-- Format the price from `amountMinor`, `currency` and `unit` using currency-aware formatting. Do not hard-code a currency conversion or infer a price from category.
+- Treat `amountMinor` as the backend's decimal-string minor-unit value, `currency` as `NGN`, and `unit` as the supported enum. Format without converting large integer values through JavaScript floating point. Do not hard-code a currency conversion or infer a price from category.
 - Render category-specific metadata only when its attribute shape matches the category.
 - Do not render `mediaRefs` as URLs until a media resolver/public asset contract is available.
 - Do not imply availability, instant confirmation, booking status or ticket admission.
@@ -191,7 +191,7 @@ Test at 360px, 390px, 768px, 1024px and 1440px.
 
 ## 9. Explicitly out of scope
 
-- Offering detail/availability selection if it requires booking-specific APIs.
+- Availability selection and all booking-specific actions. Read-only offering detail is included.
 - Live availability, date calendars, time-slot selection, quantity selection or room-night search.
 - Inventory holds and booking conversion.
 - Provider onboarding or provider workspace.

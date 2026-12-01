@@ -12,7 +12,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - Protected organizer workspace with organization listing and creation.
 - Lightweight organizer applications with status/decision reason display. Website is optional; no business registration documents are collected in this flow.
 - Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates. The organizer workspace and editor have dedicated responsive layouts.
-- Vybe and Connect have distinct module accents. Vybe customer discovery is the next staged implementation slice; its scope and verified public catalogue contract are documented in [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md). Booking, checkout and payment are not implied by discovery. Connect remains deferred.
+- Vybe and Connect have distinct module accents. Vybe customer discovery now includes catalogue listings and read-only offering details backed by public catalogue endpoints. Availability, booking, checkout and payment are not implied by discovery; see [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md). Connect remains deferred.
 
 ## Stack
 

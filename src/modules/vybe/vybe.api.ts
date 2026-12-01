@@ -10,9 +10,9 @@ export type VybeCategory =
   | "OTHER_SERVICES";
 
 export type VybePrice = {
-  amountMinor?: number;
-  currency?: string;
-  unit?: string;
+  amountMinor?: string;
+  currency?: "NGN";
+  unit?: "PER_PERSON" | "PER_ITEM" | "PER_PACKAGE" | "PER_NIGHT" | "PER_SESSION" | "PER_TABLE";
 };
 
 export type VybeOfferingContent = {
@@ -21,8 +21,10 @@ export type VybeOfferingContent = {
   mediaRefs?: unknown[];
   inclusions?: unknown[];
   exclusions?: unknown[];
-  location?: { city?: string; state?: string; country?: string };
+  location?: { city?: string; state?: string; country?: string; address?: string };
   price?: VybePrice;
+  cancellationTerms?: string;
+  fulfilmentTerms?: string;
   attributes?: unknown;
 };
 
@@ -42,6 +44,13 @@ export type VybeCatalogueFilters = {
   state?: string;
   category?: VybeCategory;
 };
+
+export async function getVybeOffering(id: string) {
+  const response = await apiRequest<ApiEnvelope<{ offering: VybeOffering }>>(
+    "/vybe/catalogue/" + encodeURIComponent(id),
+  );
+  return response.data.offering;
+}
 
 export async function getVybeCatalogue(filters: VybeCatalogueFilters = {}) {
   const response = await apiRequest<ApiEnvelope<{ offerings: VybeOffering[] }>>(

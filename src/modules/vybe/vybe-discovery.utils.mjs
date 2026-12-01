@@ -7,6 +7,15 @@ export const VYBE_CATEGORY_LABELS = Object.freeze({
   OTHER_SERVICES: "Other experiences",
 });
 
+const PRICE_UNITS = Object.freeze({
+  PER_PERSON: "person",
+  PER_ITEM: "item",
+  PER_PACKAGE: "package",
+  PER_NIGHT: "night",
+  PER_SESSION: "session",
+  PER_TABLE: "table",
+});
+
 export function buildVybeCataloguePath(filters = {}) {
   const params = new URLSearchParams();
   for (const key of ["city", "state", "category"]) {
@@ -30,19 +39,40 @@ export function getRepresentedCategories(offerings = []) {
 }
 
 export function formatVybePrice(price) {
-  if (!price || typeof price.amountMinor !== "number" || !Number.isFinite(price.amountMinor) || price.amountMinor < 0) return null;
-  if (typeof price.currency !== "string" || !/^[A-Z]{3}$/.test(price.currency)) return null;
+  if (
+    !price ||
+    typeof price.amountMinor !== "string" ||
+    !/^\d{1,18}$/.test(price.amountMinor) ||
+    price.currency !== "NGN"
+  ) return null;
+
   try {
-    const digits = new Intl.NumberFormat("en-NG", { style: "currency", currency: price.currency }).resolvedOptions().maximumFractionDigits;
-    const amount = price.amountMinor / (10 ** digits);
-    const formatted = new Intl.NumberFormat("en-NG", {
+    const minor = BigInt(price.amountMinor);
+    const whole = minor / 100n;
+    const fraction = (minor % 100n).toString().padStart(2, "0");
+    const currency = new Intl.NumberFormat("en-NG", {
       style: "currency",
-      currency: price.currency,
-      maximumFractionDigits: digits,
-    }).format(amount);
-    const unit = typeof price.unit === "string" && price.unit.trim() ? " / " + price.unit.trim() : "";
-    return { amount: formatted, unit };
+      currency: "NGN",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(whole);
+    const decimal = new Intl.NumberFormat("en-NG", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? ".";
+    const unitName = PRICE_UNITS[price.unit] ?? null;
+    return { amount: currency + decimal + fraction, unit: unitName ? " / " + unitName : "" };
   } catch {
     return null;
   }
+}
+
+export function getVybeAttributeEntries(attributes) {
+  if (!attributes || typeof attributes !== "object" || Array.isArray(attributes)) return [];
+  return Object.entries(attributes)
+    .filter(([key, value]) => key !== "category" && value !== null && ["string", "number", "boolean"].includes(typeof value))
+    .map(([key, value]) => ({
+      label: key.replace(/([A-Z])/g, " $1").replaceAll("_", " ").trim(),
+      value: typeof value === "boolean" ? (value ? "Yes" : "No") : String(value),
+    }));
 }

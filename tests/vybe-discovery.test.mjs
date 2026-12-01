@@ -4,6 +4,7 @@ import {
   buildVybeCataloguePath,
   formatVybePrice,
   getRepresentedCategories,
+  getVybeAttributeEntries,
 } from "../src/modules/vybe/vybe-discovery.utils.mjs";
 
 test("catalogue path includes only supported, trimmed filters", () => {
@@ -29,17 +30,45 @@ test("represented categories are unique and preserve API order", () => {
   );
 });
 
-test("price formatter respects currency minor-unit digits and unit", () => {
-  assert.deepEqual(formatVybePrice({ amountMinor: 125000, currency: "NGN", unit: "per person" }), {
-    amount: new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(1250),
-    unit: " / per person",
+test("price formatter handles the backend string minor-unit contract", () => {
+  const decimal = new Intl.NumberFormat("en-NG", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    .formatToParts(1.1).find((part) => part.type === "decimal").value;
+  const whole = new Intl.NumberFormat("en-NG", {
+    style: "currency", currency: "NGN", minimumFractionDigits: 0, maximumFractionDigits: 0,
+  }).format(1250);
+  assert.deepEqual(formatVybePrice({ amountMinor: "125000", currency: "NGN", unit: "PER_PERSON" }), {
+    amount: whole + decimal + "00",
+    unit: " / person",
   });
-  assert.equal(formatVybePrice({ amountMinor: 500, currency: "JPY" })?.amount,
-    new Intl.NumberFormat("en-NG", { style: "currency", currency: "JPY" }).format(500));
 });
 
+test("price formatter supports zero minor values and large integer amounts", () => {
+  assert.equal(formatVybePrice({ amountMinor: "500", currency: "NGN" })?.amount.endsWith(decimalZero()), true);
+  assert.ok(formatVybePrice({ amountMinor: "999999999999999999", currency: "NGN" })?.amount);
+});
+
+function decimalZero() {
+  return new Intl.NumberFormat("en-NG", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    .formatToParts(1.1).find((part) => part.type === "decimal").value + "00";
+}
+
 test("invalid price data is not rendered", () => {
-  assert.equal(formatVybePrice({ amountMinor: -1, currency: "NGN" }), null);
-  assert.equal(formatVybePrice({ amountMinor: 100, currency: "bad" }), null);
-  assert.equal(formatVybePrice({ amountMinor: "100", currency: "NGN" }), null);
+  assert.equal(formatVybePrice({ amountMinor: "-1", currency: "NGN" }), null);
+  assert.equal(formatVybePrice({ amountMinor: "100", currency: "USD" }), null);
+  assert.equal(formatVybePrice({ amountMinor: 100, currency: "NGN" }), null);
+  assert.equal(formatVybePrice({ amountMinor: "1.25", currency: "NGN" }), null);
+});
+
+test("category attributes are rendered as safe scalar labels only", () => {
+  assert.deepEqual(getVybeAttributeEntries({
+    category: "DINING",
+    cuisine: "Nigerian",
+    minPartySize: 2,
+    acceptsGroups: true,
+    privateData: { hidden: true },
+  }), [
+    { label: "cuisine", value: "Nigerian" },
+    { label: "min Party Size", value: "2" },
+    { label: "accepts Groups", value: "Yes" },
+  ]);
 });
