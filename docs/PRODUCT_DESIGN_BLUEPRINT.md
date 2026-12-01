@@ -637,12 +637,12 @@ Until those decisions exist, retain a transparent deferred-state page. Do not ad
 5. Media gallery with upload progress, retry/cancel, reorder and remove actions.
 
 **Shared content contract**
-- Title (3–180 chars) and description (20–3,000 chars).
+- Title (3–140 chars) and description (30–3,000 chars).
 - Location: city, state, country and optional address. New/edit forms must select a location covered by the organization's current active category approval.
 - Event association: use `PROVIDER_WIDE` only. The backend stores `EVENT_SPECIFIC` and `EVENT_ASSOCIATED`, but public discovery does not currently filter by event association or event ID. Do not expose those modes until their visibility and ownership semantics are defined.
-- Price amount in NGN minor units as a digit string (maximum 18 digits); currency is NGN. The backend currently validates unit as a non-empty string rather than enforcing an enum. The frontend may offer the product's approved category unit choices, but backend enum alignment is required before publication.
+- Price amount in NGN minor units as a digit string (maximum 18 digits); currency is NGN. The backend restricts unit to PER_PERSON, PER_ITEM, PER_PACKAGE, PER_NIGHT, PER_SESSION or PER_TABLE; accommodation must use PER_NIGHT.
 - Inclusions and exclusions (up to 30 each).
-- Cancellation terms and fulfilment terms (10–2,000 chars each).
+- Cancellation terms and fulfilment terms (20–2,000 chars each).
 - Do not put uploaded media IDs in `mediaRefs`; the current API schema requires this legacy field to remain empty. Use relational media attachments.
 
 **Category-specific fields**
