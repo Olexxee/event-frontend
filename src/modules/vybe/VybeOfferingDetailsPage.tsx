@@ -51,7 +51,7 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
           <div className="vybe-detail-cover" aria-hidden="true"><span className="vybe-detail-cover-mark">V</span></div>
           <section className="vybe-detail-panel">
             <p className="vybe-detail-eyebrow">{categoryLabels[offering.category] ?? "Experience"}</p>
-            <h1 className="vybe-detail-title">{safeText(content.title) || "Experience"}</h1>
+            <h1 id="vybe-detail-heading" className="vybe-detail-title">{safeText(content.title) || "Experience"}</h1>
             <p className="vybe-detail-provider">Provided by {safeText(offering.providerName) || "Provider information unavailable"}</p>
             <p className="vybe-detail-description">{safeText(content.description) || "Details are not available for this offering."}</p>
           </section>
@@ -90,7 +90,7 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
               <p role="status">We could not verify current inventory. This listing is informational only; no reservation has been made.</p>
             )}
             {availabilityQuery.isSuccess && !availabilityQuery.data.inventoryEnabled && (
-              <p>Online inventory is not enabled for this experience yet.</p>
+              <p>Live availability for this experience’s inventory type is not exposed in this view yet.</p>
             )}
             {availabilityQuery.isSuccess && availabilityQuery.data.inventoryEnabled && availabilityQuery.data.availableQuantity > 0 && (
               <>
