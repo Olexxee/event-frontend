@@ -35,7 +35,7 @@ test("price formatter respects currency minor-unit digits and unit", () => {
     unit: " / per person",
   });
   assert.equal(formatVybePrice({ amountMinor: 500, currency: "JPY" })?.amount,
-    new Intl.NumberFormat("en-NG", { style: "currency", currency: "JPY" }).format(5));
+    new Intl.NumberFormat("en-NG", { style: "currency", currency: "JPY" }).format(500));
 });
 
 test("invalid price data is not rendered", () => {

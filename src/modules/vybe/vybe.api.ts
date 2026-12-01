@@ -1,4 +1,5 @@
 import { apiRequest } from "../../shared/api/api-client";
+import { buildVybeCataloguePath } from "./vybe-discovery.utils.mjs";
 
 export type VybeCategory =
   | "ACCOMMODATION"
@@ -43,13 +44,8 @@ export type VybeCatalogueFilters = {
 };
 
 export async function getVybeCatalogue(filters: VybeCatalogueFilters = {}) {
-  const params = new URLSearchParams();
-  if (filters.city) params.set("city", filters.city);
-  if (filters.state) params.set("state", filters.state);
-  if (filters.category) params.set("category", filters.category);
-  const query = params.toString();
   const response = await apiRequest<ApiEnvelope<{ offerings: VybeOffering[] }>>(
-    "/vybe/catalogue" + (query ? "?" + query : ""),
+    buildVybeCataloguePath(filters),
   );
   return response.data.offerings;
 }
