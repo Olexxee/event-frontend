@@ -29,11 +29,13 @@ export function VybeOfferingMediaManager({
   organizationId,
   offeringId,
   initialAttachments,
+  onBusyChange,
 }: {
   accessToken: string;
   organizationId: string;
   offeringId: string;
   initialAttachments: MediaAttachment[];
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const [attachments, setAttachments] = useState(initialAttachments);
   const [pending, setPending] = useState<PendingUpload | null>(null);
@@ -72,6 +74,7 @@ export function VybeOfferingMediaManager({
   async function uploadAndAttach() {
     if (!pending || busy) return;
     setBusy(true);
+    onBusyChange?.(true);
     setError("");
     try {
       let asset = pending.asset;
@@ -121,6 +124,7 @@ export function VybeOfferingMediaManager({
       abortRef.current = null;
       setAttaching(false);
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -140,6 +144,7 @@ export function VybeOfferingMediaManager({
       setError(errorMessage(removeError));
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -165,6 +170,7 @@ export function VybeOfferingMediaManager({
       setError(errorMessage(reorderError));
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
