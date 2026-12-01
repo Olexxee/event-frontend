@@ -625,29 +625,31 @@ Until those decisions exist, retain a transparent deferred-state page. Do not ad
 
 ### 5.20 Vybe offering editor — `/organizer/:organizationId/vybe/offerings/new` and `/organizer/:organizationId/vybe/offerings/:offeringId/edit`
 
-**Goal:** Create and maintain a category-correct provider offering without breaking published versions or implying that the listing is bookable.
+**Goal:** Create and maintain a category-correct provider offering draft without breaking published versions or implying that the listing is bookable.
+
+**Delivery boundary:** This is a content-only draft editor. Inventory setup and publishing are deferred until organization-scoped inventory reads/lifecycle, private evidence and a backend offering-readiness contract are delivered. See the [backend provider inventory audit](https://github.com/Olexxee/Events/blob/main/docs/VYBE_PROVIDER_INVENTORY_MANAGEMENT_AUDIT.md).
 
 **Layout**
 1. Editor header with organization, category and draft/published version context.
-2. Section navigation: Overview, Location & association, Pricing, Category details, Terms, Media, Preview.
+2. Section navigation: Overview, Location, Pricing, Category details, Terms, Media and Preview.
 3. Main form in a readable single column; category-specific fields appear only after category selection.
-4. Sticky or clearly visible action area with Save draft and Preview. Publish is shown only when backend approval and category activation state allow it.
+4. Action area contains Save draft and Preview only. Do not expose Publish until backend readiness confirms provider approval, category activation and category-specific usable inventory.
 5. Media gallery with upload progress, retry/cancel, reorder and remove actions.
 
 **Shared content contract**
-- Title (3–140 chars) and description (30–3,000 chars).
-- Location: city, state, country and optional address.
-- Event association: `PROVIDER_WIDE`, `EVENT_SPECIFIC` or `EVENT_ASSOCIATED`. For non-provider-wide associations, require a selected event ID from the organization's managed events.
-- Price amount in NGN minor units as a string; unit must be one of the backend-supported units: `PER_PERSON`, `PER_ITEM`, `PER_PACKAGE`, `PER_NIGHT`, `PER_SESSION`, `PER_TABLE`.
+- Title (3–180 chars) and description (20–3,000 chars).
+- Location: city, state, country and optional address. New/edit forms must select a location covered by the organization's current active category approval.
+- Event association: use `PROVIDER_WIDE` only. The backend stores `EVENT_SPECIFIC` and `EVENT_ASSOCIATED`, but public discovery does not currently filter by event association or event ID. Do not expose those modes until their visibility and ownership semantics are defined.
+- Price amount in NGN minor units as a digit string (maximum 18 digits); currency is NGN. The backend currently validates unit as a non-empty string rather than enforcing an enum. The frontend may offer the product's approved category unit choices, but backend enum alignment is required before publication.
 - Inclusions and exclusions (up to 30 each).
-- Cancellation terms and fulfilment terms with the backend's minimum lengths.
+- Cancellation terms and fulfilment terms (10–2,000 chars each).
 - Do not put uploaded media IDs in `mediaRefs`; the current API schema requires this legacy field to remain empty. Use relational media attachments.
 
 **Category-specific fields**
 | Category | Required attributes |
 |---|---|
-| Accommodation | Property type, room category, max occupancy, check-in time, check-out time; price unit must be `PER_NIGHT` |
-| Dining | Cuisine, service periods, minimum and maximum party size, reservation duration |
+| Accommodation | Property type, room category, max occupancy, check-in time, check-out time; price unit PER_NIGHT |
+| Dining | Cuisine, 1–8 service periods, minimum and maximum party size, reservation duration |
 | Drinks | Package type, quantity, service window, age-restricted flag |
 | Tables & lounges | Resource type, minimum and maximum occupancy, duration |
 | VIP experiences | Experience type, capacity, eligibility |
@@ -656,19 +658,20 @@ Until those decisions exist, retain a transparent deferred-state page. Do not ad
 The category is immutable after offering creation. Do not allow a user to switch category while editing an existing offering.
 
 **Interactions / algorithm**
-1. Load managed offering and current draft when editing. If no draft exists, show a deliberate "Create new draft version" action only if the backend supports it through the draft update endpoint.
-2. For new offerings, require an active provider approval for the selected category and location before allowing creation. Do not rely on frontend role/approval checks as authorization.
-3. Validate obvious field constraints client-side; backend Zod validation remains authoritative. Map returned field errors to the relevant fields.
-4. Save draft through `POST /vybe/offerings` for first creation and `PATCH /vybe/offerings/:id/draft` for updates. Preserve all form values on failure.
-5. Upload each media file through `POST /media/upload` with purpose `VYBE_OFFERING`; after successful upload, attach it through `PUT /media/attachments/vybe-offerings/:offeringId` using role `GALLERY`.
-6. Preserve all existing attachments when replacing the attachment set. Enforce the backend maximum of 12 assets. Do not invent a cover role for Vybe offerings.
-7. Upload and attachment are separate operations. If upload succeeds but attachment fails, retain the uploaded asset in local pending state so attachment can be retried without re-uploading.
-8. Preview the exact draft content and its attached media; do not preview stale published data as if it were the current draft.
-9. Publishing requires explicit confirmation and a backend-confirmed success. The backend enforces active provider approval, approved location and category activation. On failure, preserve the draft and show the actionable server reason.
-10. After publish, refresh managed offering state and public detail. Do not mutate or replace the published version's content/media snapshot through a later draft edit.
+1. Load the managed offering and current draft when editing. If no draft exists, use the current published content as the starting view; the first PATCH creates the next draft version.
+2. For new offerings, require an active provider approval for the selected category and location before allowing creation. The backend remains authoritative for authorization.
+3. Default location to an approved location; do not permit free-text locations outside the active approval set.
+4. Default event association to PROVIDER_WIDE. Do not expose event-linked association modes.
+5. Validate field constraints client-side; backend Zod validation remains authoritative. Map returned field errors to the relevant fields.
+6. Save the initial draft through POST /vybe/offerings and later edits through PATCH /vybe/offerings/:id/draft. Preserve form values on failure.
+7. Upload each media file through POST /media/upload with purpose VYBE_OFFERING; after upload, attach it through PUT /media/attachments/vybe-offerings/:offeringId using role GALLERY.
+8. Preserve all existing attachments when replacing the attachment set. Enforce the backend maximum of 12 assets. Do not invent a cover role for Vybe offerings.
+9. Upload and attachment are separate operations. If upload succeeds but attachment fails, retain the uploaded asset in local pending state so attachment can be retried without re-uploading.
+10. Preview the exact draft content and attached media; do not preview stale published data as if it were the current draft.
+11. Keep Publish hidden. A category activation flag alone is insufficient: the backend currently does not verify category-specific inventory readiness during publish. Do not imply PUBLISHED means BOOKABLE.
 
 **States**
-- Initial load, draft loaded, no draft, validation error, save pending/success/failure, upload pending/progress/cancel/failure, attachment pending/failure, publish confirmation/pending/success/failure, provider approval expired/revoked, category not active.
+- Initial load, draft loaded, no draft, validation error, save pending/success/failure, upload pending/progress/cancel/failure, attachment pending/failure, provider approval expired/revoked, category not active, inventory setup unavailable and publish not yet supported.
 - Do not label a saved draft as published, or a published listing as bookable.
 
 **Motion and responsive**
@@ -678,11 +681,12 @@ The category is immutable after offering creation. Do not allow a user to switch
 - Respect reduced motion and maintain keyboard focus through validation, dialogs and section changes.
 
 **Out of scope**
+- Provider inventory pool, time-slot resource and accommodation allocation management until organization-scoped reads and lifecycle operations exist.
+- Publish controls until the backend readiness service validates category-specific supply.
+- Event-specific/event-associated offerings until public discovery semantics are defined.
 - Customer holds, reservations, booking confirmation, checkout, payment, refunds and ticketing.
 - Private provider evidence upload until its storage/access model is implemented.
 - Editing published versions in place; edits create a new draft version.
-- Provider inventory setup beyond the current category-specific offering content contract.
-
 
 ## 6. Responsive and accessibility acceptance
 
