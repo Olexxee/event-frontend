@@ -7,7 +7,6 @@ import {
   uploadMedia,
   type MediaAsset,
   type MediaAttachment,
-  type MediaAttachmentRole
 } from "../media/media.api";
 
 type PendingUpload = {
