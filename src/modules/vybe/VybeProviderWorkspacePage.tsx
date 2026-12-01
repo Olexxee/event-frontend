@@ -373,12 +373,23 @@ export function VybeProviderWorkspacePage() {
                       <p>Application submitted {formatDate(application.submittedAt)}</p>
                       {application.reviewedAt && <p>Reviewed {formatDate(application.reviewedAt)}</p>}
                       {application.decisionReason && <p className="vybe-provider-reason">{application.decisionReason}</p>}
+                      {application.reviews.length > 0 && (
+                        <ol className="vybe-provider-review-history">
+                          {application.reviews.map((review, index) => (
+                            <li key={`${review.createdAt}-${index}`}>
+                              <span>{review.action.replaceAll("_", " ").toLowerCase()} · {formatDate(review.createdAt)}</span>
+                              <p>{review.reason}</p>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
                       {application.evidence.length > 0 && (
                         <ul className="vybe-provider-evidence-list">
                           {application.evidence.map((item) => (
                             <li key={item.id}>
                               <strong>{item.evidenceType}</strong>
                               <span>{item.status.replaceAll("_", " ").toLowerCase()}</span>
+                              <small>{item.requirementReason}</small>
                               {item.reviewReason && <small>{item.reviewReason}</small>}
                             </li>
                           ))}
