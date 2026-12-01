@@ -84,3 +84,6 @@
 .vybe-provider-review-history li { display: grid; gap: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .vybe-provider-review-history span { color: var(--text-muted); font-size: .64rem; text-transform: capitalize; }
 .vybe-provider-review-history p { margin: 0; color: var(--text-secondary); font-size: .68rem; line-height: 1.5; }
+
+.vybe-provider-requested-locations { display: grid; gap: 6px; }
+.vybe-provider-requested-locations > strong { color: var(--text-muted); font-size: .65rem; text-transform: uppercase; letter-spacing: .04em; }
