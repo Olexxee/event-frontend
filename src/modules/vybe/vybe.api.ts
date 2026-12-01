@@ -112,3 +112,60 @@ export async function getVybeTimeSlotAvailability(occurrence: VybeTimeSlotOccurr
   const response = await apiRequest<ApiEnvelope<{ availability: VybeTimeSlotAvailability }>>(endpoint);
   return response.data.availability;
 }
+
+
+export type VybeAccommodationRoomCategory = {
+  id: string;
+  name: string;
+  description?: string | null;
+  maxOccupancy: number;
+  property: {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    timezone: string;
+  };
+};
+
+export type VybeAccommodationAvailability = {
+  roomCategoryId: string;
+  checkInDate: string;
+  checkOutDate: string;
+  nights: Array<{ stayDate: string; availableQuantity: number }>;
+  minimumAvailableQuantity: number;
+  requestedRoomQuantity: number;
+  isAvailable: boolean;
+  asOf: string;
+};
+
+export async function getVybeAccommodationRoomCategory(offeringId: string) {
+  const response = await apiRequest<ApiEnvelope<{
+    roomCategory: VybeAccommodationRoomCategory;
+  }>>(
+    "/vybe/accommodation/offerings/" + encodeURIComponent(offeringId) + "/room-category",
+  );
+  return response.data.roomCategory;
+}
+
+export async function getVybeAccommodationAvailability(input: {
+  roomCategoryId: string;
+  checkInDate: string;
+  checkOutDate: string;
+  roomQuantity: number;
+}) {
+  const params = new URLSearchParams({
+    checkInDate: input.checkInDate,
+    checkOutDate: input.checkOutDate,
+    roomQuantity: String(input.roomQuantity),
+  });
+  const response = await apiRequest<ApiEnvelope<{
+    availability: VybeAccommodationAvailability;
+  }>>(
+    "/vybe/accommodation/room-categories/" +
+      encodeURIComponent(input.roomCategoryId) +
+      "/availability?" +
+      params.toString(),
+  );
+  return response.data.availability;
+}

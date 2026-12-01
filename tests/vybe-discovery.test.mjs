@@ -9,6 +9,11 @@ import {
   buildVybeTimeSlotWindow,
   formatVybeOccurrenceDateTime,
   getVybeTimeSlotAvailabilityState,
+  getVybePropertyLocalDate,
+  addVybeCalendarDays,
+  isValidVybeStayDateRange,
+  formatVybeStayDate,
+  getVybeAccommodationAvailabilityState,
 } from "../src/modules/vybe/vybe-discovery.utils.mjs";
 
 test("catalogue path includes only supported, trimmed filters", () => {
@@ -123,4 +128,74 @@ test("time-slot availability respects CAPACITY and EXCLUSIVE response contracts"
   assert.equal(getVybeTimeSlotAvailabilityState(capacity, {
     occurrenceId: "wrong-id", inventoryMode: "CAPACITY", availableQuantity: 1,
   }), "unknown");
+});
+
+
+test("accommodation dates use the property's local calendar and calendar-day arithmetic", () => {
+  assert.equal(
+    getVybePropertyLocalDate("Africa/Lagos", new Date("2026-12-01T23:30:00.000Z")),
+    "2026-12-02",
+  );
+  assert.equal(addVybeCalendarDays("2026-03-28", 1), "2026-03-29");
+  assert.equal(addVybeCalendarDays("2026-12-01", 366), "2027-12-02");
+  assert.equal(addVybeCalendarDays("2026-02-30", 1), null);
+  assert.equal(getVybePropertyLocalDate("Not/A_Timezone"), null);
+});
+
+test("accommodation stay ranges preserve local date-only semantics and 366-night limit", () => {
+  assert.equal(isValidVybeStayDateRange("2026-12-01", "2026-12-02"), true);
+  assert.equal(isValidVybeStayDateRange("2026-12-02", "2026-12-02"), false);
+  assert.equal(isValidVybeStayDateRange("2026-12-03", "2026-12-02"), false);
+  assert.equal(isValidVybeStayDateRange("2026-12-01", "2027-12-03"), false);
+  assert.equal(isValidVybeStayDateRange("2026-02-30", "2026-03-02"), false);
+  assert.equal(formatVybeStayDate("2026-12-01"), "Tue, 1 Dec");
+  assert.equal(formatVybeStayDate("invalid"), null);
+});
+
+test("accommodation availability distinguishes available, insufficient, sold-out and malformed data", () => {
+  const expected = {
+    roomCategoryId: "room-1",
+    checkInDate: "2026-12-01",
+    checkOutDate: "2026-12-03",
+    roomQuantity: 2,
+  };
+  const base = {
+    roomCategoryId: "room-1",
+    checkInDate: "2026-12-01",
+    checkOutDate: "2026-12-03",
+    requestedRoomQuantity: 2,
+    isAvailable: true,
+    minimumAvailableQuantity: 3,
+    nights: [
+      { stayDate: "2026-12-01", availableQuantity: 4 },
+      { stayDate: "2026-12-02", availableQuantity: 3 },
+    ],
+  };
+  assert.equal(getVybeAccommodationAvailabilityState(base, expected), "available");
+  assert.equal(getVybeAccommodationAvailabilityState({
+    ...base,
+    isAvailable: false,
+    minimumAvailableQuantity: 1,
+    nights: [
+      { stayDate: "2026-12-01", availableQuantity: 4 },
+      { stayDate: "2026-12-02", availableQuantity: 1 },
+    ],
+  }, expected), "insufficient");
+  assert.equal(getVybeAccommodationAvailabilityState({
+    ...base,
+    isAvailable: false,
+    minimumAvailableQuantity: 0,
+    nights: [
+      { stayDate: "2026-12-01", availableQuantity: 4 },
+      { stayDate: "2026-12-02", availableQuantity: 0 },
+    ],
+  }, expected), "sold-out");
+  assert.equal(getVybeAccommodationAvailabilityState({
+    ...base,
+    minimumAvailableQuantity: 1,
+  }, expected), "unknown");
+  assert.equal(getVybeAccommodationAvailabilityState({
+    ...base,
+    nights: [{ stayDate: "2026-12-01", availableQuantity: 4 }],
+  }, expected), "unknown");
 });
