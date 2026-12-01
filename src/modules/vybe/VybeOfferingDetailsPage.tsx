@@ -1,8 +1,8 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
-import { getVybeInventoryAvailability, getVybeOffering, getVybeTimeSlotAvailability, getVybeTimeSlotOccurrences, type VybeOffering } from "./vybe.api";
-import { buildVybeTimeSlotWindow, formatVybePrice, formatVybeOccurrenceDateTime, getVybeAttributeEntries, getVybeAvailabilityState, getVybeTimeSlotAvailabilityState } from "./vybe-discovery.utils.mjs";
+import { getVybeAccommodationAvailability, getVybeAccommodationRoomCategory, getVybeInventoryAvailability, getVybeOffering, getVybeTimeSlotAvailability, getVybeTimeSlotOccurrences, type VybeOffering } from "./vybe.api";
+import { addVybeCalendarDays, buildVybeTimeSlotWindow, formatVybePrice, formatVybeOccurrenceDateTime, formatVybeStayDate, getVybeAccommodationAvailabilityState, getVybeAttributeEntries, getVybeAvailabilityState, getVybePropertyLocalDate, getVybeTimeSlotAvailabilityState, isValidVybeStayDateRange } from "./vybe-discovery.utils.mjs";
 
 const categoryLabels: Record<string, string> = {
   ACCOMMODATION: "Stays",
@@ -99,10 +99,175 @@ function TimeSlotAvailabilitySection({ offeringId }: { offeringId: string }) {
   );
 }
 
+function AccommodationAvailabilitySection({ offeringId }: { offeringId: string }) {
+  const categoryQuery = useQuery({
+    queryKey: ["vybe-accommodation-room-category", offeringId],
+    queryFn: () => getVybeAccommodationRoomCategory(offeringId),
+    staleTime: 60_000,
+    retry: 1,
+  });
+  const roomCategory = categoryQuery.data;
+  const timezone = roomCategory?.property.timezone ?? "";
+  const localToday = roomCategory ? getVybePropertyLocalDate(timezone) : null;
+  const [checkInOverride, setCheckInOverride] = useState<string | null>(null);
+  const [checkOutOverride, setCheckOutOverride] = useState<string | null>(null);
+  const [roomQuantity, setRoomQuantity] = useState(1);
+  const checkInDate = checkInOverride ?? localToday ?? "";
+  const checkOutDate =
+    checkOutOverride ??
+    (checkInOverride
+      ? addVybeCalendarDays(checkInDate, 1) ?? ""
+      : addVybeCalendarDays(localToday ?? "", 1) ?? "");
+  const validDateRange = isValidVybeStayDateRange(checkInDate, checkOutDate);
+  const validRoomQuantity = Number.isInteger(roomQuantity) && roomQuantity >= 1 && roomQuantity <= 20;
+  const availabilityQuery = useQuery({
+    queryKey: [
+      "vybe-accommodation-availability",
+      roomCategory?.id,
+      checkInDate,
+      checkOutDate,
+      roomQuantity,
+    ],
+    queryFn: () =>
+      getVybeAccommodationAvailability({
+        roomCategoryId: roomCategory!.id,
+        checkInDate,
+        checkOutDate,
+        roomQuantity,
+      }),
+    enabled: Boolean(roomCategory && validDateRange && validRoomQuantity),
+    staleTime: 15_000,
+    retry: 1,
+  });
+  const availabilityState = getVybeAccommodationAvailabilityState(
+    availabilityQuery.data,
+    {
+      roomCategoryId: roomCategory?.id ?? "",
+      checkInDate,
+      checkOutDate,
+      roomQuantity,
+    },
+  );
+
+  return (
+    <section className="vybe-detail-panel vybe-accommodation-panel" aria-live="polite">
+      <div className="vybe-accommodation-heading">
+        <div>
+          <h2 className="vybe-detail-section-title">Stay availability</h2>
+          {roomCategory && (
+            <p className="vybe-accommodation-subtitle">
+              {roomCategory.name} · up to {roomCategory.maxOccupancy} guests per room
+            </p>
+          )}
+        </div>
+      </div>
+      {categoryQuery.isPending && <p>Loading room and property details…</p>}
+      {categoryQuery.isError && (
+        <p role="status">We could not verify the room category or property details. Stay availability cannot be checked.</p>
+      )}
+      {categoryQuery.isSuccess && !localToday && (
+        <p role="status">The property timezone could not be verified. We cannot safely calculate local stay dates.</p>
+      )}
+      {roomCategory && localToday && (
+        <>
+          <div className="vybe-accommodation-fields">
+            <label className="vybe-accommodation-field">
+              <span>Check-in</span>
+              <input
+                type="date"
+                min={localToday}
+                value={checkInDate}
+                onChange={(event) => {
+                  const nextDate = event.target.value;
+                  setCheckInOverride(nextDate);
+                  if (checkOutDate <= nextDate) {
+                    setCheckOutOverride(addVybeCalendarDays(nextDate, 1));
+                  }
+                }}
+              />
+            </label>
+            <label className="vybe-accommodation-field">
+              <span>Check-out</span>
+              <input
+                type="date"
+                min={addVybeCalendarDays(checkInDate, 1) ?? localToday}
+                value={checkOutDate}
+                onChange={(event) => setCheckOutOverride(event.target.value)}
+              />
+            </label>
+            <label className="vybe-accommodation-field">
+              <span>Rooms</span>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                step={1}
+                value={roomQuantity}
+                onChange={(event) => setRoomQuantity(Number(event.target.value))}
+              />
+            </label>
+          </div>
+          <p className="vybe-accommodation-timezone">
+            Stay dates follow the property's local calendar · {timezone}
+          </p>
+          {!validDateRange && (
+            <p className="vybe-accommodation-validation" role="alert">
+              Choose a valid check-out date after check-in. A stay can cover at most 366 nights.
+            </p>
+          )}
+          {!validRoomQuantity && (
+            <p className="vybe-accommodation-validation" role="alert">
+              Choose between 1 and 20 rooms.
+            </p>
+          )}
+          {validDateRange && validRoomQuantity && availabilityQuery.isPending && (
+            <p>Checking every night in your stay…</p>
+          )}
+          {validDateRange && validRoomQuantity && availabilityQuery.isError && (
+            <p role="status">We could not verify room availability for these dates. No rooms have been reserved.</p>
+          )}
+          {availabilityQuery.isSuccess && availabilityState === "available" && (
+            <p className="vybe-time-slot-available">
+              Available · at least {availabilityQuery.data.minimumAvailableQuantity} rooms remain on every night
+            </p>
+          )}
+          {availabilityQuery.isSuccess && availabilityState === "insufficient" && (
+            <p className="vybe-time-slot-neutral">
+              Only {availabilityQuery.data.minimumAvailableQuantity} {availabilityQuery.data.minimumAvailableQuantity === 1 ? "room is" : "rooms are"} available on the tightest night. Reduce the room count or change your dates.
+            </p>
+          )}
+          {availabilityQuery.isSuccess && availabilityState === "sold-out" && (
+            <p className="vybe-time-slot-sold-out">
+              At least one night in this stay has no available rooms.
+            </p>
+          )}
+          {availabilityQuery.isSuccess && availabilityState === "unknown" && (
+            <p role="status">The availability response could not be interpreted safely. No rooms have been reserved.</p>
+          )}
+          {availabilityQuery.isSuccess && availabilityState !== "unknown" && (
+            <div className="vybe-room-night-list">
+              {availabilityQuery.data.nights.map((night) => (
+                <div className="vybe-room-night-row" key={night.stayDate}>
+                  <span>{formatVybeStayDate(night.stayDate) ?? night.stayDate}</span>
+                  <strong>{night.availableQuantity} {night.availableQuantity === 1 ? "room" : "rooms"}</strong>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="vybe-time-slots-disclaimer">
+            Availability is a snapshot for the selected local stay nights. It does not hold or reserve a room.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 function OfferingDetails({ offering }: { offering: VybeOffering }) {
   const availabilityQuery = useQuery({
     queryKey: ["vybe-inventory-availability", offering.id],
     queryFn: () => getVybeInventoryAvailability(offering.id),
+    enabled: offering.category !== "ACCOMMODATION",
     staleTime: 15_000,
     retry: 1,
   });
@@ -154,29 +319,36 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
           )}
         </main>
         <aside className="vybe-detail-aside">
-          <section className="vybe-detail-panel vybe-availability-panel" aria-live="polite" aria-busy={availabilityQuery.isPending}>
-            <h2 className="vybe-detail-section-title">Availability</h2>
-            {availabilityQuery.isPending && <p>Checking current inventory…</p>}
-            {availabilityQuery.isError && (
-              <p role="status">We could not verify current inventory. This listing is informational only; no reservation has been made.</p>
-            )}
-            {availabilityQuery.isSuccess && availabilityState === "not-exposed" && (
-              <p>Live availability for this experience’s inventory type is not exposed in this view yet.</p>
-            )}
-            {availabilityQuery.isSuccess && availabilityState === "available" && (
-              <>
-                <strong>{availabilityQuery.data.availableQuantity} {availabilityQuery.data.availableQuantity === 1 ? "unit" : "units"} currently available</strong>
-                <p>Availability is indicative and can change before a reservation is made.</p>
-              </>
-            )}
-            {availabilityQuery.isSuccess && availabilityState === "sold-out" && (
-              <p>No units are currently available in the online inventory allocation.</p>
-            )}
-            {availabilityQuery.isSuccess && availabilityState === "unknown" && (
-              <p>Availability data could not be interpreted safely. No reservation has been made.</p>
-            )}
-          </section>
-          <TimeSlotAvailabilitySection offeringId={offering.id} />
+          {offering.category === "ACCOMMODATION" ? (
+            <AccommodationAvailabilitySection offeringId={offering.id} />
+          ) : (
+            <>
+            <section className="vybe-detail-panel vybe-availability-panel" aria-live="polite" aria-busy={availabilityQuery.isPending}>
+              <h2 className="vybe-detail-section-title">Availability</h2>
+              {availabilityQuery.isPending && <p>Checking current inventory…</p>}
+              {availabilityQuery.isError && (
+                <p role="status">We could not verify current inventory. This listing is informational only; no reservation has been made.</p>
+              )}
+              {availabilityQuery.isSuccess && availabilityState === "not-exposed" && (
+                <p>Live availability for this experience’s inventory type is not exposed in this view yet.</p>
+              )}
+              {availabilityQuery.isSuccess && availabilityState === "available" && (
+                <>
+                  <strong>{availabilityQuery.data.availableQuantity} {availabilityQuery.data.availableQuantity === 1 ? "unit" : "units"} currently available</strong>
+                  <p>Availability is indicative and can change before a reservation is made.</p>
+                </>
+              )}
+              {availabilityQuery.isSuccess && availabilityState === "sold-out" && (
+                <p>No units are currently available in the online inventory allocation.</p>
+              )}
+              {availabilityQuery.isSuccess && availabilityState === "unknown" && (
+                <p>Availability data could not be interpreted safely. No reservation has been made.</p>
+              )}
+            </section>
+            <TimeSlotAvailabilitySection offeringId={offering.id} />
+  
+            </>
+          )}
           {price && (
             <section className="vybe-detail-price">
               <p className="vybe-detail-price-label">Listed price</p>
