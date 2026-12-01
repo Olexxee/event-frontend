@@ -1,0 +1,73 @@
+.vybe-offering-editor-page { display: grid; gap: 22px; min-width: 0; }
+.vybe-editor-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(circle at 85% 10%,rgba(139,92,246,.16),transparent 44%),var(--surface); }
+.vybe-editor-header h2 { margin: 0; font-size: clamp(1.7rem,4vw,2.65rem); line-height: 1.08; letter-spacing: -.05em; }
+.vybe-editor-header p:not(.eyebrow) { max-width: 700px; margin: 10px 0 0; color: var(--text-secondary); font-size: .8rem; line-height: 1.65; }
+.vybe-editor-layout { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(250px,.7fr); align-items: start; gap: 16px; }
+.vybe-editor-form { display: grid; gap: 14px; min-width: 0; }
+.vybe-editor-section { display: grid; gap: 14px; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.vybe-editor-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.vybe-editor-section-heading h3 { margin: 0; font-size: 1.03rem; letter-spacing: -.025em; }
+.vybe-editor-section-heading > span { color: var(--text-muted); font-size: .68rem; }
+.vybe-editor-version { padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.vybe-editor-field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.vybe-editor-field { display: grid; gap: 6px; min-width: 0; color: var(--text-secondary); font-size: .71rem; font-weight: 650; }
+.vybe-editor-field-wide { grid-column: 1 / -1; }
+.vybe-editor-field input,.vybe-editor-field textarea,.vybe-editor-field select { width: 100%; min-width: 0; min-height: 42px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: .76rem; line-height: 1.5; }
+.vybe-editor-field textarea { min-height: 90px; resize: vertical; }
+.vybe-editor-field input:focus-visible,.vybe-editor-field textarea:focus-visible,.vybe-editor-field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.vybe-editor-locked-category { display: grid; gap: 4px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); }
+.vybe-editor-locked-category span,.vybe-editor-locked-category small { color: var(--text-muted); font-size: .65rem; }
+.vybe-editor-locked-category strong { font-size: .8rem; }
+.vybe-editor-inline-note,.vybe-editor-inline-warning { margin: 0; color: var(--text-muted); font-size: .68rem; line-height: 1.6; }
+.vybe-editor-inline-warning { padding: 10px 12px; border: 1px solid rgba(255,184,77,.3); border-radius: 9px; color: #ffc978; background: rgba(255,184,77,.06); }
+.vybe-editor-checkbox { display: flex; align-items: center; gap: 9px; color: var(--text-secondary); font-size: .72rem; }
+.vybe-editor-checkbox input { width: 16px; height: 16px; accent-color: var(--brand-highlight); }
+.vybe-editor-readiness-note { display: grid; gap: 6px; padding: 13px 15px; border: 1px solid rgba(255,184,77,.28); border-radius: 10px; background: rgba(255,184,77,.05); }
+.vybe-editor-readiness-note strong { color: var(--text-primary); font-size: .75rem; }
+.vybe-editor-readiness-note span { color: var(--text-secondary); font-size: .69rem; line-height: 1.6; }
+.vybe-editor-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; }
+.vybe-editor-actions > * { min-height: 42px; }
+.vybe-editor-preview { position: sticky; top: 18px; }
+.vybe-editor-preview-card { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.vybe-editor-preview-category { justify-self: start; padding: 5px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: .64rem; text-transform: uppercase; letter-spacing: .05em; }
+.vybe-editor-preview-card h3 { margin: 0; font-size: 1.1rem; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.vybe-editor-preview-card > p { margin: 0; color: var(--text-secondary); font-size: .73rem; line-height: 1.6; overflow-wrap: anywhere; }
+.vybe-editor-preview-meta { display: grid; gap: 7px; padding: 11px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.vybe-editor-preview-meta span { color: var(--text-muted); font-size: .67rem; }
+.vybe-editor-preview-meta strong { font-size: .78rem; }
+.vybe-editor-preview-card small { color: var(--text-muted); font-size: .64rem; text-transform: uppercase; letter-spacing: .04em; }
+.vybe-editor-preview-card > div > p { margin: 5px 0 0; color: var(--text-secondary); font-size: .7rem; line-height: 1.55; }
+.vybe-editor-media .vybe-editor-section-heading { align-items: flex-start; }
+.vybe-editor-media .vybe-editor-section-heading p:not(.eyebrow) { margin: 6px 0 0; color: var(--text-secondary); font-size: .7rem; line-height: 1.55; }
+.vybe-editor-file-picker { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 12px; white-space: nowrap; cursor: pointer; }
+.vybe-editor-file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.vybe-editor-file-picker:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.vybe-editor-media-empty { display: grid; place-items: center; min-height: 105px; border: 1px dashed var(--line); border-radius: 10px; color: var(--text-muted); font-size: .72rem; }
+.vybe-editor-media-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(140px,1fr)); gap: 9px; }
+.vybe-editor-media-card { display: grid; gap: 7px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+.vybe-editor-media-card img,.vybe-editor-media-card video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 7px; background: var(--surface); }
+.vybe-editor-media-actions { display: grid; grid-template-columns: 34px 34px minmax(0,1fr); gap: 5px; }
+.vybe-editor-media-actions button { min-height: 32px; padding: 0 5px; font-size: .65rem; }
+.vybe-editor-upload-pending { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.vybe-editor-upload-pending > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.vybe-editor-upload-pending strong { max-width: 70%; overflow-wrap: anywhere; font-size: .7rem; }
+.vybe-editor-upload-pending span { color: var(--text-muted); font-size: .65rem; }
+.vybe-editor-progress { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
+.vybe-editor-progress span { display: block; height: 100%; border-radius: inherit; background: var(--brand-highlight); transition: width .12s linear; }
+.vybe-editor-upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vybe-editor-upload-actions button { min-height: 34px; padding: 0 11px; font-size: .68rem; }
+.vybe-editor-upload-actions > span { color: var(--text-muted); font-size: .65rem; }
+@media (max-width: 900px) {
+  .vybe-editor-layout { grid-template-columns: minmax(0,1fr); }
+  .vybe-editor-preview { position: static; }
+}
+@media (max-width: 620px) {
+  .vybe-editor-header { flex-direction: column; }
+  .vybe-editor-field-grid { grid-template-columns: minmax(0,1fr); }
+  .vybe-editor-field-wide { grid-column: auto; }
+  .vybe-editor-actions { grid-template-columns: minmax(0,1fr); }
+  .vybe-editor-section-heading { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vybe-editor-progress span { transition: none; }
+}
