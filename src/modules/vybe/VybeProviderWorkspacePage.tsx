@@ -372,6 +372,16 @@ export function VybeProviderWorkspacePage() {
                     <div className="vybe-provider-record">
                       <p>Application submitted {formatDate(application.submittedAt)}</p>
                       {application.reviewedAt && <p>Reviewed {formatDate(application.reviewedAt)}</p>}
+                      {application.locations.length > 0 && (
+                        <div className="vybe-provider-requested-locations">
+                          <strong>Requested locations</strong>
+                          <div className="vybe-provider-location-chips">
+                            {application.locations.map((location) => (
+                              <span key={location.id}>{location.city}, {location.state}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {application.decisionReason && <p className="vybe-provider-reason">{application.decisionReason}</p>}
                       {application.reviews.length > 0 && (
                         <ol className="vybe-provider-review-history">
