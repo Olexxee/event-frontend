@@ -399,7 +399,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
     setDraft(formFromContent(source.content));
     hydratedKeyRef.current = `edit:${offeringId}`;
     setIsDirty(false);
-  }, [mode, offering.data]);
+  }, [mode, offering.data, offeringId]);
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
@@ -529,6 +529,7 @@ export function VybeOfferingEditorPage({ mode }: { mode: EditorMode }) {
       {!loading && !loadError && approvals.isSuccess && (
         <>
           {mode === "edit" && !offering.data && <p className="state-message">Offering not found in this organization.</p>}
+          {mode === "edit" && offering.data && !sourceVersion && <p className="state-message">This offering has no draft or published version to edit.</p>}
           {unsupportedExistingOffering && (
             <div className="state-panel">
               <h3>This offering cannot be edited in this draft flow</h3>
