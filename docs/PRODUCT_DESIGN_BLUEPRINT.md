@@ -571,6 +571,118 @@ Until those decisions exist, retain a transparent deferred-state page. Do not ad
 
 **Motion:** none beyond normal route transition.
 
+### 5.19 Vybe provider workspace — `/organizer/:organizationId/vybe`
+
+**Goal:** Let an authorized organization owner/admin understand its Vybe provider eligibility, submit category/location applications and manage approved offerings from the existing organizer workspace.
+
+**Navigation**
+- Add a contextual "Vybe" destination inside the organization workspace. Keep it separate from Events and do not add a new global consumer navigation item.
+- Only show provider-management actions to active organization OWNER/ADMIN memberships. This is navigation guidance only; backend authorization remains authoritative.
+- The workspace must clearly distinguish provider application, provider approval and offering publication. They are separate lifecycle states.
+
+**Layout**
+1. Organization context header and current organization switcher.
+2. Provider status summary, grouped by category and approved location.
+3. Application cards with submitted/reviewing/needs-information/approved/rejected/withdrawn/suspended/revoked states, review reasons and timestamps where returned.
+4. Approved categories with their authorized locations, expiry and conditions.
+5. Managed offerings list grouped by draft/published/archived status, with category, location and last-updated metadata.
+6. Primary action: apply for a category when no active approval exists; create offering only for an active category/location approval.
+
+**Interactions / algorithm**
+1. Load organization context, organization-scoped provider applications, current provider approvals and managed offerings.
+2. Never infer current approval from an old application whose status is APPROVED. Use the dedicated current-approval response.
+3. A provider application is scoped to organization + category + declared locations. Validate the user's organization role in the backend; frontend role checks only hide irrelevant controls.
+4. Application form collects category, service description, supply-authority statement, explicit supply-authority attestation, provider terms acceptance and 1–10 service locations (city/state/country).
+5. Do not expose a file/evidence uploader until a private evidence storage and authorization contract exists. Do not accept arbitrary storage references from the browser as proof.
+6. After submission, invalidate provider application and eligibility queries. If the API reports an already-open application conflict, refresh the organization-scoped state and show the existing application rather than asking the user to submit repeatedly.
+7. Show application review reasons and evidence decisions only when the response contract authorizes their display.
+8. Offerings are editable only through managed-offering endpoints. Public catalogue/detail endpoints are not draft-management APIs.
+9. If approval expires, is suspended/revoked or does not cover the requested location, disable creation/publishing and explain the backend-reported reason.
+10. Category activation is a separate platform launch gate. A provider may be approved while the category is not yet publicly active; explain that distinction without offering a publish action that cannot succeed.
+
+**States**
+- Loading, unavailable/retry, no provider application, application pending, needs information, approved with location scope, rejected/reapply eligibility, approval expired/suspended/revoked, no offerings, offerings loaded and partial failure.
+- Do not turn API errors into empty lists.
+- Keep independent application/approval and offering list failures visible independently where possible.
+
+**Motion**
+- Use the shared motion tokens only for panel transitions, status feedback and list updates.
+- No animated progress implying that an application is being reviewed in real time.
+- Respect reduced motion.
+
+**Responsive and accessibility**
+- Desktop: organization summary and category status can use a two-column grid; offerings use a readable list/table.
+- Mobile: stack status and application cards; use a single-column editor; all actions remain visible without horizontal page scrolling.
+- Every status includes text, not colour alone. Form fields have visible labels and field-level errors.
+- Announce submission and asynchronous status changes through an appropriate live region.
+
+**Backend prerequisites**
+- Authorized organization-scoped application reads. Current `GET /vybe/provider-applications/mine` is applicant-scoped and cannot show another OWNER/ADMIN's application.
+- Current provider approval read with category, status, expiry, conditions and approved locations.
+- Managed offering list and managed offering detail including latest draft and attachment set.
+- Private provider evidence access/storage contract before evidence upload is added.
+
+### 5.20 Vybe offering editor — `/organizer/:organizationId/vybe/offerings/new` and `/organizer/:organizationId/vybe/offerings/:offeringId/edit`
+
+**Goal:** Create and maintain a category-correct provider offering without breaking published versions or implying that the listing is bookable.
+
+**Layout**
+1. Editor header with organization, category and draft/published version context.
+2. Section navigation: Overview, Location & association, Pricing, Category details, Terms, Media, Preview.
+3. Main form in a readable single column; category-specific fields appear only after category selection.
+4. Sticky or clearly visible action area with Save draft and Preview. Publish is shown only when backend approval and category activation state allow it.
+5. Media gallery with upload progress, retry/cancel, reorder and remove actions.
+
+**Shared content contract**
+- Title (3–140 chars) and description (30–3,000 chars).
+- Location: city, state, country and optional address.
+- Event association: `PROVIDER_WIDE`, `EVENT_SPECIFIC` or `EVENT_ASSOCIATED`. For non-provider-wide associations, require a selected event ID from the organization's managed events.
+- Price amount in NGN minor units as a string; unit must be one of the backend-supported units: `PER_PERSON`, `PER_ITEM`, `PER_PACKAGE`, `PER_NIGHT`, `PER_SESSION`, `PER_TABLE`.
+- Inclusions and exclusions (up to 30 each).
+- Cancellation terms and fulfilment terms with the backend's minimum lengths.
+- Do not put uploaded media IDs in `mediaRefs`; the current API schema requires this legacy field to remain empty. Use relational media attachments.
+
+**Category-specific fields**
+| Category | Required attributes |
+|---|---|
+| Accommodation | Property type, room category, max occupancy, check-in time, check-out time; price unit must be `PER_NIGHT` |
+| Dining | Cuisine, service periods, minimum and maximum party size, reservation duration |
+| Drinks | Package type, quantity, service window, age-restricted flag |
+| Tables & lounges | Resource type, minimum and maximum occupancy, duration |
+| VIP experiences | Experience type, capacity, eligibility |
+| Other services | Service type, scarce resource description, fulfilment evidence description |
+
+The category is immutable after offering creation. Do not allow a user to switch category while editing an existing offering.
+
+**Interactions / algorithm**
+1. Load managed offering and current draft when editing. If no draft exists, show a deliberate "Create new draft version" action only if the backend supports it through the draft update endpoint.
+2. For new offerings, require an active provider approval for the selected category and location before allowing creation. Do not rely on frontend role/approval checks as authorization.
+3. Validate obvious field constraints client-side; backend Zod validation remains authoritative. Map returned field errors to the relevant fields.
+4. Save draft through `POST /vybe/offerings` for first creation and `PATCH /vybe/offerings/:id/draft` for updates. Preserve all form values on failure.
+5. Upload each media file through `POST /media/upload` with purpose `VYBE_OFFERING`; after successful upload, attach it through `PUT /media/attachments/vybe-offerings/:offeringId` using role `GALLERY`.
+6. Preserve all existing attachments when replacing the attachment set. Enforce the backend maximum of 12 assets. Do not invent a cover role for Vybe offerings.
+7. Upload and attachment are separate operations. If upload succeeds but attachment fails, retain the uploaded asset in local pending state so attachment can be retried without re-uploading.
+8. Preview the exact draft content and its attached media; do not preview stale published data as if it were the current draft.
+9. Publishing requires explicit confirmation and a backend-confirmed success. The backend enforces active provider approval, approved location and category activation. On failure, preserve the draft and show the actionable server reason.
+10. After publish, refresh managed offering state and public detail. Do not mutate or replace the published version's content/media snapshot through a later draft edit.
+
+**States**
+- Initial load, draft loaded, no draft, validation error, save pending/success/failure, upload pending/progress/cancel/failure, attachment pending/failure, publish confirmation/pending/success/failure, provider approval expired/revoked, category not active.
+- Do not label a saved draft as published, or a published listing as bookable.
+
+**Motion and responsive**
+- Use restrained section transitions and upload progress feedback; no animated wizard that hides form context.
+- Desktop: two-column layout only where it improves field grouping; keep action controls in one horizontal row where space permits.
+- Mobile: single-column fields, full-width file selection and clear progress/retry/cancel controls. Avoid vertically stacking competing primary actions.
+- Respect reduced motion and maintain keyboard focus through validation, dialogs and section changes.
+
+**Out of scope**
+- Customer holds, reservations, booking confirmation, checkout, payment, refunds and ticketing.
+- Private provider evidence upload until its storage/access model is implemented.
+- Editing published versions in place; edits create a new draft version.
+- Provider inventory setup beyond the current category-specific offering content contract.
+
+
 ## 6. Responsive and accessibility acceptance
 
 Test every route at 360px, 390px, 768px, 1024px and 1440px.
