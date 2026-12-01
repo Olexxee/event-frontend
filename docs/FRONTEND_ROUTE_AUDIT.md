@@ -140,13 +140,12 @@ flowchart TD
 
 | Priority | Slice | Prerequisites | Acceptance outcome |
 |---|---|---|---|
-| 0 | Close Vybe provider read contracts | Backend ownership and authorization review | Authorized org admins can see current applications, live approvals/locations and managed offerings/drafts |
-| 1 | Provider application and status workspace | Existing auth/org context; org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
-| 2 | Offering list and draft editor | Provider eligibility read + managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
-| 3 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
-| 4 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
-| 5 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
-| 6 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
+| 0 | Complete provider application/status workspace | Existing auth/org context; merged org-scoped application/approval reads | OWNER/ADMIN can apply per category/location and see accurate status/reasons without exposing private evidence |
+| 1 | Offering editor and draft resume | Provider eligibility + merged managed offering list/detail + create/update APIs | Providers can create, resume and edit category-correct drafts |
+| 2 | Vybe offering media manager and publish | Shared upload/attachment APIs; draft editor; activation status | Media attaches to the draft version; publish state is backend-confirmed; published versions remain immutable |
+| 3 | Organizer Guest Access UI | Event Access DTO and permission contract | Requests, invitations and grants are managed as distinct audited records |
+| 4 | Organizer Ticket Catalogue UI | Ticketing DTO and permission contract | Ticket types and inventory holds are visible/configurable without implying sales or payments |
+| 5 | Responsive/accessibility and journey QA | Completed slices | High-risk journeys pass browser, keyboard, screen-reader and responsive checks |
 
 
 A small URL-state fix can ship independently. Keep one focused implementation PR open at a time, consistent with the repository delivery rule.
