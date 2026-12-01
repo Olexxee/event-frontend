@@ -42,8 +42,8 @@ flowchart TD
 | Identity/session hardening | Auth API contract and shared API client | Public discovery QA | Preserve anonymous vs unavailable distinction; test refresh and logout |
 | Organizer Guest Access | Managed events plus Event Access route/DTO/permission review | Vybe provider contract work | Requests, invitations and grants are separate audited entities |
 | Organizer Ticket Catalogue | Ticketing managed type and inventory contracts | Other independent UI work | No sales, revenue, payments or admission claims |
-| Vybe provider workspace | Auth/org context; org-scoped application and approval reads | Guest Access design/review | Current application "mine" read is applicant-scoped; current approval state is not exposed |
-| Vybe offering editor | Provider eligibility + managed offering list/detail + create/update APIs | Shared responsive QA | Category-specific schemas; immutable published versions |
+| Vybe provider workspace | Auth/org context; merged org-scoped application and approval reads | Guest Access design/review | Provider application/status UI in progress; no inference from historical application state |
+| Vybe offering editor | Provider eligibility + merged managed offering list/detail + create/update APIs | Shared responsive QA | Category-specific schemas; immutable published versions |
 | Vybe offering media | Draft editor + shared media uploader + attachment endpoint | Independent page QA | Upload purpose VYBE_OFFERING; attachment role GALLERY; max 12 |
 | Vybe customer discovery | Public catalogue/detail/availability contracts | Organizer work | Read-only availability; no holds or booking |
 | Vybe booking | Approved Commerce/Payments handoff and trusted server confirmation | Non-booking design work | No browser-side confirmation or payment assertions |
@@ -76,13 +76,12 @@ flowchart TD
 
 Recommended execution order:
 
-1. Close the Vybe provider read-contract gaps: organization-visible application state, current approvals/locations, managed offering list and draft detail.
-2. Build provider application/status workspace.
-3. Build category-specific offering list/editor and draft-resume flow.
-4. Add Vybe offering media management and backend-confirmed publish flow.
-5. Build Organizer Guest Access UI against verified Event Access DTOs and permissions.
-6. Build Organizer Ticket Catalogue UI against verified Ticketing DTOs.
-7. Complete responsive, accessibility and browser-journey QA across the delivered routes.
+1. Complete the provider application/status workspace against the merged organization-scoped reads.
+2. Build category-specific offering editor and draft-resume flow.
+3. Add Vybe offering media management and backend-confirmed publish flow.
+4. Build Organizer Guest Access UI against verified Event Access DTOs and permissions.
+5. Build Organizer Ticket Catalogue UI against verified Ticketing DTOs.
+6. Complete responsive, accessibility and browser-journey QA across the delivered routes.
 
 The provider read contracts are hard prerequisites. Do not infer active approval from an old APPROVED application or use public catalogue detail to edit a draft. Keep one focused implementation PR open at a time.
 
@@ -135,3 +134,4 @@ VERIFICATION:
 ## 6. Change log
 
 - 2026-12-01: Initial dependency register created from the current frontend architecture, implementation plan and known backend boundaries.
+- 2026-12-01: Events PR #60 merged the Vybe provider application, approval and managed offering read contracts; frontend provider workspace is now the active slice.
