@@ -189,11 +189,11 @@ The route-by-route source and API audit is recorded in [Frontend Route Audit](./
 
 Priority order:
 1. Close the Vybe provider backend read contracts: organization-visible applications, current category approvals and approved locations, managed offering list and draft detail with media attachments.
-3. Design and implement the Vybe provider application/status workspace.
-4. Design and implement the category-specific offering editor, draft resume, Vybe media manager and publish flow.
-5. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
-6. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
-7. Complete route-wide responsive, accessibility and browser-journey QA.
+2. Design and implement the Vybe provider application/status workspace.
+3. Design and implement the category-specific offering editor, draft resume, Vybe media manager and publish flow.
+4. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
+5. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
+6. Complete route-wide responsive, accessibility and browser-journey QA.
 
 The dependency order and blockers are tracked in [Dependency Graph](./DEPENDENCY_GRAPH.md). Provider eligibility must never be inferred from a historical application status. Keep customer booking, checkout, payments, Connect and unsupported event operations deferred.
 
