@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { getVybeInventoryAvailability, getVybeOffering, type VybeOffering } from "./vybe.api";
-import { formatVybePrice, getVybeAttributeEntries } from "./vybe-discovery.utils.mjs";
+import { formatVybePrice, getVybeAttributeEntries, getVybeAvailabilityState } from "./vybe-discovery.utils.mjs";
 
 const categoryLabels: Record<string, string> = {
   ACCOMMODATION: "Stays",
@@ -36,6 +36,7 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
     staleTime: 15_000,
     retry: 1,
   });
+  const availabilityState = getVybeAvailabilityState(availabilityQuery.data);
   const content = offering.content ?? {};
   const location = [content.location?.city, content.location?.state, content.location?.country]
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
@@ -89,17 +90,20 @@ function OfferingDetails({ offering }: { offering: VybeOffering }) {
             {availabilityQuery.isError && (
               <p role="status">We could not verify current inventory. This listing is informational only; no reservation has been made.</p>
             )}
-            {availabilityQuery.isSuccess && !availabilityQuery.data.inventoryEnabled && (
+            {availabilityQuery.isSuccess && availabilityState === "not-exposed" && (
               <p>Live availability for this experience’s inventory type is not exposed in this view yet.</p>
             )}
-            {availabilityQuery.isSuccess && availabilityQuery.data.inventoryEnabled && availabilityQuery.data.availableQuantity > 0 && (
+            {availabilityQuery.isSuccess && availabilityState === "available" && (
               <>
                 <strong>{availabilityQuery.data.availableQuantity} {availabilityQuery.data.availableQuantity === 1 ? "unit" : "units"} currently available</strong>
                 <p>Availability is indicative and can change before a reservation is made.</p>
               </>
             )}
-            {availabilityQuery.isSuccess && availabilityQuery.data.inventoryEnabled && availabilityQuery.data.availableQuantity === 0 && (
+            {availabilityQuery.isSuccess && availabilityState === "sold-out" && (
               <p>No units are currently available in the online inventory allocation.</p>
+            )}
+            {availabilityQuery.isSuccess && availabilityState === "unknown" && (
+              <p>Availability data could not be interpreted safely. No reservation has been made.</p>
             )}
           </section>
           {price && (
