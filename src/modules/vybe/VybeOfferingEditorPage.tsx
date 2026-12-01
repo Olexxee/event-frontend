@@ -175,6 +175,14 @@ function requiredInteger(value: string | boolean | undefined, label: string, min
   return parsed;
 }
 
+function requiredClockTime(value: string | boolean | undefined, label: string) {
+  const normalized = String(value ?? "").trim();
+  if (!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(normalized)) {
+    throw new Error(label + " must use 24-hour HH:mm time.");
+  }
+  return normalized;
+}
+
 function buildContent(draft: DraftForm, category: VybeCategory, location: ApprovedLocation): VybeOfferingContent {
   const inclusions = splitLines(draft.inclusions);
   const exclusions = splitLines(draft.exclusions);
@@ -186,6 +194,8 @@ function buildContent(draft: DraftForm, category: VybeCategory, location: Approv
   }
 
   const amountMinor = nairaToMinorUnits(draft.priceAmount);
+  const address = draft.address.trim();
+  if (address.length > 300) throw new Error("Address must be 300 characters or fewer.");
   if (category === "ACCOMMODATION" && draft.priceUnit !== "PER_NIGHT") {
     throw new Error("Accommodation prices must use Per night.");
   }
@@ -198,8 +208,8 @@ function buildContent(draft: DraftForm, category: VybeCategory, location: Approv
         propertyType: requiredText(draft.attributes.propertyType, "Property type", 2, 20) as "HOTEL" | "APARTMENT" | "GUESTHOUSE" | "HOSTEL" | "VILLA",
         roomCategory: requiredText(draft.attributes.roomCategory, "Room category", 2, 100),
         maxOccupancy: requiredInteger(draft.attributes.maxOccupancy, "Maximum occupancy", 1, 30),
-        checkInTime: requiredText(draft.attributes.checkInTime, "Check-in time", 5, 5),
-        checkOutTime: requiredText(draft.attributes.checkOutTime, "Check-out time", 5, 5),
+        checkInTime: requiredClockTime(draft.attributes.checkInTime, "Check-in time"),
+        checkOutTime: requiredClockTime(draft.attributes.checkOutTime, "Check-out time"),
       };
       break;
     case "DINING": {
@@ -270,7 +280,7 @@ function buildContent(draft: DraftForm, category: VybeCategory, location: Approv
       city: location.city,
       state: location.state,
       country: location.country,
-      ...(draft.address.trim() ? { address: draft.address.trim() } : {}),
+      ...(address ? { address } : {}),
     },
     eventAssociation: "PROVIDER_WIDE",
     price: { amountMinor, currency: "NGN", unit: draft.priceUnit },
