@@ -78,3 +78,23 @@
   .vybe-time-slot-card { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .vybe-time-slot-status { justify-items: start; text-align: left; }
 }
+
+
+.vybe-accommodation-panel { display: grid; gap: 13px; }
+.vybe-accommodation-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.vybe-accommodation-subtitle { margin: 5px 0 0; color: var(--text-muted); font-size: .7rem; line-height: 1.5; }
+.vybe-accommodation-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.vybe-accommodation-field { display: grid; gap: 6px; min-width: 0; color: var(--text-secondary); font-size: .7rem; font-weight: 650; }
+.vybe-accommodation-field input { width: 100%; min-width: 0; min-height: 42px; padding: 0 9px; border: 1px solid var(--border-subtle); border-radius: 9px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: .74rem; color-scheme: dark; }
+.vybe-accommodation-field input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.vybe-accommodation-timezone { margin: -3px 0 0; color: var(--text-muted); font-size: .66rem; line-height: 1.5; overflow-wrap: anywhere; }
+.vybe-accommodation-validation { margin: 0; color: #ff9b9b; font-size: .7rem; line-height: 1.5; }
+.vybe-room-night-list { display: grid; gap: 0; border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; }
+.vybe-room-night-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); font-size: .7rem; }
+.vybe-room-night-row:last-child { border-bottom: 0; }
+.vybe-room-night-row span { color: var(--text-secondary); }
+.vybe-room-night-row strong { color: var(--text-primary); font-size: .7rem; }
+@media (max-width: 560px) {
+  .vybe-accommodation-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vybe-accommodation-field:last-child { grid-column: 1 / -1; }
+}
