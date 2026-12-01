@@ -26,14 +26,18 @@
 ## Current implementation snapshot
 
 | Area | Status | Remaining work |
-| --- | --- | --- |
-| Consumer shell and Home | Modern Nightlife UI implemented | Cross-device visual QA, keyboard and screen-reader regression |
-| Public event discovery | Modern Nightlife UI implemented | Filter/back-navigation parity, query-state and pagination tests |
-| Public event details | Modern Nightlife UI implemented | Timezone/access-state edge-case and return-navigation tests |
-| Browser identity and recovery | Modern Nightlife UI implemented | Refresh, concurrency, sign-out and recovery integration tests |
-| Organizer onboarding | Modern Nightlife UI implemented | Application lifecycle and permission integration tests |
-| Organizer workspace and event editor | Modern Nightlife UI implemented | Browser-level verification of the unsaved-draft guard and broader workflow coverage |
-| Vybe | Phase 1 customer discovery contract documented; implementation starting | Connect the public catalogue API; add discovery UI and verify query/state behaviour. Booking and availability remain later slices |
+|---|---|---|
+| Consumer shell and Home | Modern Nightlife UI implemented | Route-wide visual QA, keyboard/screen-reader checks and measured contrast verification |
+| Public event discovery | Implemented with URL filters and cursor pagination | Fix URL/form synchronization and add URL/pagination interaction tests |
+| Public event details | Implemented with timezone-aware schedules and access-policy labels | Separate 404 from service failure; add schedule/timezone/access-state regression tests |
+| Browser identity and recovery | Current routes implemented | Refresh concurrency, logout/cache behaviour and recovery integration tests |
+| Organizer onboarding | Implemented | Application lifecycle and permission integration tests |
+| Organizer workspace and event editor | Organization context, managed events, draft editor, media and publish flow implemented | Verify dirty-draft navigation and organization switching; strengthen browser journey coverage |
+| Organizer Guest Access | Honest placeholder | Integrate existing Event Access APIs after DTO/permission audit |
+| Organizer Ticketing | Honest placeholder | Build ticket catalogue/inventory UI against existing APIs; no checkout/payment |
+| Organization Settings | Branding manager integrated | Profile and member management await verified backend contracts |
+| Vybe customer discovery | Catalogue, offering detail, published media and read-only quantity/time-slot/accommodation availability implemented | Responsive/accessibility QA; no customer holds or bookings |
+| Vybe provider workspace | Not implemented | Requires organization-scoped application/approval reads and managed offering list/detail reads |
 | Connect | Honest deferred page implemented | Define purpose, privacy, safety and moderation before feature work |
 | Payments | Deferred | Separate payment-system integration phase |
 
@@ -176,17 +180,18 @@ Integrate the separately designed payment system only after non-payment modules 
 
 ## Immediate next work
 
-Vybe customer discovery and read-only availability are now implemented across quantity-pool, time-slot and accommodation inventory models. Next close the public media URL resolver gap, then audit the complete customer hold/booking lifecycle before exposing reservation controls. Route-wide responsive and accessibility QA remains a required quality gate.
+The route-by-route source and API audit is recorded in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md). Do not start a broad visual redesign: the Modern Nightlife system and most current routes already exist. Close the verified gaps and implement the missing organizer/provider journeys in dependency order.
 
 Priority order:
-1. Run route-by-route visual QA at 360px, 390px, 768px, 1024px and 1440px, including a low-end Android browser.
-2. Verify keyboard navigation, focus visibility, reduced-motion behaviour, screen-reader labels and actual text/control contrast pairings.
-3. Close remaining interaction gaps against the blueprint: retain the explicit-submit search policy, protect dirty event drafts from accidental navigation, and confirm before switching organizations from an unsaved editor.
-4. Add automated coverage for event filter URL state, pagination, schedule ordering/timezone display, organizer role boundaries and draft publishing states.
-5. Keep Connect functional scope deferred, Vybe operational scope staged, and payments/checkout excluded until their separate contracts are approved.
+1. Fix event discovery URL/form synchronization and add submit/clear/back-forward regression tests.
+2. Close the Vybe provider backend read contracts: organization-visible applications, current category approvals and approved locations, managed offering list and draft detail with media attachments.
+3. Design and implement the Vybe provider application/status workspace.
+4. Design and implement the category-specific offering editor, draft resume, Vybe media manager and publish flow.
+5. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
+6. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
+7. Complete route-wide responsive, accessibility and browser-journey QA.
 
-Post-publication attendee access and registration remain blocked on the backend Event Access and Ticketing contracts.
-
+The dependency order and blockers are tracked in [Dependency Graph](./DEPENDENCY_GRAPH.md). Provider eligibility must never be inferred from a historical application status. Keep customer booking, checkout, payments, Connect and unsupported event operations deferred.
 
 ## Phase 9 — Organizer workspace expansion
 
@@ -218,3 +223,23 @@ Acceptance rules:
 All substantial new phases use the [Engineering Standards](./ENGINEERING_STANDARDS.md): define scope and acceptance criteria, inspect backend contracts, map dependencies, topologically order the work, identify safe parallel tasks, implement vertical slices and verify by risk. Track active prerequisites in [Dependency Graph](./DEPENDENCY_GRAPH.md). Use [Testing Strategy](./TESTING_STRATEGY.md), [Decision Records](./DECISIONS/README.md) and [Release Checklist](./RELEASE_CHECKLIST.md) as the supporting standards.
 
 This process is risk-based. Small copy or isolated styling changes may use a shortened workflow; cross-module, multi-page and security-sensitive work must document dependencies and contracts before implementation.
+
+
+## Phase 10 — Vybe provider workspace and offering management
+
+**Status:** Design and API contract audit required before implementation.
+
+Planned scope:
+- Organization-scoped provider application and status workspace.
+- Display current category approvals and approved service locations.
+- Managed offering list with draft/published states and draft resume.
+- Category-specific offering editor for all six Vybe category families.
+- Draft media gallery using the server-managed upload endpoint and Vybe offering attachment endpoint.
+- Explicit preview and backend-confirmed publish flow.
+
+Hard backend prerequisites:
+- An authorized organization-level read of provider applications (the existing `/vybe/provider-applications/mine` is applicant-scoped).
+- A read of current provider approvals, status, expiry, conditions and approved locations.
+- Managed offering list and offering detail reads including the current draft version and its media attachments.
+
+Do not expose private evidence upload until a private evidence storage/access contract exists. Do not infer current eligibility from a historical APPROVED application. Published offering versions and their media snapshots must remain immutable. The exact route/page blueprint is in [Product Design Blueprint](./PRODUCT_DESIGN_BLUEPRINT.md), and the audit is in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md).
