@@ -142,7 +142,6 @@ function VybeApplicationForm({
           <h3>{categoryLabels[category]}</h3>
           <p>Apply for this category on behalf of the organization. Approval is scoped to the locations you declare.</p>
         </div>
-        <button className="button-secondary" type="button" onClick={onCancel}>Cancel</button>
       </div>
 
       <div className="vybe-provider-form-fields">
