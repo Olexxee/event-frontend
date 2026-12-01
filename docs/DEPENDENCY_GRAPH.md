@@ -38,23 +38,54 @@ flowchart TD
 
 | Workstream | Prerequisites | Can parallelize with | Main constraint |
 |---|---|---|---|
-| Events consumer discovery/detail | API contracts, shared shell, design system | Independent organizer improvements | Only backend-supported public data and filters |
-| Identity/session hardening | Auth API contract, shared API client | Public discovery QA | Network unavailable is not the same as signed out |
-| Organizer workspace | Auth/session, organization and managed-event contracts | Consumer discovery improvements | Backend owns membership, approval and publishing eligibility |
-| Vybe customer experience | Catalogue/detail/availability contracts, shared shell | Independent Events/organizer QA | Current availability is read-only; do not imply holds or booking |
-| Vybe media display | Backend public media URL contract | Non-media page work | Media IDs are not automatically public delivery URLs |
-| Vybe booking | Approved hold, booking and Commerce/Payments confirmation contracts | Design research and non-booking work | Do not expose booking controls before trusted end-to-end confirmation |
-| Connect | Approved product scope, moderation and privacy contracts | Other modules | Deferred; no assumed social graph or messaging scope |
-| Accessibility/responsive QA | Implemented page states and stable layouts | Development on separate pages | Test real routes and interactions, not screenshots alone |
+| Events consumer discovery/detail | Existing public API contracts and shared shell | Independent organizer work | Fix URL/form synchronization and add journey regression coverage |
+| Identity/session hardening | Auth API contract and shared API client | Public discovery QA | Preserve anonymous vs unavailable distinction; test refresh and logout |
+| Organizer Guest Access | Managed events plus Event Access route/DTO/permission review | Vybe provider contract work | Requests, invitations and grants are separate audited entities |
+| Organizer Ticket Catalogue | Ticketing managed type and inventory contracts | Other independent UI work | No sales, revenue, payments or admission claims |
+| Vybe provider workspace | Auth/org context; org-scoped application and approval reads | Guest Access design/review | Current application "mine" read is applicant-scoped; current approval state is not exposed |
+| Vybe offering editor | Provider eligibility + managed offering list/detail + create/update APIs | Shared responsive QA | Category-specific schemas; immutable published versions |
+| Vybe offering media | Draft editor + shared media uploader + attachment endpoint | Independent page QA | Upload purpose VYBE_OFFERING; attachment role GALLERY; max 12 |
+| Vybe customer discovery | Public catalogue/detail/availability contracts | Organizer work | Read-only availability; no holds or booking |
+| Vybe booking | Approved Commerce/Payments handoff and trusted server confirmation | Non-booking design work | No browser-side confirmation or payment assertions |
+| Organization profile/membership | Verified profile/member management APIs | Other work | Do not invent missing endpoints |
+| Event operations | Event-scoped staff/admission backend lifecycle | Other work | Keep placeholder until backend workflows exist |
+| Connect | Approved product scope, moderation and privacy contracts | Other work | Deferred; no assumed social graph or messaging |
+| Responsive/accessibility QA | Stable page states and routes | Development on separate pages | Real-device and assistive-technology verification required |
 
-## 4. Current next-sequence recommendation
+## 4. Current topological sequence
 
-1. Audit the current frontend against the Product Design Blueprint and existing backend contracts.
-2. Resolve shared foundation issues that block multiple journeys.
-3. Complete page-specific interaction and responsive/accessibility gaps.
-4. Close the Vybe public media URL resolution contract before presenting uploaded media as displayable.
-5. Continue Vybe booking only after backend hold/booking/confirmation boundaries are approved and available.
-6. Keep Connect and independent payment integration deferred until their product and service contracts are approved.
+The detailed route findings are in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md). The next dependency graph is:
+
+```mermaid
+flowchart TD
+  A[Auth and organization context] --> B[Provider application/status UI]
+  C[Org-scoped application and active approval read API] --> B
+  B --> D[Verified provider category/location eligibility]
+  E[Managed offering list and draft detail read APIs] --> F[Offering list and draft resume]
+  D --> F
+  F --> G[Category-specific editor]
+  H[Shared media upload and Vybe attachment API] --> I[Draft media manager]
+  G --> I
+  I --> J[Preview and publish]
+  K[Category activation status] --> J
+  J --> L[Public offering regression]
+
+  M[Managed event API and Event Access contracts] --> N[Organizer Guest Access UI]
+  O[Managed Ticketing contracts] --> P[Organizer Ticket Catalogue UI]
+```
+
+Recommended execution order:
+
+1. Fix event discovery URL/form synchronization and add regression tests (small independent slice).
+2. Close the Vybe provider read-contract gaps: organization-visible application state, current approvals/locations, managed offering list and draft detail.
+3. Build provider application/status workspace.
+4. Build category-specific offering list/editor and draft-resume flow.
+5. Add Vybe offering media management and backend-confirmed publish flow.
+6. Build Organizer Guest Access UI against verified Event Access DTOs and permissions.
+7. Build Organizer Ticket Catalogue UI against verified Ticketing DTOs.
+8. Complete responsive, accessibility and browser-journey QA across the delivered routes.
+
+The provider read contracts are hard prerequisites. Do not infer active approval from an old APPROVED application or use public catalogue detail to edit a draft. Keep one focused implementation PR open at a time.
 
 ## 5. Feature dependency template
 
