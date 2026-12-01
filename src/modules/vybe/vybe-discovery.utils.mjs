@@ -132,3 +132,93 @@ export function getVybeTimeSlotAvailabilityState(occurrence, availability) {
   }
   return "unknown";
 }
+
+
+function parseVybeDateOnly(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+    ? date
+    : null;
+}
+
+export function getVybePropertyLocalDate(timezone, now = new Date()) {
+  if (typeof timezone !== "string" || !timezone.trim() || !(now instanceof Date) || !Number.isFinite(now.getTime())) return null;
+  try {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(now).map((part) => [part.type, part.value]),
+    );
+    return parts.year && parts.month && parts.day
+      ? parts.year + "-" + parts.month + "-" + parts.day
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function addVybeCalendarDays(value, days) {
+  const date = parseVybeDateOnly(value);
+  if (!date || !Number.isInteger(days) || Math.abs(days) > 366) return null;
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function isValidVybeStayDateRange(checkInDate, checkOutDate) {
+  const start = parseVybeDateOnly(checkInDate);
+  const end = parseVybeDateOnly(checkOutDate);
+  if (!start || !end || start.getTime() >= end.getTime()) return false;
+  const nights = (end.getTime() - start.getTime()) / 86_400_000;
+  return Number.isInteger(nights) && nights <= 366;
+}
+
+export function formatVybeStayDate(value) {
+  const date = parseVybeDateOnly(value);
+  if (!date) return null;
+  return new Intl.DateTimeFormat("en-NG", {
+    timeZone: "UTC",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
+
+export function getVybeAccommodationAvailabilityState(
+  availability,
+  expected,
+) {
+  if (
+    !availability ||
+    !expected ||
+    availability.roomCategoryId !== expected.roomCategoryId ||
+    availability.checkInDate !== expected.checkInDate ||
+    availability.checkOutDate !== expected.checkOutDate ||
+    availability.requestedRoomQuantity !== expected.roomQuantity ||
+    typeof availability.isAvailable !== "boolean" ||
+    !Number.isSafeInteger(availability.minimumAvailableQuantity) ||
+    availability.minimumAvailableQuantity < 0 ||
+    !Array.isArray(availability.nights) ||
+    availability.nights.length === 0 ||
+    availability.nights.some((night) =>
+      !night ||
+      typeof night.stayDate !== "string" ||
+      !Number.isSafeInteger(night.availableQuantity) ||
+      night.availableQuantity < 0
+    )
+  ) return "unknown";
+  if (availability.minimumAvailableQuantity === 0 && !availability.isAvailable) return "sold-out";
+  if (
+    availability.minimumAvailableQuantity >= expected.roomQuantity &&
+    availability.isAvailable
+  ) return "available";
+  if (
+    availability.minimumAvailableQuantity > 0 &&
+    availability.minimumAvailableQuantity < expected.roomQuantity &&
+    !availability.isAvailable
+  ) return "insufficient";
+  return "unknown";
+}
