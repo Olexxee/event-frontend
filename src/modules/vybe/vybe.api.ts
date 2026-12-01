@@ -11,8 +11,8 @@ export type VybeCategory =
 
 export type VybePrice = {
   amountMinor?: string;
-  currency?: string;
-  unit?: string;
+  currency?: "NGN";
+  unit?: "PER_PERSON" | "PER_ITEM" | "PER_PACKAGE" | "PER_NIGHT" | "PER_SESSION" | "PER_TABLE";
 };
 
 export type VybeOfferingContent = {
@@ -21,7 +21,7 @@ export type VybeOfferingContent = {
   mediaRefs?: unknown[];
   inclusions?: unknown[];
   exclusions?: unknown[];
-  location?: { city?: string; state?: string; country?: string };
+  location?: { city?: string; state?: string; country?: string; address?: string };
   price?: VybePrice;
   attributes?: unknown;
 };
