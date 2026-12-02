@@ -21,7 +21,7 @@ import {
   formatMinorToNaira,
   minorToNairaInput,
   parseNairaToMinor,
-} from "./ticketing-money.mjs";
+} from "../../shared/money/naira.mjs";
 import {
   adjustTicketTypeCapacity,
   changeTicketTypeStatus,
