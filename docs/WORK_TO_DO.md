@@ -27,7 +27,7 @@ This document is the working queue. Update the status and evidence as each item 
 - [x] **Implement organizer Guest Access UI.** Event-scoped Requests, Invitations and Access grants workspace merged in [frontend PR #46](https://github.com/Olexxee/event-frontend/pull/46). Backend invitation delivery uses the encrypted outbox in [Events PR #66](https://github.com/Olexxee/Events/pull/66). Browser-level lifecycle QA and production-safe smoke testing remain outstanding.
 - [x] **Implement organizer Ticket Catalogue UI.** Event-scoped catalogue, immutable versioning, sales rules, lifecycle, audited capacity adjustments and private hold inspection merged in [frontend PR #47](https://github.com/Olexxee/event-frontend/pull/47), against backend [Events PR #72](https://github.com/Olexxee/Events/pull/72). Exact-head frontend CI passed in [run #151](https://github.com/Olexxee/event-frontend/actions/runs/46976725298). Browser QA and production smoke testing remain outstanding.
 - [ ] **Implement organization profile and member management.** Verify APIs before building edit profile, contact details, invitations, role changes, member removal and activity history. Organization roles must remain separate from event-scoped staff permissions.
-- [ ] **Implement public ticket selection preview.** Use the guest-readable catalogue for PUBLIC + OPEN events; restricted events require sign-in and existing access grants. Show server-authoritative options, quantity limits and exact NGN subtotal preview. Do not create holds, orders or checkout until Commerce is ready.
+- [x] **Implement public ticket selection preview.** Merged in [frontend PR #48](https://github.com/Olexxee/event-frontend/pull/48), exact-head CI [run #153](https://github.com/Olexxee/event-frontend/actions/runs/46980099992) passed. Guest browsing is limited to PUBLIC + OPEN; restricted events require sign-in/access grants. Quantity and NGN subtotal are local preview only; no holds, orders or checkout.
 - [ ] **Implement Event Operations only after backend support exists.** Define event-scoped staff assignment/revocation, admission validation, duplicate-scan protection, offline behaviour, exception handling and audit history before exposing controls.
 
 ### P2 — UI quality and verification
@@ -322,12 +322,16 @@ flowchart TD
 - No checkout, order, payment, ticket issuance, transfer, QR, admission or refund UI was added.
 - Still required: browser-level organizer journey, mobile/responsive review, keyboard/screen-reader review and production-safe smoke testing.
 
-### 6.10 Public ticket selection preview — current implementation slice
+### 6.10 Public ticket selection preview — merged
 
-**Status:** Audit and implementation contract recorded in [docs/PUBLIC_TICKET_SELECTION_AUDIT.md](PUBLIC_TICKET_SELECTION_AUDIT.md). Frontend implementation is in progress against the guest-readable backend catalogue in [Events PR #74](https://github.com/Olexxee/Events/pull/74).
+**Status:** Merged in [frontend PR #48](https://github.com/Olexxee/event-frontend/pull/48), exact-head CI [run #153](https://github.com/Olexxee/event-frontend/actions/runs/46980099992) passed. Backend guest catalogue policy is merged in [Events PR #74](https://github.com/Olexxee/Events/pull/74).
 
 - Anonymous browsing is allowed only for PUBLIC + OPEN events.
 - Unlisted, invitation-only and approval-required catalogues still require authentication and the existing access-grant checks.
-- The public event page may show ticket options, server availability, per-order limits and a local quantity/subtotal preview.
+- The public event page shows ticket options, server availability, per-order limits and a local quantity/subtotal preview.
 - A selected quantity is not an inventory hold. Do not call the hold endpoint from this UI.
 - No order, checkout, payment, ticket issuance or admission state is exposed until Commerce and fulfilment contracts exist.
+
+- Browser E2E for anonymous public/open browsing, authenticated browsing, restricted/no-grant access, sold-out and empty catalogues, and retry states remains outstanding.
+- Confirm in browser QA that public selection never sends a hold-creation request.
+- Production smoke tests against the actual deployed backend and frontend commits remain outstanding.
