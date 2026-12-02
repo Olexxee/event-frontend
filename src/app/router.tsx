@@ -13,6 +13,7 @@ import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/org
 import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
 import { ManagedEventsPage } from "../modules/organizer/ManagedEventsPage";
 import { EventEditorPage } from "../modules/organizer/EventEditorPage";
+import { EventDraftPreviewPage } from "../modules/organizer/EventDraftPreviewPage";
 import { OrganizerToolPage } from "../modules/organizer/OrganizerToolPages";
 
 export const router = createBrowserRouter([
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       { index: true, element: <ManagedEventsPage /> },
       { path: "events/new", element: <EventEditorPage mode="create" /> },
       { path: "events/:eventId/edit", element: <EventEditorPage mode="edit" /> },
+      { path: "events/:eventId/preview", element: <EventDraftPreviewPage /> },
       { path: "vybe", element: <VybeProviderWorkspacePage /> },
       { path: "access", element: <OrganizerToolPage tool="access" /> },
       { path: "ticketing", element: <OrganizerToolPage tool="ticketing" /> },
