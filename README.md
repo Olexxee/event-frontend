@@ -32,6 +32,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Engineering standards](docs/ENGINEERING_STANDARDS.md) — required feature workflow, dependency analysis, architecture, testing, security and delivery principles.
 - [Dependency graph](docs/DEPENDENCY_GRAPH.md) — prerequisites, implementation order and parallel work.
 - [Frontend route audit](docs/FRONTEND_ROUTE_AUDIT.md) — route-by-route implementation status, backend contract gaps and prioritized next steps.
+- [Work To Do — Functional Audit and Delivery Backlog](docs/WORK_TO_DO.md) — consolidated organizer dashboard findings, whole-product functionality audit inventory, dependency order, acceptance evidence and delivery rules.
 - [Event builder interaction audit](docs/EVENT_BUILDER_INTERACTION_AUDIT.md) — organizer posting journey, verified backend publish rules, interaction gaps and implementation dependencies.
 - [Testing strategy](docs/TESTING_STRATEGY.md) — risk-based test layers and regression requirements.
 - [Release checklist](docs/RELEASE_CHECKLIST.md) — pre-merge, deployment and production verification.
