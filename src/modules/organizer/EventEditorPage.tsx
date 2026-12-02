@@ -19,7 +19,8 @@ type VenueDraft = {
   privateUrl: string;
 };
 
-const DEFAULT_TIMEZONE = "Africa/Lagos";\nconst SUPPORTED_TIMEZONES = getSupportedTimeZones();
+const DEFAULT_TIMEZONE = "Africa/Lagos";
+const SUPPORTED_TIMEZONES = getSupportedTimeZones();
 
 function defaultSchedule(timezone = DEFAULT_TIMEZONE): ScheduleDraft {
   const startsAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -81,7 +82,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
   const [visibility, setVisibility] = useState<EventDraftInput["visibility"]>("PUBLIC");
   const [accessPolicy, setAccessPolicy] = useState<EventDraftInput["accessPolicy"]>("OPEN");
   const [experienceLevel, setExperienceLevel] = useState<"STANDARD" | "PREMIUM" | "">("");
-  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);\n  const [timezoneInput, setTimezoneInput] = useState(DEFAULT_TIMEZONE);
+  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
+  const [timezoneInput, setTimezoneInput] = useState(DEFAULT_TIMEZONE);
   const [schedules, setSchedules] = useState<ScheduleDraft[]>(() => [defaultSchedule()]);
   const [venue, setVenue] = useState<VenueDraft>({
     displayName: "", city: "", state: "", country: "", exactAddress: "", accessInstructions: "", privateUrl: "",
@@ -125,7 +127,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     setVisibility(event.visibility);
     setAccessPolicy(event.accessPolicy);
     setExperienceLevel(event.experienceLevel ?? "");
-    setTimezone(event.timezone);\n    setTimezoneInput(event.timezone);
+    setTimezone(event.timezone);
+    setTimezoneInput(event.timezone);
     setSchedules(event.schedules.map((schedule) => ({
       id: schedule.id,
       label: schedule.label ?? "",
@@ -197,7 +200,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
       const cleanSlug = slug.trim();
       const cleanSummary = summary.trim();
       const cleanDescription = description.trim();
-      const cleanTimezone = timezoneInput.trim();\n      if (!isValidTimeZone(cleanTimezone) || cleanTimezone !== timezone) throw new Error("Choose and confirm a valid event timezone before saving.");
+      const cleanTimezone = timezoneInput.trim();
+      if (!isValidTimeZone(cleanTimezone) || cleanTimezone !== timezone) throw new Error("Choose and confirm a valid event timezone before saving.");
       if (cleanTitle.length < 3) throw new Error("Event title must contain at least 3 non-space characters.");
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) throw new Error("Use a lowercase URL slug with letters, numbers and single hyphens.");
       if (cleanSummary.length < 10) throw new Error("Event summary must contain at least 10 non-space characters.");
