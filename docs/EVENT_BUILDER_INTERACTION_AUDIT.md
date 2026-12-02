@@ -94,7 +94,7 @@ The publish endpoint does not require ticket configuration or event media. The f
 | High | No saved-draft preview | Resolved in the current implementation: the authenticated preview loads the managed draft, verifies organization ownership and draft status, and reuses public presentation through an explicit public-safe projection. | Keep the route authenticated; add browser coverage for organization mismatch, non-draft state and private-field exclusion. |
 | High | Publish blockers are discovered late | The user can reach Publish from the event list and only then receive backend eligibility errors. | Show a readiness summary before confirmation, based only on known backend checks. Server remains authoritative. |
 | Medium | The editor has limited progress orientation | In-page anchors now expose the five editor sections without forcing a linear wizard. Completion state and field-level validation are still absent. | Add field/section validation and consider a truthful completion summary after the form validation contract is explicit. |
-| Medium | Timezone changes can reinterpret all existing wall-clock values | Helper text warns, but no explicit acknowledgement is requested. The timezone is free text, so invalid IANA values are only discovered at submit. | Use a supported timezone selector/search and an explicit confirmation when changing timezone after schedule values exist. |
+| Medium | Timezone changes can reinterpret all existing wall-clock values | Helper text warns, but no explicit acknowledgement is requested. The timezone uses browser-supported IANA suggestions, validates before applying, and requires explicit acknowledgement before changing the timezone of existing schedule values. | Implemented: provide timezone suggestions, validate the selected IANA identifier, and require explicit confirmation that wall-clock values remain unchanged while UTC instants change. Reject DST gaps and repeated local times rather than silently guessing. |
 | Medium | Custom validation is mainly a form-level error | Some native constraints exist, but conversion/venue errors are shown in a general alert rather than next to the relevant field. | Map validation failures to fields/sections, associate errors programmatically and focus the first invalid field. |
 | Medium | Managed event count can be misleading | Backend `listManagedEvents` returns at most 100 records and the UI labels the returned array length “Total events”; there is no pagination contract. | Label counts as loaded results or add a count/pagination contract before claiming a true total. |
 | Medium | Event cards ignore attached cover media | Cards render generic category/status artwork despite media being present in the managed event DTO. | Use the active COVER attachment when available; preserve a neutral fallback. |
@@ -178,8 +178,8 @@ Critical path: A -> C -> D -> E -> H -> I.
 - [ ] User can save at any point after required draft fields are valid.
 - [ ] First save navigates to the persisted edit route without a false discard prompt.
 - [ ] Failed saves retain all values and show actionable field/section errors.
-- [ ] Timezone is valid and changing it after schedules exist requires acknowledgement.
-- [ ] Schedule ordering and local-time conversion remain deterministic.
+- [x] Timezone is validated against browser-supported IANA identifiers and changing it after schedules exist requires acknowledgement.
+- [x] Schedule conversion rejects nonexistent and ambiguous local times; repeated-hour times are never silently assigned an offset.
 - [ ] Media upload/attachment retry does not duplicate uploads unnecessarily.
 - [x] Draft preview is authenticated, private and visually consistent with public event detail.
 - [x] Private venue fields are excluded from preview/public-facing data.
@@ -207,4 +207,4 @@ Critical path: A -> C -> D -> E -> H -> I.
 - 2026-12-02: Audited current organizer onboarding, event list, draft editor, media manager and backend publish contract. Recorded current behaviour, gaps, risks, target interaction model and dependency order.
 
 - 2026-12-02: First implementation slice adds in-page section anchors, disables editable fields while a save is pending, and prevents the post-create navigation from being treated as an unsaved discard. CI and browser verification pending.
-- 2026-12-02: Extracted shared public event presentation and added an authenticated organization-scoped draft preview with an explicit public-safe projection. Added advisory readiness checks for organizer approval, moderation, schedule and venue. Browser verification remains pending.
+- 2026-12-02: Extracted shared public event presentation and added an authenticated organization-scoped draft preview with an explicit public-safe projection. Added advisory readiness checks for organizer approval, moderation, schedule and venue. Browser verification remains pending.\n- 2026-12-02: Added supported IANA timezone suggestions, explicit timezone-change acknowledgement, and strict rejection of nonexistent or ambiguous local times.
