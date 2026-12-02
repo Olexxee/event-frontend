@@ -16,6 +16,7 @@ import { EventEditorPage } from "../modules/organizer/EventEditorPage";
 import { EventDraftPreviewPage } from "../modules/organizer/EventDraftPreviewPage";
 import { OrganizerToolPage } from "../modules/organizer/OrganizerToolPages";
 import { GuestAccessPage } from "../modules/organizer/GuestAccessPage";
+import { TicketingWorkspacePage } from "../modules/organizer/TicketingWorkspacePage";
 
 export const router = createBrowserRouter([
   { element: <PlatformLayout />, children: [
@@ -42,7 +43,7 @@ export const router = createBrowserRouter([
       { path: "events/:eventId/preview", element: <EventDraftPreviewPage /> },
       { path: "vybe", element: <VybeProviderWorkspacePage /> },
       { path: "access", element: <GuestAccessPage /> },
-      { path: "ticketing", element: <OrganizerToolPage tool="ticketing" /> },
+      { path: "ticketing", element: <TicketingWorkspacePage /> },
       { path: "operations", element: <OrganizerToolPage tool="operations" /> },
       { path: "settings", element: <OrganizerToolPage tool="settings" /> },
     ] },
