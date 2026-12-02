@@ -2,7 +2,7 @@ import { Link, useOutletContext, useParams } from "react-router-dom";
 import type { Organization } from "./organizer.api";
 import { OrganizationBrandingManager } from "./OrganizationBrandingManager";
 
-type ToolKey = "access" | "ticketing" | "operations" | "settings";
+type ToolKey = "access" | "operations" | "settings";
 
 const toolContent: Record<ToolKey, {
   eyebrow: string;
@@ -31,24 +31,6 @@ const toolContent: Record<ToolKey, {
       "Clear separation between access approval and ticket ownership",
     ],
     next: "This section will use the existing Event Access service. It will not create a separate guest-list or attendee database.",
-  },
-  ticketing: {
-    eyebrow: "TICKETING",
-    title: "Prepare your event's ticket catalogue.",
-    description: "Ticket types and inventory are separate from access approval, orders, payment confirmation and issued admission credentials.",
-    backend: "Catalogue and inventory-hold foundations exist",
-    frontend: "Organizer catalogue interface pending",
-    available: [
-      "Ticket-type and immutable version foundations",
-      "Concurrency-safe inventory holds",
-    ],
-    waiting: [
-      "Organizer ticket-type configuration and inventory overview",
-      "Commerce order coordination and free-registration policy",
-      "Verified payment integration, ticket issuance and customer delivery",
-      "QR credentials, transfers and admission check-in",
-    ],
-    next: "Checkout and payment are intentionally excluded from this slice. No sales, revenue or attendance figures will be shown until their source systems exist.",
   },
   operations: {
     eyebrow: "EVENT OPERATIONS",

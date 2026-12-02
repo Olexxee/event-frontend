@@ -14,6 +14,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - Organization context switching and managed event listing are implemented for active owner/admin memberships. Organizers can create/edit drafts with multiple schedules and timezone-aware inputs, then request publishing through the backend's approval, moderation, schedule and venue gates. The organizer workspace and editor have dedicated responsive layouts.
 - Vybe and Connect have distinct module accents. Vybe customer discovery now includes catalogue listings, read-only offering details, quantity-pool availability, scheduled-session availability and accommodation room-night availability using property-local stay dates. No holds or bookings are created; checkout and payment remain deferred. See [Vybe Customer Discovery — Phase 1](docs/VYBE_CUSTOMER_DISCOVERY_PHASE_1.md), [Phase 2A](docs/VYBE_CUSTOMER_AVAILABILITY_PHASE_2A.md), [Phase 2B](docs/VYBE_CUSTOMER_TIME_SLOT_DISCOVERY_PHASE_2B.md) and [Phase 2C](docs/VYBE_CUSTOMER_ACCOMMODATION_AVAILABILITY_PHASE_2C.md). Connect remains deferred.
 - Organization-scoped Vybe provider application/status workspace with current approvals, approved locations and managed offering summaries. The category-specific editor and publish flow are the next phase.
+- Organizer Ticketing workspace is being implemented against the merged backend management contract: event-scoped catalogue, immutable ticket versions, sales rules, lifecycle, audited capacity adjustments and private hold inspection. Payment, ticket issuance and QR admission remain excluded.
 
 ## Stack
 
@@ -34,6 +35,7 @@ React 19 + TypeScript frontend for the Events platform. The current route set in
 - [Frontend route audit](docs/FRONTEND_ROUTE_AUDIT.md) — route-by-route implementation status, backend contract gaps and prioritized next steps.
 - [Work To Do — Functional Audit and Delivery Backlog](docs/WORK_TO_DO.md) — consolidated organizer dashboard findings, whole-product functionality audit inventory, dependency order, acceptance evidence and delivery rules.
 - [Event builder interaction audit](docs/EVENT_BUILDER_INTERACTION_AUDIT.md) — organizer posting journey, verified backend publish rules, interaction gaps and implementation dependencies.
+- [Ticketing organizer frontend audit](docs/TICKETING_ORGANIZER_FRONTEND_AUDIT.md) — backend contract crosswalk, data correctness rules, UX information architecture and dependency-ordered implementation plan.
 - [Testing strategy](docs/TESTING_STRATEGY.md) — risk-based test layers and regression requirements.
 - [Release checklist](docs/RELEASE_CHECKLIST.md) — pre-merge, deployment and production verification.
 - [Architecture Decision Records](docs/DECISIONS/README.md) — durable decisions and ADR template.
