@@ -27,17 +27,25 @@ function eventDate(value: string | null, timezone: string) {
   }
 }
 
+function apiErrorCode(error: ApiError) {
+  const details = error.details as
+    | { error?: { code?: string }; code?: string }
+    | undefined;
+  return details?.error?.code ?? details?.code;
+}
+
 function accessError(error: unknown) {
   if (!(error instanceof ApiError)) return null;
-  if (error.status === 401 || error.code === "AUTHENTICATION_REQUIRED") {
+  const code = apiErrorCode(error);
+  if (error.status === 401 || code === "AUTHENTICATION_REQUIRED") {
     return "Sign in to view ticket options for this event.";
   }
-  if (error.status === 403 || error.code === "EVENT_CHECKOUT_ACCESS_REQUIRED") {
+  if (error.status === 403 || code === "EVENT_CHECKOUT_ACCESS_REQUIRED") {
     return "This event requires approved access. Sign in with an eligible account or contact the organizer.";
   }
   if (
-    error.code === "EVENT_NOT_SELLABLE" ||
-    error.code === "EVENT_ADMISSION_CLOSED"
+    code === "EVENT_NOT_SELLABLE" ||
+    code === "EVENT_ADMISSION_CLOSED"
   ) {
     return "Ticket sales are not currently available for this event.";
   }
@@ -202,7 +210,7 @@ export function PublicTicketSelectionPanel({
           <p>{restrictedMessage}</p>
           {(catalogue.error instanceof ApiError &&
             (catalogue.error.status === 401 ||
-              catalogue.error.code === "AUTHENTICATION_REQUIRED")) && (
+              apiErrorCode(catalogue.error) === "AUTHENTICATION_REQUIRED")) && (
             <Link to="/login">Sign in</Link>
           )}
         </div>
