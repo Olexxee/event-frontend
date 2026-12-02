@@ -2302,3 +2302,5 @@ a {
   .event-readiness-item { grid-template-columns: 25px minmax(0,1fr); }
   .event-readiness-status { grid-column: 2; }
 }
+
+.event-readiness-item.is-pending .event-readiness-icon { background: rgba(192,194,201,.12); color: var(--text-secondary); }
