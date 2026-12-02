@@ -52,7 +52,7 @@ export function getSupportedTimeZones() {
 }
 
 export function localDateTimeToIso(value, timeZone) {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
   if (!match) throw new RangeError("Enter a valid local date and time.");
   if (!isValidTimeZone(timeZone)) throw new RangeError("Choose a valid IANA timezone.");
 
