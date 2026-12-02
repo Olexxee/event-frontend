@@ -274,6 +274,11 @@ function TicketTypeCreateForm({
     eventObject.preventDefault();
     try {
       const priceMinor = parseNairaToMinor(price);
+      const minimum = Number(minPerOrder);
+      const maximum = Number(maxPerOrder);
+      if (!Number.isInteger(minimum) || !Number.isInteger(maximum) || maximum < minimum) {
+        throw new RangeError("Maximum per order must be greater than or equal to minimum per order.");
+      }
       const start = salesStartsAt
         ? localDateTimeToIso(salesStartsAt, event.timezone)
         : undefined;
@@ -1010,7 +1015,7 @@ export function TicketingWorkspacePage() {
         <>
           <div className="ticketing-event-picker">
             <label htmlFor="ticketing-event-select">Select event</label>
-            <select id="ticketing-event-select" value={activeEventId} onChange={(event) => selectEvent(event.target.value)}>
+            <select id="ticketing-event-select" value={activeEventId} onChange={(event) => selectEvent(event.target.value)} disabled={isMutating}>
               {events.data.map((event) => (
                 <option key={event.id} value={event.id}>
                   {event.title} · {statusLabel(event.status)}
@@ -1105,7 +1110,7 @@ export function TicketingWorkspacePage() {
               )}
               {editor?.kind === "sales" && ticketTypes.data && (
                 <SalesRulesForm
-                  key={editor.ticketTypeId}
+                  key={`${editor.ticketTypeId}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.salesStartsAt ?? "none"}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.salesEndsAt ?? "none"}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.minPerOrder}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.maxPerOrder}`}
                   ticketType={ticketTypes.data.find((item) => item.id === editor.ticketTypeId)!}
                   event={selectedEvent}
                   pending={salesMutation.isPending}
@@ -1116,7 +1121,7 @@ export function TicketingWorkspacePage() {
               )}
               {editor?.kind === "capacity" && ticketTypes.data && (
                 <CapacityAdjustmentForm
-                  key={editor.ticketTypeId}
+                  key={`${editor.ticketTypeId}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.capacity}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.issuedQuantity}-${ticketTypes.data.find((item) => item.id === editor.ticketTypeId)?.heldQuantity}`}
                   ticketType={ticketTypes.data.find((item) => item.id === editor.ticketTypeId)!}
                   event={selectedEvent}
                   pending={capacityMutation.isPending}
