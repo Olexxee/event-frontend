@@ -232,7 +232,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     <section className="event-editor-page">
       <header className="event-editor-heading">
         <div><p className="eyebrow">EVENT DRAFT</p><h2>{mode === "create" ? "Create an event." : "Edit event draft."}</h2><p>Save a draft first. Publishing is a separate backend-gated action.</p></div>
-        <Link to={`/organizer/${organizationId}`}>Cancel</Link>
+        <div className="event-editor-heading-actions">{mode === "edit" && existingEvent.data?.status === "DRAFT" && <Link className="button-secondary" to={`/organizer/${organizationId}/events/${eventId}/preview`}>Preview saved draft</Link>}<Link to={`/organizer/${organizationId}`}>Cancel</Link></div>
       </header>
 
       {categories.isPending && <p className="state-message">Loading event categories…</p>}
