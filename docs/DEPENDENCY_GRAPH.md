@@ -155,3 +155,4 @@ VERIFICATION:
 - 2026-12-01: Events PR #60 merged the Vybe provider application, approval and managed offering read contracts; event-frontend PR #35 delivered the provider application/status workspace. The offering editor is now next.
 
 - 2026-12-02: Added the event-builder experience workstream and dependency sequence after auditing the existing organizer draft, media and publish journeys.
+- 2026-12-02: Implemented shared public event presentation, authenticated organization-scoped draft preview and a backend-aligned publish-readiness summary. Remaining sequence: interaction/browser tests, timezone and field validation improvements, and responsive/accessibility release QA.
