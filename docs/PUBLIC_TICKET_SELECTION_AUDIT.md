@@ -1,6 +1,7 @@
 # Public Ticket Selection — Audit and Implementation Contract
 
 **Updated:** 2026-12-02  
+**Implementation:** Merged in [frontend PR #48](https://github.com/Olexxee/event-frontend/pull/48); exact-head CI [run #153](https://github.com/Olexxee/event-frontend/actions/runs/46980099992) passed. Browser E2E and production smoke testing remain outstanding.  
 **Frontend repository:** `Olexxee/event-frontend`  
 **Backend repository:** `Olexxee/Events`  
 **Guest catalogue policy:** [Events PR #74](https://github.com/Olexxee/Events/pull/74)
