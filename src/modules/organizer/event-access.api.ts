@@ -83,7 +83,7 @@ export async function issueAccessInvitation(accessToken: string, organizationId:
   return response.data;
 }
 export async function resendAccessInvitation(accessToken: string, organizationId: string, eventId: string, invitationId: string) {
-  const response = await apiRequest<ApiEnvelope<{ invitation: AccessInvitation }>>(
+  const response = await apiRequest<ApiEnvelope<{ invitation: InvitationDeliveryResult }>>(
     `${base(organizationId, eventId)}/invitations/${encodeURIComponent(invitationId)}/resend`,
     { method: "POST", body: {}, accessToken },
   );
