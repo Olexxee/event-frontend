@@ -59,6 +59,28 @@ export async function getMyOrganizerApplications(accessToken: string) {
   return response.data.applications;
 }
 
+export type OrganizationOrganizerApplication = {
+  id: string;
+  organizationId: string;
+  status: OrganizerApplicationStatus;
+  submittedAt: string;
+  reviewedAt: string | null;
+  decisionReason: string | null;
+};
+
+export async function getOrganizationOrganizerApplications(
+  accessToken: string,
+  organizationId: string,
+) {
+  const response = await apiRequest<
+    ApiEnvelope<{ applications: OrganizationOrganizerApplication[] }>
+  >(
+    "/organizations/" + encodeURIComponent(organizationId) + "/organizer-applications",
+    { accessToken },
+  );
+  return response.data.applications;
+}
+
 export async function submitOrganizerApplication(
   accessToken: string,
   input: { organizationId: string; applicationMessage: string; websiteUrl?: string },
