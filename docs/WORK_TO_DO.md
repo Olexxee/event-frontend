@@ -24,7 +24,7 @@ This document is the working queue. Update the status and evidence as each item 
 ### P2 — Workspace completeness
 
 - [ ] **Paginate managed events.** The current frontend/backend contract is capped at 100 results. Add stable cursor pagination, explicit loaded/total counts where supported, filters and deterministic ordering.
-- [ ] **Implement organizer Guest Access UI.** First verify Event Access DTOs, pagination, organization/event scoping, permissions, invitation lifecycle, grant lifecycle and audit fields. Keep requests, invitations and grants distinct; an access grant is not a ticket.
+- [ ] **Implement organizer Guest Access UI.** Backend request pagination and event-scoped invitation/grant read APIs are merged (Events PR #64). Keep the UI blocked on the secure invitation-delivery contract and remaining route-authorization/lifecycle-race tests. Build three independent views—Requests, Invitations and Access grants; an access grant is not a ticket.
 - [ ] **Implement organizer Ticket Catalogue UI.** Verify managed ticket-type and inventory contracts. Show configuration and inventory only where supported; do not invent sales, revenue, orders, payment, issued-ticket or attendance data.
 - [ ] **Implement organization profile and member management.** Verify APIs before building edit profile, contact details, invitations, role changes, member removal and activity history. Organization roles must remain separate from event-scoped staff permissions.
 - [ ] **Implement Event Operations only after backend support exists.** Define event-scoped staff assignment/revocation, admission validation, duplicate-scan protection, offline behaviour, exception handling and audit history before exposing controls.
@@ -61,7 +61,7 @@ Audit each capability against the same checklist:
 | Organizer onboarding | Organization create/list and organizer application flow implemented | Ownership, duplicate submissions, review transitions, NEEDS_INFORMATION response, suspension/revocation and verified-email policy |
 | Organizer event management | Managed list, draft editor, preview and publish handoff implemented | 100-item cap, stale updates, publish preflight, retry/idempotency, moderation rejection and full journey |
 | Media and branding | Server-managed upload and attachment workflows integrated | File content validation, limits, cancellation/cleanup, orphan cleanup, cross-organization isolation, replacement races and delivery authorization |
-| Guest access | Backend foundation; organizer UI is a placeholder | Request/invitation/grant lifecycle, event scoping, permissions, expiry, revoke and audit |
+| Guest access | Backend lifecycle foundation plus paginated organizer read APIs; organizer UI is a placeholder | Secure invitation delivery, route-level authorization, lifecycle race/expiry coverage and complete browser journeys |
 | Ticketing | Backend catalogue/inventory foundations; organizer UI is a placeholder | Ticket type lifecycle, capacity correctness, hold expiry/release, concurrency, idempotency and separation from payment |
 | Event operations | Not ready; UI is a placeholder | Staff scope, admission credential validation, duplicate scans, offline/retry behaviour, manual exceptions and audit |
 | Vybe customer discovery | Public catalogue, detail and read-only availability flows implemented | Search/filter completeness, timezone/date boundaries, stale availability, privacy and responsive journeys |
@@ -135,21 +135,38 @@ The 2026-12-02 dashboard audit was based on repository source and API/service co
 - Request submission serializes concurrent submissions for the same event/user pair with a PostgreSQL advisory transaction lock.
 - Mutations generally write audit records and outbox messages in the same database transaction.
 - Invitation tokens are random, persisted as SHA-256 digests, single-use by status transition, and bound to the intended authenticated recipient account.
+- Merged in Events PR #64: organizer request, invitation and access-grant lists are event-scoped and cursor-paginated; list responses omit token digests.
+- The merged PR's PostgreSQL integration suite verifies request pagination, invitation listing, grant listing and the distinction between an active grant and checkout eligibility. The exact final PR head passed Prisma validation, migrations, typecheck, lint, formatting, all tests and build.
 - Access grant, invitation and request are separate persisted models and must remain separate in the UI.
+- Evidence level: source verified and automated PostgreSQL integration verified; no browser journey or production smoke test has been performed.
+
+### 6.1.1 Merged organizer read contracts — Events PR #64
+
+The backend read contracts are now available:
+
+| Purpose | Endpoint | Query |
+|---|---|---|
+| Pending access requests | `GET /organizations/:organizationId/events/:eventId/access-requests` | `limit` (default 25, max 100), opaque `cursor` |
+| Invitations | `GET /organizations/:organizationId/events/:eventId/invitations` | `limit`, `cursor`, optional `status` |
+| Access grants | `GET /organizations/:organizationId/events/:eventId/access-grants` | `limit`, `cursor`, optional `status` |
+
+Each response contains its resource collection and `pageInfo: { hasMore, nextCursor }`. Treat `nextCursor` as opaque; do not decode or construct it. Invitation status filters include PENDING, ACCEPTED, DECLINED, EXPIRED and REVOKED. Grant filters include ACTIVE, REVOKED and EXPIRED.
+
+All three endpoints require an active OWNER/ADMIN membership, active organization, active organizer approval and event ownership by that organization. The list DTOs do not expose invitation token digests. The existing invitation-creation response still returns the raw token to the caller; this is not email delivery.
 
 ### 6.2 Findings / gaps
 
 | Priority | Finding | Evidence / consequence | Required resolution |
 |---|---|---|---|
-| P1 | No organizer list endpoint for invitations or grants | Current routes expose pending-request listing plus mutation endpoints, but no event-scoped invitation/grant list. Organizers cannot inspect issued invitations or current grants before deciding what to revoke. | Add authorized, paginated event-scoped read contracts for invitations and grants, with minimal recipient fields and explicit status/expiry/source. |
+| P1 — resolved in Events PR #64 | No organizer list endpoint for invitations or grants | Added event-scoped, owner/admin-authorized invitation and access-grant list endpoints with bounded pagination; token digests are excluded from responses. | Complete frontend integration after invitation delivery and remaining authorization tests are settled. |
 | P1 | Invitation delivery is not proven | Invitation issuance returns the raw token to the API caller; the outbox event payload contains event/invitation/recipient/expiry metadata, not the raw token. No invitation email dispatcher was found in the inspected outbox source tree. Do not claim that issuing an invitation sends email. | Choose a secure delivery design. Prefer token delivery via a dedicated notification workflow; never persist or log raw tokens. Add delivery status, retry and failure visibility. |
-| P1 | Lifecycle test coverage is inadequate | `tests/event-access.integration.test.ts` only tests duplicate concurrent request submission and withdrawal/retry. It is conditionally skipped when `DATABASE_URL` is absent; current CI workflow sets PostgreSQL `DATABASE_URL`, runs migrations, then `npm test`, so this suite should be enabled in CI. | Expand PostgreSQL integration tests to cover full request, invitation and grant lifecycle, authorization boundaries, expiry and races. Assert the suite ran in CI rather than relying on a green aggregate test command. |
-| P1 | Request list is capped at 100 with no pagination | `listRequests` orders oldest-first and uses `take: 100`; older pending requests can become permanently invisible in the organizer queue. | Implement cursor pagination with deterministic compound ordering and a stable cursor. |
+| P1 — partially resolved in Events PR #64 | Lifecycle test coverage is incomplete | PostgreSQL integration coverage now verifies request pagination, invitation visibility, grant visibility and checkout-eligibility semantics; CI ran the database-backed suite successfully. Controller authorization, expiry-worker behaviour and lifecycle races remain unproven. | Add route-level authorization and race/expiry tests before exposing the dashboard. |
+| P1 — resolved in Events PR #64 | Request list is capped at 100 with no pagination | Replaced the fixed 100-row result with bounded cursor pagination, deterministic `createdAt`/ID ordering, a default page size of 25 and a maximum of 100. | Frontend must preserve the opaque cursor and event scope when loading subsequent pages. |
 | P2 | No organizer summary/read model | Dashboard cannot show counts for pending requests, pending invitations or active grants without multiple ad hoc queries. | Add a compact event-scoped summary only after list contracts are stable; derive every count from persisted states and document freshness. |
 | P2 | Policy-change and race semantics need explicit tests | Access policy, invitation response, request decision, invitation revocation and grant revocation can race. Existing conditional updates help, but the full invariants are not tested. | Add concurrent integration tests and specify outcomes for policy changes, duplicate acceptance, acceptance-vs-revocation and approval-vs-withdrawal. |
 | P2 | Grant semantics need UI-safe wording | An invitation acceptance can create a grant with `canCheckout=false` under `APPROVAL_REQUIRED`; an approved access request can later enable checkout. A grant is therefore not synonymous with checkout eligibility. | Display access visibility and checkout eligibility as distinct states; do not label every active grant as “approved to buy” or “ticketed”. |
 | P2 | Invitation recipient discovery is restrictive | Invitation issuance looks up an existing active, email-verified account by exact normalized email. | Make the limitation explicit in UI. Decide separately whether non-account email invitations are a future requirement; do not silently create accounts or send raw invite links. |
-| P2 | Test suite currently proves only one narrow concurrency property | No tests in this suite exercise organizer list/decision/invitation/revoke controllers, authorization scoping, invitation token binding, or expiry worker behaviour. | Add service/integration and route-level authorization tests before exposing the dashboard. |
+| P2 | Test suite still lacks full route and lifecycle coverage | The new integration assertions cover the read contracts, but do not yet exercise organizer list/decision/invitation/revoke controllers, cross-organization denial, invitation expiry-worker behaviour or competing lifecycle mutations. | Add service/integration and route-level authorization tests before exposing the dashboard. |
 
 ### 6.3 Guest Access domain invariants
 
@@ -169,9 +186,9 @@ The DAG below is the implementation plan. A node is ready only when all incoming
 flowchart TD
   A[Confirm domain invariants and policy matrix] --> B[Verify event and organization authorization]
   B --> C[Define list DTOs and cursor pagination]
-  C --> D[Implement invitation and grant read APIs]
-  C --> E[Paginate pending access requests]
-  D --> F[Add API contract and authorization tests]
+  C --> D[Invitation and grant read APIs — merged]
+  C --> E[Request pagination — merged]
+  D --> F[Complete API contract and authorization tests]
   E --> F
   A --> G[Define invitation delivery contract]
   G --> H[Implement secure notification dispatch and delivery states]
@@ -192,9 +209,9 @@ flowchart TD
 | Batch | Work | Exit condition |
 |---|---|---|
 | 0 | Domain invariants, policy matrix, event/organization authorization review | Written contract and threat cases agreed |
-| 1 | Request pagination; invitation/grant read DTOs and endpoints | Stable event-scoped read APIs; no cross-organization leakage |
+| 1 | Request pagination; invitation/grant read DTOs and endpoints — completed in Events PR #64 | Event-scoped read APIs merged; PostgreSQL integration tests pass |
 | 2 | Invitation delivery architecture and implementation | Raw token handled safely; delivery/retry state observable; no false “sent” state |
-| 3 | Backend integration and route authorization tests | Lifecycle, scoping, concurrency and expiry cases pass against PostgreSQL |
+| 3 | Remaining backend route authorization and lifecycle tests | Cross-organization denial, concurrency and expiry cases pass against PostgreSQL |
 | 4 | Frontend API client, query invalidation and organizer UI | Requests, invitations and grants are independently manageable |
 | 5 | Browser, accessibility and safe production verification | Complete organizer and recipient journeys verified |
 
