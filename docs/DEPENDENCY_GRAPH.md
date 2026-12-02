@@ -41,6 +41,7 @@ flowchart TD
 | Events consumer discovery/detail | Existing public API contracts and shared shell | Independent organizer work | URL/form synchronization is fixed; continue pagination and journey regression coverage |
 | Identity/session hardening | Auth API contract and shared API client | Public discovery QA | Preserve anonymous vs unavailable distinction; test refresh and logout |
 | Organizer Guest Access | Managed events plus Event Access route/DTO/permission review | Vybe provider contract work | Requests, invitations and grants are separate audited entities |
+| Event builder experience | Current editor and backend publish contract audit | Guest Access design review | Private draft preview, truthful readiness, timezone safety and media lifecycle |
 | Organizer Ticket Catalogue | Ticketing managed type and inventory contracts | Other independent UI work | No sales, revenue, payments or admission claims |
 | Vybe provider workspace | Auth/org context; merged org-scoped application and approval reads | Guest Access design/review | Provider application/status UI in progress; no inference from historical application state |
 | Vybe offering editor | Provider eligibility + merged managed offering list/detail + create/update APIs | Shared responsive QA | Category-specific schemas; immutable published versions |
