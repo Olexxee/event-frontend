@@ -306,9 +306,9 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
           {mode === "edit" && existingEvent.data && accessToken && (
             <div id="event-section-media">
               <EventMediaManager
-              accessToken={accessToken}
-              organizationId={organizationId}
-              eventId={eventId}
+                accessToken={accessToken}
+                organizationId={organizationId}
+                eventId={eventId}
                 initialAttachments={existingEvent.data.mediaAttachments}
               />
             </div>
