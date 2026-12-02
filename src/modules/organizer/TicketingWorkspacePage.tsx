@@ -96,11 +96,12 @@ function localValue(value: string | null, timezone: string) {
   }
 }
 
+function isSellableManagementState(event: ManagedEvent) {
+  return event.status === "PUBLISHED" || event.status === "SALES_PAUSED";
+}
+
 function isEditableEvent(event: ManagedEvent) {
-  return (
-    ["PUBLISHED", "SALES_PAUSED"].includes(event.status) &&
-    event.moderationStatus === "CLEAR"
-  );
+  return isSellableManagementState(event) && event.moderationStatus === "CLEAR";
 }
 
 function canCreateTicketType(event: ManagedEvent) {
@@ -565,7 +566,7 @@ function CapacityAdjustmentForm({
   const [formError, setFormError] = useState("");
   const canIncrease =
     ticketType.status !== "ARCHIVED" &&
-    ["PUBLISHED", "SALES_PAUSED"].includes(event.status) &&
+    isSellableManagementState(event) &&
     event.moderationStatus === "CLEAR";
   const minimumCapacity = Math.max(
     1,
@@ -651,7 +652,7 @@ function TicketTypeCard({
   const editable = isEditableEvent(event) && ticketType.status !== "ARCHIVED";
   const canResume =
     ticketType.status === "PAUSED" &&
-    ["PUBLISHED", "SALES_PAUSED"].includes(event.status) &&
+    isSellableManagementState(event) &&
     event.moderationStatus === "CLEAR";
   const benefits = current?.benefits ?? [];
 
@@ -704,7 +705,7 @@ function TicketTypeCard({
           <button type="button" className="button-secondary" disabled={busy} onClick={() => onStatus(ticketType.id, "PAUSED")}>Pause sales</button>
         )}
         {canResume && (
-          <button type="button" className="button-secondary" disabled={busy} onClick={() => onStatus(ticketType.id, "ACTIVE")}>Resume sales</button>
+          <button type="button" className="button-secondary" disabled={busy} onClick={() => onStatus(ticketType.id, "ACTIVE")}>Reactivate type</button>
         )}
         {ticketType.status !== "ARCHIVED" && (
           <button type="button" className="ticketing-danger-button" disabled={busy} onClick={() => setConfirmArchive((value) => !value)}>Archive</button>
