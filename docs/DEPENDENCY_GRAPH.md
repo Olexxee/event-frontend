@@ -41,6 +41,7 @@ flowchart TD
 | Events consumer discovery/detail | Existing public API contracts and shared shell | Independent organizer work | URL/form synchronization is fixed; continue pagination and journey regression coverage |
 | Identity/session hardening | Auth API contract and shared API client | Public discovery QA | Preserve anonymous vs unavailable distinction; test refresh and logout |
 | Organizer Guest Access | Managed events plus Event Access route/DTO/permission review | Vybe provider contract work | Requests, invitations and grants are separate audited entities |
+| Event builder experience | Current editor and backend publish contract audit | Guest Access design review | Private draft preview, truthful readiness, timezone safety and media lifecycle |
 | Organizer Ticket Catalogue | Ticketing managed type and inventory contracts | Other independent UI work | No sales, revenue, payments or admission claims |
 | Vybe provider workspace | Auth/org context; merged org-scoped application and approval reads | Guest Access design/review | Provider application/status UI in progress; no inference from historical application state |
 | Vybe offering editor | Provider eligibility + merged managed offering list/detail + create/update APIs | Shared responsive QA | Category-specific schemas; immutable published versions |
@@ -84,7 +85,25 @@ Recommended execution order:
 
 The provider read contracts are hard prerequisites. Do not infer active approval from an old APPROVED application or use public catalogue detail to edit a draft. Keep one focused implementation PR open at a time.
 
-## 5. Feature dependency template
+## 5. Event builder dependency sequence
+
+The detailed findings and acceptance criteria are in [Event Builder Interaction Audit](./EVENT_BUILDER_INTERACTION_AUDIT.md).
+
+```mermaid
+flowchart TD
+  A[Confirm event semantics and publish contract] --> C[Extract shared public event presentation]
+  B[Fix create-save dirty-state transition] --> F[Section navigation and field validation]
+  C --> D[Authenticated draft preview]
+  D --> E[Publish readiness summary]
+  F --> H[Interaction and browser tests]
+  G[Saved media and event cover cards] --> H
+  E --> H
+  H --> I[Responsive, accessibility and release QA]
+```
+
+Topological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The critical path is A -> C -> D -> E -> H -> I. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.
+
+## 6. Feature dependency template
 
 Copy this block into a feature plan or PR description:
 
@@ -130,7 +149,9 @@ VERIFICATION:
 - Manual journey:
 ```
 
-## 6. Change log
+## 7. Change log
 
 - 2026-12-01: Initial dependency register created from the current frontend architecture, implementation plan and known backend boundaries.
 - 2026-12-01: Events PR #60 merged the Vybe provider application, approval and managed offering read contracts; event-frontend PR #35 delivered the provider application/status workspace. The offering editor is now next.
+
+- 2026-12-02: Added the event-builder experience workstream and dependency sequence after auditing the existing organizer draft, media and publish journeys.
