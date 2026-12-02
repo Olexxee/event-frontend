@@ -84,7 +84,25 @@ Recommended execution order:
 
 The provider read contracts are hard prerequisites. Do not infer active approval from an old APPROVED application or use public catalogue detail to edit a draft. Keep one focused implementation PR open at a time.
 
-## 5. Event builder dependency sequence\n\nThe detailed findings and acceptance criteria are in [Event Builder Interaction Audit](./EVENT_BUILDER_INTERACTION_AUDIT.md).\n\n```mermaid\nflowchart TD\n  A[Confirm event semantics and publish contract] --> C[Extract shared public event presentation]\n  B[Fix create-save dirty-state transition] --> F[Section navigation and field validation]\n  C --> D[Authenticated draft preview]\n  D --> E[Publish readiness summary]\n  F --> H[Interaction and browser tests]\n  G[Saved media and event cover cards] --> H\n  E --> H\n  H --> I[Responsive, accessibility and release QA]\n```\n\nTopological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The critical path is A -> C -> D -> E -> H -> I. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.\n\n## 6. Feature dependency template
+## 5. Event builder dependency sequence
+
+The detailed findings and acceptance criteria are in [Event Builder Interaction Audit](./EVENT_BUILDER_INTERACTION_AUDIT.md).
+
+```mermaid
+flowchart TD
+  A[Confirm event semantics and publish contract] --> C[Extract shared public event presentation]
+  B[Fix create-save dirty-state transition] --> F[Section navigation and field validation]
+  C --> D[Authenticated draft preview]
+  D --> E[Publish readiness summary]
+  F --> H[Interaction and browser tests]
+  G[Saved media and event cover cards] --> H
+  E --> H
+  H --> I[Responsive, accessibility and release QA]
+```
+
+Topological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The critical path is A -> C -> D -> E -> H -> I. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.
+
+## 6. Feature dependency template
 
 Copy this block into a feature plan or PR description:
 
@@ -134,4 +152,5 @@ VERIFICATION:
 
 - 2026-12-01: Initial dependency register created from the current frontend architecture, implementation plan and known backend boundaries.
 - 2026-12-01: Events PR #60 merged the Vybe provider application, approval and managed offering read contracts; event-frontend PR #35 delivered the provider application/status workspace. The offering editor is now next.
-\n- 2026-12-02: Added the event-builder experience workstream and dependency sequence after auditing the existing organizer draft, media and publish journeys.\n
+
+- 2026-12-02: Added the event-builder experience workstream and dependency sequence after auditing the existing organizer draft, media and publish journeys.
