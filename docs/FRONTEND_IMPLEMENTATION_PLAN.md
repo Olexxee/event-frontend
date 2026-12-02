@@ -32,7 +32,7 @@
 | Public event details | Implemented with timezone-aware schedules and access-policy labels | Separate 404 from service failure; add schedule/timezone/access-state regression tests |
 | Browser identity and recovery | Current routes implemented | Refresh concurrency, logout/cache behaviour and recovery integration tests |
 | Organizer onboarding | Implemented | Application lifecycle and permission integration tests |
-| Organizer workspace and event editor | Organization context, managed events, draft editor, media and publish flow implemented | Event builder redesign, private preview, publish-readiness summary and browser journey coverage |
+| Organizer workspace and event editor | Organization context, managed events, draft editor, media, private preview and readiness summary implemented | Organization-scoped approval read integration, timezone safety, field-level validation and browser journey coverage |
 | Organizer Guest Access | Honest placeholder | Integrate existing Event Access APIs after DTO/permission audit |
 | Organizer Ticketing | Honest placeholder | Build ticket catalogue/inventory UI against existing APIs; no checkout/payment |
 | Organization Settings | Branding manager integrated | Profile and member management await verified backend contracts |
