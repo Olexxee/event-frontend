@@ -4,6 +4,7 @@ import { Link, useOutletContext, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getManagedEvents, publishManagedEvent, type ManagedEvent, type Organization } from "./organizer.api";
+import { getManagedEventCoverUrl } from "./managed-event-presentation.mjs";
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : "The request could not be completed. Try again.";
@@ -41,9 +42,11 @@ function ManagedEventCard({
   setConfirming: (eventId: string | null) => void;
 }) {
   const place = [event.venue?.displayName, event.venue?.city, event.venue?.state].filter(Boolean).join(" · ");
+  const coverUrl = getManagedEventCoverUrl(event.mediaAttachments);
   return (
     <article className="managed-event-card">
-      <div className="managed-event-art" aria-hidden="true">
+      <div className={`managed-event-art${coverUrl ? " has-cover" : ""}`} aria-hidden="true">
+        {coverUrl && <img src={coverUrl} alt="" loading="lazy" />}
         <span>{event.category.name}</span>
         <strong>{eventStatus(event.status)}</strong>
       </div>
@@ -124,11 +127,12 @@ export function ManagedEventsPage() {
         <Link className="create-event-link" to={`/organizer/${organization.id}/events/new`}><span aria-hidden="true">＋</span> Create event</Link>
       </header>
 
-      <div className="managed-event-stats" aria-label="Event counts">
-        <div><span>Total events</span><strong>{managedEvents.length}</strong></div>
+      <div className="managed-event-stats" aria-label="Loaded event counts">
+        <div><span>Loaded events</span><strong>{managedEvents.length}</strong></div>
         <div><span>Drafts</span><strong>{draftCount}</strong></div>
         <div><span>Published</span><strong>{publishedCount}</strong></div>
       </div>
+      <p className="managed-events-count-note">Counts reflect the loaded results only. This list currently returns a maximum of 100 events.</p>
 
       {events.isPending && <div className="workspace-state" role="status"><span className="loading-orbit" /><p>Loading your events…</p></div>}
       {events.isError && (
