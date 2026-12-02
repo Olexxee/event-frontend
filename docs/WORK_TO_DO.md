@@ -136,6 +136,7 @@ The 2026-12-02 dashboard audit was based on repository source and API/service co
 - Mutations generally write audit records and outbox messages in the same database transaction.
 - Invitation tokens are random, persisted as SHA-256 digests, single-use by status transition, and bound to the intended authenticated recipient account.
 - Merged in Events PR #64: organizer request, invitation and access-grant lists are event-scoped and cursor-paginated; list responses omit token digests.
+- Merged in Events PR #66: invitation tokens are encrypted in the transactional outbox, raw tokens are no longer returned to organizer clients, and a shared email dispatcher exposes QUEUED/SENT/FAILED delivery state with bounded retries and audited manual resend.
 - The merged PR's PostgreSQL integration suite verifies request pagination, invitation listing, grant listing and the distinction between an active grant and checkout eligibility. The exact final PR head passed Prisma validation, migrations, typecheck, lint, formatting, all tests and build.
 - Access grant, invitation and request are separate persisted models and must remain separate in the UI.
 - Evidence level: source verified and automated PostgreSQL integration verified; no browser journey or production smoke test has been performed.
@@ -152,15 +153,15 @@ The backend read contracts are now available:
 
 Each response contains its resource collection and `pageInfo: { hasMore, nextCursor }`. Treat `nextCursor` as opaque; do not decode or construct it. Invitation status filters include PENDING, ACCEPTED, DECLINED, EXPIRED and REVOKED. Grant filters include ACTIVE, REVOKED and EXPIRED.
 
-All three endpoints require an active OWNER/ADMIN membership, active organization, active organizer approval and event ownership by that organization. The list DTOs do not expose invitation token digests. The existing invitation-creation response still returns the raw token to the caller; this is not email delivery.
+All three endpoints require an active OWNER/ADMIN membership, active organization, active organizer approval and event ownership by that organization. The list DTOs do not expose invitation token digests. Merged Events PR #66 removes raw invitation tokens from organizer responses. Encrypted token material is held in the transactional outbox and dispatched through the shared email service; SENT means accepted by the provider, not confirmed inbox delivery.
 
 ### 6.2 Findings / gaps
 
 | Priority | Finding | Evidence / consequence | Required resolution |
 |---|---|---|---|
-| P1 — resolved in Events PR #64 | No organizer list endpoint for invitations or grants | Added event-scoped, owner/admin-authorized invitation and access-grant list endpoints with bounded pagination; token digests are excluded from responses. | Complete frontend integration after invitation delivery and remaining authorization tests are settled. |
-| P1 | Invitation delivery is not proven | Invitation issuance returns the raw token to the API caller; the outbox event payload contains event/invitation/recipient/expiry metadata, not the raw token. No invitation email dispatcher was found in the inspected outbox source tree. Do not claim that issuing an invitation sends email. | Choose a secure delivery design. Prefer token delivery via a dedicated notification workflow; never persist or log raw tokens. Add delivery status, retry and failure visibility. |
-| P1 — partially resolved in Events PR #64 | Lifecycle test coverage is incomplete | PostgreSQL integration coverage now verifies request pagination, invitation visibility, grant visibility and checkout-eligibility semantics; CI ran the database-backed suite successfully. Controller authorization, expiry-worker behaviour and lifecycle races remain unproven. | Add route-level authorization and race/expiry tests before exposing the dashboard. |
+| P1 — resolved in Events PR #64 | No organizer list endpoint for invitations or grants | Added event-scoped, owner/admin-authorized invitation and access-grant list endpoints with bounded pagination; token digests are excluded from responses. | Frontend list integration is implemented in the current branch; browser and production verification remain. |
+| P1 — resolved in Events PR #66 | Invitation delivery is not proven | Raw tokens are no longer returned to the organizer. AES-256-GCM encrypted token material is stored in the transactional outbox; the shared dispatcher sends invitation email and records QUEUED/SENT/FAILED, with bounded retry and audited manual resend. | Frontend delivery-state display is implemented in the current branch. Provider acceptance is not inbox delivery; retain this distinction. |
+| P1 — partially resolved in Events PR #64/#66 | Lifecycle test coverage is incomplete | PostgreSQL integration coverage verifies request pagination, invitation visibility, grant visibility and checkout-eligibility semantics. Secure delivery and resend are implemented, but controller authorization, expiry-worker behaviour and lifecycle races remain unproven. | Add route-level authorization and race/expiry tests; cover outbox delivery/retry and invitation expiry before production sign-off. |
 | P1 — resolved in Events PR #64 | Request list is capped at 100 with no pagination | Replaced the fixed 100-row result with bounded cursor pagination, deterministic `createdAt`/ID ordering, a default page size of 25 and a maximum of 100. | Frontend must preserve the opaque cursor and event scope when loading subsequent pages. |
 | P2 | No organizer summary/read model | Dashboard cannot show counts for pending requests, pending invitations or active grants without multiple ad hoc queries. | Add a compact event-scoped summary only after list contracts are stable; derive every count from persisted states and document freshness. |
 | P2 | Policy-change and race semantics need explicit tests | Access policy, invitation response, request decision, invitation revocation and grant revocation can race. Existing conditional updates help, but the full invariants are not tested. | Add concurrent integration tests and specify outcomes for policy changes, duplicate acceptance, acceptance-vs-revocation and approval-vs-withdrawal. |
@@ -288,3 +289,20 @@ flowchart TD
 - Event Operations must not be implemented as a scanner UI before credential issuance and event-scoped staff permissions exist.
 - Insights come after the workflows that generate trustworthy data.
 - Payment integration remains deferred; non-payment catalogue configuration and inventory correctness should be completed first.
+
+
+### 6.8 Guest Access frontend implementation — branch `feat/organizer-guest-access-workspace`
+
+**Status:** Implemented in source; awaiting PR CI, browser QA and safe production verification.
+
+- Replaced the organization-level Guest Access placeholder with an event-scoped workspace. Only PUBLISHED, SALES_PAUSED and ONGOING events are selectable because the backend access workflow requires a live event.
+- Added three independent views: Requests, Invitations and Access grants.
+- Added typed API functions for the exact backend routes and response DTOs.
+- All list requests use the backend's opaque cursor and bounded page size; the UI exposes a next-page action and does not silently truncate the list.
+- Request decisions require a 5–1000 character reason, matching backend validation.
+- Invitation issue requires an email address and explicitly states that the recipient must already have an active, verified Events account. Failed delivery can be manually requeued; the backend enforces pending/unexpired status and a three-resend-per-24-hour limit.
+- Invitation revoke and grant revoke require a reason. Platform-only holds and platform grant revocation are not exposed to organizers.
+- Grant detail visibility and checkout eligibility are shown separately. The UI explicitly states that a grant is not a ticket, payment record or admission credential.
+- Loading, empty, error/retry, mutation error and pagination states are included; query invalidation is scoped to the selected organization/event.
+- CSS uses responsive grid/flex layouts, visible focusable native controls and reduced-motion handling.
+- Evidence so far: source implementation only. Still required: latest-head CI, browser tests for each lifecycle, authorization-denial checks, keyboard/screen-reader review and production-safe read-only smoke verification.
