@@ -144,6 +144,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         : updateEventDraft(accessToken, eventId, input);
     },
     onSuccess: async (savedEvent) => {
+      setIsDirty(false);
       await queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] });
       if (mode === "create") {
         allowSavedNavigationRef.current = true;
@@ -155,7 +156,6 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         return;
       }
       await queryClient.invalidateQueries({ queryKey: ["managed-event", userId, eventId] });
-      setIsDirty(false);
     },
   });
 
@@ -248,6 +248,8 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             <a href="#event-section-venue">04 Venue</a>
             <a href="#event-section-media">05 Media</a>
           </nav>
+          <fieldset className="event-editor-fields" disabled={saveMutation.isPending}>
+            <legend className="sr-only">Event details</legend>
           <section id="event-section-details" aria-label="Basic information" className="event-editor-section">
             <p className="eyebrow">01 / BASIC INFORMATION</p>
             <label>Event title<input value={title} onChange={(event) => { const value = event.target.value; setTitle(value); if (!slugTouched) setSlug(slugFromTitle(value)); }} required minLength={3} maxLength={180} /></label>
@@ -303,12 +305,12 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
 
           {mode === "edit" && existingEvent.data && accessToken && (
             <div id="event-section-media">
-            <EventMediaManager
+              <EventMediaManager
               accessToken={accessToken}
               organizationId={organizationId}
               eventId={eventId}
-              initialAttachments={existingEvent.data.mediaAttachments}
-            />
+                initialAttachments={existingEvent.data.mediaAttachments}
+              />
             </div>
           )}
           {mode === "create" && (
@@ -319,6 +321,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             </section>
           )}
           {(formError || saveMutation.isError) && <p className="auth-error" role="alert">{formError || errorMessage(saveMutation.error)}</p>}
+          </fieldset>
           <div className="event-editor-footer"><p>Saving creates or updates a draft. It does not publish the event.</p><button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : "Save draft"}</button></div>
         </form>
       )}
