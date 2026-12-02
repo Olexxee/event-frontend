@@ -40,12 +40,12 @@ function toPublicPreview(event: Awaited<ReturnType<typeof getManagedEvent>>): Pu
   };
 }
 
-function ReadinessItem({ label, ready, detail }: { label: string; ready: boolean; detail: string }) {
+function ReadinessItem({ label, ready, detail, pending = false }: { label: string; ready: boolean; detail: string; pending?: boolean }) {
   return (
-    <li className={ready ? "event-readiness-item is-ready" : "event-readiness-item is-blocked"}>
-      <span className="event-readiness-icon" aria-hidden="true">{ready ? "✓" : "!"}</span>
+    <li className={pending ? "event-readiness-item is-pending" : ready ? "event-readiness-item is-ready" : "event-readiness-item is-blocked"}>
+      <span className="event-readiness-icon" aria-hidden="true">{pending ? "…" : ready ? "✓" : "!"}</span>
       <div><strong>{label}</strong><p>{detail}</p></div>
-      <span className="event-readiness-status">{ready ? "Ready" : "Needs attention"}</span>
+      <span className="event-readiness-status">{pending ? "Checking" : ready ? "Ready" : "Needs attention"}</span>
     </li>
   );
 }
@@ -109,7 +109,7 @@ export function EventDraftPreviewPage() {
         {applicationsQuery.isPending && <p className="state-message">Checking organizer approval…</p>}
         {applicationsQuery.isError && <p className="auth-error" role="alert">Organizer approval could not be verified. Retry before treating this draft as ready. {errorMessage(applicationsQuery.error)}</p>}
         <ul className="event-readiness-list">
-          <ReadinessItem label="Organizer approval" ready={approved} detail={approved ? "An approved organizer application exists for this organization." : "An approved organizer application is required."} />
+          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : approved ? "An approved organizer application exists for this organization." : "An approved organizer application is required."} />
           <ReadinessItem label="Moderation" ready={moderationReady} detail={moderationReady ? "Moderation status is CLEAR." : `Current moderation status: ${event.moderationStatus}.`} />
           <ReadinessItem label="Schedule" ready={scheduleReady} detail={scheduleReady ? "At least one schedule exists and every end time follows its start time." : "Add at least one valid schedule; each end time must follow its start time."} />
           <ReadinessItem label="Venue" ready={venueReady} detail={venueReady ? event.format === "ONLINE" ? "Online events do not require a venue." : "A venue record is present." : "In-person and hybrid events require a venue record."} />
