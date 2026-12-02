@@ -75,6 +75,14 @@ export async function decideAccessRequest(accessToken: string, organizationId: s
   );
   return response.data.decision;
 }
+export type InvitationDeliveryResult = {
+  id: string;
+  status: "PENDING";
+  expiresAt: string;
+  deliveryStatus: "QUEUED" | "SENT" | "FAILED";
+  deliverySentAt: string | null;
+  deliveryErrorCode: string | null;
+};
 export async function issueAccessInvitation(accessToken: string, organizationId: string, eventId: string, recipientEmail: string) {
   const response = await apiRequest<ApiEnvelope<{ invitation: InvitationDeliveryResult; deliveryStatus: string }>>(
     `${base(organizationId, eventId)}/invitations`,
