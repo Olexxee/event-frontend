@@ -1,0 +1,265 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../app/providers/AuthProvider";
+import { ApiError } from "../../shared/api/api-client";
+import { formatMinorToNaira } from "../../shared/money/naira.mjs";
+import {
+  calculateTicketSelectionTotal,
+  selectableTicketMaximum,
+} from "./ticket-selection.mjs";
+import {
+  getPublicTicketTypes,
+  type PublicTicketType,
+} from "./public-ticketing.api";
+import "./public-ticket-selection.css";
+
+function eventDate(value: string | null, timezone: string) {
+  if (!value) return null;
+  try {
+    return new Intl.DateTimeFormat("en-NG", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: timezone,
+    }).format(new Date(value));
+  } catch {
+    return null;
+  }
+}
+
+function accessError(error: unknown) {
+  if (!(error instanceof ApiError)) return null;
+  if (error.status === 401 || error.code === "AUTHENTICATION_REQUIRED") {
+    return "Sign in to view ticket options for this event.";
+  }
+  if (error.status === 403 || error.code === "EVENT_CHECKOUT_ACCESS_REQUIRED") {
+    return "This event requires approved access. Sign in with an eligible account or contact the organizer.";
+  }
+  if (
+    error.code === "EVENT_NOT_SELLABLE" ||
+    error.code === "EVENT_ADMISSION_CLOSED"
+  ) {
+    return "Ticket sales are not currently available for this event.";
+  }
+  return null;
+}
+
+function TicketOption({
+  ticketType,
+  timezone,
+  quantity,
+  onQuantityChange,
+}: {
+  ticketType: PublicTicketType;
+  timezone: string;
+  quantity: number;
+  onQuantityChange: (quantity: number) => void;
+}) {
+  const maximum = selectableTicketMaximum(ticketType);
+  const minimum = ticketType.minPerOrder;
+  const canSelect = maximum >= minimum && maximum > 0;
+  const salesEnd = eventDate(ticketType.salesEndsAt, timezone);
+
+  return (
+    <article className="public-ticket-card">
+      <div className="public-ticket-card-top">
+        <div>
+          <span className="public-ticket-class">
+            {ticketType.admissionClass || "ADMISSION"}
+          </span>
+          <h3>{ticketType.name}</h3>
+        </div>
+        <strong className="public-ticket-price">
+          {formatMinorToNaira(ticketType.currentVersion.unitPriceMinor)}
+        </strong>
+      </div>
+      {ticketType.description && (
+        <p className="public-ticket-description">{ticketType.description}</p>
+      )}
+      <div className="public-ticket-meta">
+        <span>
+          {ticketType.availableQuantity.toLocaleString("en-NG")} available
+        </span>
+        <span>
+          {minimum}–{ticketType.maxPerOrder} per order
+        </span>
+        {salesEnd && <span>Sales end {salesEnd}</span>}
+      </div>
+      {ticketType.currentVersion.benefits.length > 0 && (
+        <div className="public-ticket-benefits">
+          {ticketType.currentVersion.benefits.map((benefit) => (
+            <span key={benefit.code}>
+              {benefit.name} × {benefit.quantity}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="public-ticket-select-row">
+        <label>
+          Select quantity
+          <select
+            aria-label={`Quantity for ${ticketType.name}`}
+            value={quantity}
+            disabled={!canSelect}
+            onChange={(event) => onQuantityChange(Number(event.target.value))}
+          >
+            <option value={0}>Not selected</option>
+            {canSelect &&
+              Array.from(
+                { length: maximum - minimum + 1 },
+                (_, index) => minimum + index,
+              ).map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
+          </select>
+        </label>
+        {!canSelect && (
+          <span className="public-ticket-unavailable">
+            {ticketType.availableQuantity === 0
+              ? "Sold out"
+              : "Below minimum order"}
+          </span>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export function PublicTicketSelectionPanel({
+  eventId,
+  timezone,
+}: {
+  eventId: string;
+  timezone: string;
+}) {
+  const auth = useAuth();
+  const accessToken =
+    auth.status === "authenticated" ? auth.accessToken : undefined;
+  const identityKey =
+    auth.status === "authenticated" ? auth.user.id : "guest";
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const catalogue = useQuery({
+    queryKey: ["public-ticket-catalogue", eventId, identityKey],
+    queryFn: () => getPublicTicketTypes(eventId, accessToken),
+    enabled: auth.status !== "loading",
+    staleTime: 20_000,
+  });
+
+  const ticketTypes = catalogue.data ?? [];
+  const selected = ticketTypes
+    .map((ticketType) => ({
+      ticketType,
+      quantity: Math.min(
+        quantities[ticketType.id] ?? 0,
+        selectableTicketMaximum(ticketType),
+      ),
+    }))
+    .filter((item) => item.quantity > 0);
+  const selectedCount = selected.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
+  const totalMinor = calculateTicketSelectionTotal(
+    selected.map((item) => ({
+      unitPriceMinor: item.ticketType.currentVersion.unitPriceMinor,
+      quantity: item.quantity,
+    })),
+  );
+  const restrictedMessage = catalogue.isError
+    ? accessError(catalogue.error)
+    : null;
+
+  return (
+    <section
+      className="public-ticket-selection"
+      aria-labelledby="public-ticket-selection-title"
+    >
+      <div className="public-ticket-section-heading">
+        <div>
+          <p className="eyebrow">ADMISSION OPTIONS</p>
+          <h2 id="public-ticket-selection-title">Choose your tickets.</h2>
+          <p>
+            Prices and availability come from the live ticket catalogue. Your
+            selection here is only a preview.
+          </p>
+        </div>
+      </div>
+
+      {auth.status === "loading" && (
+        <div className="public-ticket-state" role="status">
+          Checking access…
+        </div>
+      )}
+      {catalogue.isPending && auth.status !== "loading" && (
+        <div className="public-ticket-state" role="status">
+          Loading ticket options…
+        </div>
+      )}
+      {catalogue.isError && restrictedMessage && (
+        <div className="public-ticket-access-state">
+          <p>{restrictedMessage}</p>
+          {(catalogue.error instanceof ApiError &&
+            (catalogue.error.status === 401 ||
+              catalogue.error.code === "AUTHENTICATION_REQUIRED")) && (
+            <Link to="/login">Sign in</Link>
+          )}
+        </div>
+      )}
+      {catalogue.isError && !restrictedMessage && (
+        <div className="public-ticket-access-state">
+          <p>Ticket options could not be loaded: {catalogue.error.message}</p>
+          <button type="button" onClick={() => void catalogue.refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
+      {catalogue.isSuccess && ticketTypes.length === 0 && (
+        <div className="public-ticket-state">
+          No ticket types are currently on sale.
+        </div>
+      )}
+      {catalogue.isSuccess && ticketTypes.length > 0 && (
+        <>
+          <div className="public-ticket-grid">
+            {ticketTypes.map((ticketType) => (
+              <TicketOption
+                key={ticketType.id}
+                ticketType={ticketType}
+                timezone={timezone}
+                quantity={Math.min(
+                  quantities[ticketType.id] ?? 0,
+                  selectableTicketMaximum(ticketType),
+                )}
+                onQuantityChange={(quantity) =>
+                  setQuantities((current) => ({
+                    ...current,
+                    [ticketType.id]: quantity,
+                  }))
+                }
+              />
+            ))}
+          </div>
+          <div className="public-ticket-selection-summary" aria-live="polite">
+            <div>
+              <span>Selection preview</span>
+              <strong>
+                {selectedCount} {selectedCount === 1 ? "ticket" : "tickets"}
+              </strong>
+            </div>
+            <div>
+              <span>Estimated total</span>
+              <strong>{formatMinorToNaira(totalMinor)}</strong>
+            </div>
+          </div>
+          <p className="public-ticket-reservation-note">
+            This selection does not reserve inventory. Availability may change
+            before checkout. Reservations and checkout will be enabled after
+            the order and fulfilment system is connected.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
