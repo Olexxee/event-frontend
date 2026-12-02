@@ -103,13 +103,13 @@ export function EventDraftPreviewPage() {
       <section className="event-readiness-panel" aria-labelledby="event-readiness-title">
         <div className="event-readiness-heading">
           <div><p className="eyebrow">PUBLISH CHECK</p><h3 id="event-readiness-title">Readiness summary</h3></div>
-          <span className={allReady ? "event-readiness-overall is-ready" : "event-readiness-overall is-blocked"}>{allReady ? "Checks passed" : "Action required"}</span>
+          <span className={applicationsQuery.isPending || applicationsQuery.isError ? "event-readiness-overall is-pending" : allReady ? "event-readiness-overall is-ready" : "event-readiness-overall is-blocked"}>{applicationsQuery.isPending ? "Checking" : applicationsQuery.isError ? "Check unavailable" : allReady ? "Checks passed" : "Action required"}</span>
         </div>
         <p className="event-readiness-disclaimer">These checks mirror the current backend publish rules. The publish endpoint remains the final authority; this summary does not publish the event.</p>
         {applicationsQuery.isPending && <p className="state-message">Checking organizer approval…</p>}
         {applicationsQuery.isError && <p className="auth-error" role="alert">Organizer approval could not be verified. Retry before treating this draft as ready. {errorMessage(applicationsQuery.error)}</p>}
         <ul className="event-readiness-list">
-          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : approved ? "An approved organizer application exists for this organization." : "An approved organizer application is required."} />
+          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : applicationsQuery.isError ? "Approval could not be verified. Retry the check before publishing." : approved ? "An approved organizer application exists for this organization." : "An approved organizer application is required."} />
           <ReadinessItem label="Moderation" ready={moderationReady} detail={moderationReady ? "Moderation status is CLEAR." : `Current moderation status: ${event.moderationStatus}.`} />
           <ReadinessItem label="Schedule" ready={scheduleReady} detail={scheduleReady ? "At least one schedule exists and every end time follows its start time." : "Add at least one valid schedule; each end time must follow its start time."} />
           <ReadinessItem label="Venue" ready={venueReady} detail={venueReady ? event.format === "ONLINE" ? "Online events do not require a venue." : "A venue record is present." : "In-person and hybrid events require a venue record."} />
