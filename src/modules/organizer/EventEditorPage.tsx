@@ -4,7 +4,7 @@ import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
-import { isoToLocalDateTime, localDateTimeToIso } from "./event-time.mjs";
+import { getSupportedTimeZones, isValidTimeZone, isoToLocalDateTime, localDateTimeToIso } from "./event-time.mjs";
 import { EventMediaManager } from "./EventMediaManager";
 
 type EditorMode = "create" | "edit";
@@ -19,7 +19,7 @@ type VenueDraft = {
   privateUrl: string;
 };
 
-const DEFAULT_TIMEZONE = "Africa/Lagos";
+const DEFAULT_TIMEZONE = "Africa/Lagos";\nconst SUPPORTED_TIMEZONES = getSupportedTimeZones();
 
 function defaultSchedule(timezone = DEFAULT_TIMEZONE): ScheduleDraft {
   const startsAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -81,7 +81,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
   const [visibility, setVisibility] = useState<EventDraftInput["visibility"]>("PUBLIC");
   const [accessPolicy, setAccessPolicy] = useState<EventDraftInput["accessPolicy"]>("OPEN");
   const [experienceLevel, setExperienceLevel] = useState<"STANDARD" | "PREMIUM" | "">("");
-  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
+  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);\n  const [timezoneInput, setTimezoneInput] = useState(DEFAULT_TIMEZONE);
   const [schedules, setSchedules] = useState<ScheduleDraft[]>(() => [defaultSchedule()]);
   const [venue, setVenue] = useState<VenueDraft>({
     displayName: "", city: "", state: "", country: "", exactAddress: "", accessInstructions: "", privateUrl: "",
@@ -125,7 +125,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     setVisibility(event.visibility);
     setAccessPolicy(event.accessPolicy);
     setExperienceLevel(event.experienceLevel ?? "");
-    setTimezone(event.timezone);
+    setTimezone(event.timezone);\n    setTimezoneInput(event.timezone);
     setSchedules(event.schedules.map((schedule) => ({
       id: schedule.id,
       label: schedule.label ?? "",
@@ -159,6 +159,28 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     },
   });
 
+  function commitTimezoneChange() {
+    const nextTimezone = timezoneInput.trim();
+    if (!isValidTimeZone(nextTimezone)) {
+      setFormError("Choose a valid timezone from the supported IANA timezone suggestions.");
+      return;
+    }
+    if (nextTimezone === timezone) return;
+    const hasScheduleValues = schedules.some((item) => item.startsAtLocal || item.endsAtLocal);
+    if (hasScheduleValues) {
+      const confirmed = window.confirm(
+        `Change the event timezone from ${timezone} to ${nextTimezone}? The entered wall-clock dates and times will stay the same, but their actual UTC instants will change. Review every schedule after confirming.`,
+      );
+      if (!confirmed) {
+        setTimezoneInput(timezone);
+        return;
+      }
+    }
+    setTimezone(nextTimezone);
+    setTimezoneInput(nextTimezone);
+    setFormError("");
+  }
+
   function updateSchedule(id: string, field: keyof Omit<ScheduleDraft, "id">, value: string) {
     setSchedules((current) => current.map((item) => item.id === id ? { ...item, [field]: value } : item));
   }
@@ -175,7 +197,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
       const cleanSlug = slug.trim();
       const cleanSummary = summary.trim();
       const cleanDescription = description.trim();
-      const cleanTimezone = timezone.trim();
+      const cleanTimezone = timezoneInput.trim();\n      if (!isValidTimeZone(cleanTimezone) || cleanTimezone !== timezone) throw new Error("Choose and confirm a valid event timezone before saving.");
       if (cleanTitle.length < 3) throw new Error("Event title must contain at least 3 non-space characters.");
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) throw new Error("Use a lowercase URL slug with letters, numbers and single hyphens.");
       if (cleanSummary.length < 10) throw new Error("Event summary must contain at least 10 non-space characters.");
@@ -271,7 +293,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
 
           <section id="event-section-schedule" aria-label="Event schedule" className="event-editor-section">
             <p className="eyebrow">03 / SCHEDULE</p>
-            <label>Event timezone<input value={timezone} onChange={(event) => setTimezone(event.target.value)} required maxLength={80} placeholder="Africa/Lagos" /><span className="event-editor-help">Use a valid IANA timezone. All schedule inputs below are interpreted in this timezone; changing it changes how those wall-clock times are interpreted.</span></label>
+            <label>Event timezone<input list="event-timezone-options" value={timezoneInput} onChange={(event) => setTimezoneInput(event.target.value)} onBlur={commitTimezoneChange} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitTimezoneChange(); } }} required maxLength={80} placeholder="Search e.g. Africa/Lagos" aria-describedby="event-timezone-help" /><datalist id="event-timezone-options">{SUPPORTED_TIMEZONES.map((zone) => <option key={zone} value={zone} />)}</datalist><span id="event-timezone-help" className="event-editor-help">Choose an IANA timezone from the suggestions. Changing it requires confirmation because it keeps the displayed clock times but changes their actual UTC instants. Review every schedule afterward.</span></label>
             {schedules.map((item, index) => (
               <div className="event-schedule-editor" key={item.id}>
                 <div className="event-schedule-heading"><strong>Schedule {index + 1}</strong>{schedules.length > 1 && <button className="button-secondary" type="button" onClick={() => { setIsDirty(true); setSchedules((current) => current.filter((schedule) => schedule.id !== item.id)); }}>Remove</button>}</div>
