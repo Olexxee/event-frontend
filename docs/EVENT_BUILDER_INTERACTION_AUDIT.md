@@ -178,9 +178,9 @@ Critical path: A -> C -> D -> E -> H -> I.
 - [ ] Timezone is valid and changing it after schedules exist requires acknowledgement.
 - [ ] Schedule ordering and local-time conversion remain deterministic.
 - [ ] Media upload/attachment retry does not duplicate uploads unnecessarily.
-- [ ] Draft preview is authenticated, private and visually consistent with public event detail.
-- [ ] Private venue fields are excluded from preview/public-facing data.
-- [ ] Readiness checks match backend publish rules; no ticket/media requirement is invented.
+- [x] Draft preview is authenticated, private and visually consistent with public event detail.
+- [x] Private venue fields are excluded from preview/public-facing data.
+- [x] Readiness checks match backend publish rules; no ticket/media requirement is invented.
 - [ ] Publish result is taken from the backend response.
 - [ ] Event list count does not claim a total when only a capped page is loaded.
 - [ ] Cover image is used when available; fallback remains accessible.
@@ -204,3 +204,4 @@ Critical path: A -> C -> D -> E -> H -> I.
 - 2026-12-02: Audited current organizer onboarding, event list, draft editor, media manager and backend publish contract. Recorded current behaviour, gaps, risks, target interaction model and dependency order.
 
 - 2026-12-02: First implementation slice adds in-page section anchors, disables editable fields while a save is pending, and prevents the post-create navigation from being treated as an unsaved discard. CI and browser verification pending.
+- 2026-12-02: Extracted shared public event presentation and added an authenticated organization-scoped draft preview with an explicit public-safe projection. Added advisory readiness checks for organizer approval, moderation, schedule and venue. Browser verification remains pending.
