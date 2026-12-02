@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
@@ -88,7 +88,12 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
   });
   const [formError, setFormError] = useState("");
   const [isDirty, setIsDirty] = useState(false);
-  const blocker = useBlocker(isDirty);
+  const allowSavedNavigationRef = useRef(false);
+  const blocker = useBlocker(() => isDirty && !allowSavedNavigationRef.current);
+
+  useEffect(() => {
+    allowSavedNavigationRef.current = false;
+  }, [eventId]);
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
@@ -139,8 +144,11 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         : updateEventDraft(accessToken, eventId, input);
     },
     onSuccess: async (savedEvent) => {
+      setIsDirty(false);
       await queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] });
       if (mode === "create") {
+        allowSavedNavigationRef.current = true;
+        setIsDirty(false);
         navigate(
           `/organizer/${encodeURIComponent(organizationId)}/events/${encodeURIComponent(savedEvent.id)}/edit`,
           { replace: true }
@@ -148,7 +156,6 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
         return;
       }
       await queryClient.invalidateQueries({ queryKey: ["managed-event", userId, eventId] });
-      setIsDirty(false);
     },
   });
 
@@ -234,7 +241,16 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
 
       {categories.isSuccess && categories.data.length > 0 && (
         <form className="event-editor-form" onSubmit={submit} onChangeCapture={() => setIsDirty(true)}>
-          <section className="event-editor-section">
+          <nav className="event-builder-section-nav" aria-label="Event builder sections">
+            <a href="#event-section-details">01 Details</a>
+            <a href="#event-section-access">02 Access</a>
+            <a href="#event-section-schedule">03 Schedule</a>
+            <a href="#event-section-venue">04 Venue</a>
+            <a href="#event-section-media">05 Media</a>
+          </nav>
+          <fieldset className="event-editor-fields" disabled={saveMutation.isPending}>
+            <legend className="event-editor-sr-only">Event details</legend>
+          <section id="event-section-details" aria-label="Basic information" className="event-editor-section">
             <p className="eyebrow">01 / BASIC INFORMATION</p>
             <label>Event title<input value={title} onChange={(event) => { const value = event.target.value; setTitle(value); if (!slugTouched) setSlug(slugFromTitle(value)); }} required minLength={3} maxLength={180} /></label>
             <label>URL slug<input value={slug} onChange={(event) => { setSlug(event.target.value); setSlugTouched(true); }} required minLength={3} maxLength={200} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" /><span className="event-editor-help">Used in the public event URL. Lowercase letters, numbers and hyphens only.</span></label>
@@ -243,7 +259,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             <label>Event description<textarea value={description} onChange={(event) => setDescription(event.target.value)} required minLength={20} maxLength={20000} rows={7} /></label>
           </section>
 
-          <section className="event-editor-section">
+          <section id="event-section-access" aria-label="Access and format" className="event-editor-section">
             <p className="eyebrow">02 / ACCESS AND FORMAT</p>
             <div className="event-editor-grid">
               <label>Format<select value={format} onChange={(event) => setFormat(event.target.value as EventDraftInput["format"])}><option value="IN_PERSON">In person</option><option value="ONLINE">Online</option><option value="HYBRID">Hybrid</option></select></label>
@@ -253,7 +269,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             </div>
           </section>
 
-          <section className="event-editor-section">
+          <section id="event-section-schedule" aria-label="Event schedule" className="event-editor-section">
             <p className="eyebrow">03 / SCHEDULE</p>
             <label>Event timezone<input value={timezone} onChange={(event) => setTimezone(event.target.value)} required maxLength={80} placeholder="Africa/Lagos" /><span className="event-editor-help">Use a valid IANA timezone. All schedule inputs below are interpreted in this timezone; changing it changes how those wall-clock times are interpreted.</span></label>
             {schedules.map((item, index) => (
@@ -269,7 +285,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             <button className="button-secondary" type="button" onClick={() => { setIsDirty(true); setSchedules((current) => [...current, defaultSchedule(timezone)]); }}>Add another schedule</button>
           </section>
 
-          <section className="event-editor-section">
+          <section id="event-section-venue" aria-label="Event venue" className="event-editor-section">
             <p className="eyebrow">04 / VENUE</p>
             {format === "ONLINE" ? <p className="event-editor-help">Online events do not use a physical venue. A meeting link can be shared through the appropriate attendee access workflow later.</p> : (
               <>
@@ -288,21 +304,24 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
           </section>
 
           {mode === "edit" && existingEvent.data && accessToken && (
-            <EventMediaManager
-              accessToken={accessToken}
-              organizationId={organizationId}
-              eventId={eventId}
-              initialAttachments={existingEvent.data.mediaAttachments}
-            />
+            <div id="event-section-media">
+              <EventMediaManager
+                accessToken={accessToken}
+                organizationId={organizationId}
+                eventId={eventId}
+                initialAttachments={existingEvent.data.mediaAttachments}
+              />
+            </div>
           )}
           {mode === "create" && (
-            <section className="event-editor-section event-media-create-note">
+            <section id="event-section-media" className="event-editor-section event-media-create-note">
               <p className="eyebrow">05 / EVENT MEDIA</p>
               <h2>Add your event visuals after saving.</h2>
               <p className="event-editor-help">Save this draft first. The cover and gallery manager will open next, where you can upload and arrange your media.</p>
             </section>
           )}
           {(formError || saveMutation.isError) && <p className="auth-error" role="alert">{formError || errorMessage(saveMutation.error)}</p>}
+          </fieldset>
           <div className="event-editor-footer"><p>Saving creates or updates a draft. It does not publish the event.</p><button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : "Save draft"}</button></div>
         </form>
       )}

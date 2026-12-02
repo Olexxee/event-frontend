@@ -244,9 +244,13 @@ Do not expose private evidence upload until a private evidence storage/access co
 
 ## Phase 11 — Event builder interaction redesign
 
-**Status:** Source audit complete on 2026-12-02; implementation not started.
+**Status:** Source audit complete; first guided-section foundation slice in progress.
 
 Source of truth: [Event Builder Interaction Audit](./EVENT_BUILDER_INTERACTION_AUDIT.md).
+
+First implementation slice:
+- Added in-page navigation anchors for Details, Access, Schedule, Venue and Media.
+- Prevented the successful create-save transition from being treated as an unsaved discard; editable controls are locked while a save is pending.
 
 Verified baseline:
 - Organizer onboarding, managed event listing, draft create/edit, server-managed media attachment and backend-gated publish already exist.
