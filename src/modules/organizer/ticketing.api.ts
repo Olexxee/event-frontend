@@ -43,6 +43,11 @@ export type ManagedTicketType = {
   updatedAt: string;
 };
 
+export type TicketTypeMutationResult = Omit<
+  ManagedTicketType,
+  "heldQuantity" | "availableQuantity"
+> & { createdByUserId?: string };
+
 export type CreateTicketTypeInput = {
   name: string;
   description?: string;
@@ -128,7 +133,7 @@ export async function createManagedTicketType(
   input: CreateTicketTypeInput,
 ) {
   const response = await apiRequest<
-    ApiEnvelope<{ ticketType: ManagedTicketType }>
+    ApiEnvelope<{ ticketType: TicketTypeMutationResult }>
   >(`${eventPath(eventId)}/ticket-types`, {
     method: "POST",
     accessToken,
@@ -160,7 +165,7 @@ export async function updateTicketTypeSalesRules(
   input: TicketSalesRulesInput,
 ) {
   const response = await apiRequest<
-    ApiEnvelope<{ ticketType: ManagedTicketType }>
+    ApiEnvelope<{ ticketType: TicketTypeMutationResult }>
   >(`${ticketTypePath(eventId, ticketTypeId)}/sales-rules`, {
     method: "PATCH",
     accessToken,
@@ -176,7 +181,7 @@ export async function changeTicketTypeStatus(
   status: TicketTypeStatus,
 ) {
   const response = await apiRequest<
-    ApiEnvelope<{ ticketType: ManagedTicketType }>
+    ApiEnvelope<{ ticketType: TicketTypeMutationResult }>
   >(`${ticketTypePath(eventId, ticketTypeId)}/status`, {
     method: "PATCH",
     accessToken,
@@ -192,7 +197,7 @@ export async function adjustTicketTypeCapacity(
   input: TicketCapacityAdjustmentInput,
 ) {
   const response = await apiRequest<
-    ApiEnvelope<{ ticketType: ManagedTicketType }>
+    ApiEnvelope<{ ticketType: TicketTypeMutationResult }>
   >(`${ticketTypePath(eventId, ticketTypeId)}/capacity-adjustments`, {
     method: "POST",
     accessToken,
