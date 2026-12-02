@@ -249,7 +249,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
             <a href="#event-section-media">05 Media</a>
           </nav>
           <fieldset className="event-editor-fields" disabled={saveMutation.isPending}>
-            <legend className="sr-only">Event details</legend>
+            <legend className="event-editor-sr-only">Event details</legend>
           <section id="event-section-details" aria-label="Basic information" className="event-editor-section">
             <p className="eyebrow">01 / BASIC INFORMATION</p>
             <label>Event title<input value={title} onChange={(event) => { const value = event.target.value; setTitle(value); if (!slugTouched) setSlug(slugFromTitle(value)); }} required minLength={3} maxLength={180} /></label>
