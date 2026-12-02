@@ -112,16 +112,41 @@ function emptyBenefit(): BenefitDraft {
 }
 
 function normalizeBenefits(benefits: BenefitDraft[]): TicketBenefit[] {
-  return benefits
-    .filter((benefit) => benefit.code.trim() && benefit.name.trim())
-    .map((benefit) => ({
+  const populated = benefits.filter(
+    (benefit) =>
+      benefit.code.trim() ||
+      benefit.name.trim() ||
+      benefit.validForMinutes.trim(),
+  );
+  if (populated.length > 30) {
+    throw new RangeError("A ticket type can include at most 30 benefits.");
+  }
+  return populated.map((benefit) => {
+    const quantity = Number(benefit.quantity);
+    const validForMinutes = benefit.validForMinutes.trim()
+      ? Number(benefit.validForMinutes)
+      : undefined;
+    if (!benefit.code.trim() || !benefit.name.trim()) {
+      throw new RangeError("Complete both the benefit code and name.");
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
+      throw new RangeError("Benefit quantity must be between 1 and 1000.");
+    }
+    if (
+      validForMinutes !== undefined &&
+      (!Number.isInteger(validForMinutes) ||
+        validForMinutes < 1 ||
+        validForMinutes > 10080)
+    ) {
+      throw new RangeError("Benefit validity must be between 1 and 10080 minutes.");
+    }
+    return {
       code: benefit.code.trim(),
       name: benefit.name.trim(),
-      quantity: Number(benefit.quantity),
-      ...(benefit.validForMinutes.trim()
-        ? { validForMinutes: Number(benefit.validForMinutes) }
-        : {}),
-    }));
+      quantity,
+      ...(validForMinutes !== undefined ? { validForMinutes } : {}),
+    };
+  });
 }
 
 function benefitDrafts(benefits: TicketBenefit[]): BenefitDraft[] {
@@ -209,6 +234,7 @@ function BenefitEditor({
       <button
         className="button-secondary ticketing-add-benefit"
         type="button"
+        disabled={benefits.length >= 30}
         onClick={() => onChange([...benefits, emptyBenefit()])}
       >
         Add benefit
@@ -612,11 +638,13 @@ function TicketTypeCard({
   event,
   onEdit,
   onStatus,
+  busy,
 }: {
   ticketType: ManagedTicketType;
   event: ManagedEvent;
   onEdit: (kind: "version" | "sales" | "capacity", ticketTypeId: string) => void;
   onStatus: (ticketTypeId: string, status: TicketTypeStatus) => void;
+  busy: boolean;
 }) {
   const [confirmArchive, setConfirmArchive] = useState(false);
   const current = ticketType.currentVersion;
@@ -669,17 +697,17 @@ function TicketTypeCard({
       )}
 
       <div className="ticketing-card-actions">
-        <button type="button" className="button-secondary" disabled={!editable} onClick={() => onEdit("version", ticketType.id)}>New version</button>
-        <button type="button" className="button-secondary" disabled={!editable} onClick={() => onEdit("sales", ticketType.id)}>Sales rules</button>
-        <button type="button" className="button-secondary" onClick={() => onEdit("capacity", ticketType.id)}>Adjust capacity</button>
+        <button type="button" className="button-secondary" disabled={!editable || busy} onClick={() => onEdit("version", ticketType.id)}>New version</button>
+        <button type="button" className="button-secondary" disabled={!editable || busy} onClick={() => onEdit("sales", ticketType.id)}>Sales rules</button>
+        <button type="button" className="button-secondary" disabled={busy} onClick={() => onEdit("capacity", ticketType.id)}>Adjust capacity</button>
         {ticketType.status === "ACTIVE" && (
-          <button type="button" className="button-secondary" onClick={() => onStatus(ticketType.id, "PAUSED")}>Pause sales</button>
+          <button type="button" className="button-secondary" disabled={busy} onClick={() => onStatus(ticketType.id, "PAUSED")}>Pause sales</button>
         )}
         {canResume && (
-          <button type="button" className="button-secondary" onClick={() => onStatus(ticketType.id, "ACTIVE")}>Resume sales</button>
+          <button type="button" className="button-secondary" disabled={busy} onClick={() => onStatus(ticketType.id, "ACTIVE")}>Resume sales</button>
         )}
         {ticketType.status !== "ARCHIVED" && (
-          <button type="button" className="ticketing-danger-button" onClick={() => setConfirmArchive((value) => !value)}>Archive</button>
+          <button type="button" className="ticketing-danger-button" disabled={busy} onClick={() => setConfirmArchive((value) => !value)}>Archive</button>
         )}
       </div>
 
@@ -687,8 +715,8 @@ function TicketTypeCard({
         <div className="ticketing-archive-confirmation" role="group" aria-label={`Confirm archive ${ticketType.name}`}>
           <p>Archiving is permanent. Active unexpired holds must be released or expire before this type can be archived.</p>
           <div className="ticketing-card-actions">
-            <button type="button" className="ticketing-danger-button" onClick={() => { onStatus(ticketType.id, "ARCHIVED"); setConfirmArchive(false); }}>Confirm archive</button>
-            <button type="button" className="button-secondary" onClick={() => setConfirmArchive(false)}>Cancel</button>
+            <button type="button" className="ticketing-danger-button" disabled={busy} onClick={() => { onStatus(ticketType.id, "ARCHIVED"); setConfirmArchive(false); }}>Confirm archive</button>
+            <button type="button" className="button-secondary" disabled={busy} onClick={() => setConfirmArchive(false)}>Cancel</button>
           </div>
         </div>
       )}
@@ -1047,6 +1075,7 @@ export function TicketingWorkspacePage() {
                         event={selectedEvent}
                         onEdit={(kind, ticketTypeId) => openEditor({ kind, ticketTypeId })}
                         onStatus={(ticketTypeId, status) => statusMutation.mutate({ ticketTypeId, status })}
+                        busy={isMutating || Boolean(editor)}
                       />
                     ))}
                   </div>
