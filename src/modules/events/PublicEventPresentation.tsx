@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { PublicEventDetails } from "./events.api";
+import { PublicTicketSelectionPanel } from "./PublicTicketSelectionPanel";
 
 function dateLabel(value: string, timezone: string) {
   return new Intl.DateTimeFormat("en-NG", {
@@ -9,8 +10,17 @@ function dateLabel(value: string, timezone: string) {
   }).format(new Date(value));
 }
 
-function accessLabel(policy: PublicEventDetails["accessPolicy"]) {
-  return policy === "APPROVAL_REQUIRED" ? "Approval required" : policy === "INVITATION_ONLY" ? "Invitation only" : "Open access";
+function accessLabel(event: PublicEventDetails) {
+  if (
+    event.visibility === "INVITATION_ONLY" ||
+    event.accessPolicy === "INVITATION_ONLY"
+  ) {
+    return "Invitation only";
+  }
+  if (event.accessPolicy === "APPROVAL_REQUIRED") {
+    return "Approval required";
+  }
+  return event.visibility === "UNLISTED" ? "Unlisted access" : "Open access";
 }
 
 export function PublicEventPresentation({
@@ -41,7 +51,7 @@ export function PublicEventPresentation({
           <h1>{event.title}</h1>
           <p className="event-detail-summary">{event.summary}</p>
           <div className="event-detail-tags">
-            <span>{accessLabel(event.accessPolicy)}</span>
+            <span>{accessLabel(event)}</span>
             <span>{event.visibility.replaceAll("_", " ")}</span>
           </div>
         </div>
@@ -97,6 +107,12 @@ export function PublicEventPresentation({
               </div>
             ))}
           </section>
+          {!preview && (
+            <PublicTicketSelectionPanel
+              eventId={event.id}
+              timezone={event.timezone}
+            />
+          )}
         </div>
 
         <aside className="event-detail-aside" aria-label="Event information">
@@ -105,17 +121,17 @@ export function PublicEventPresentation({
             <dl>
               <div><dt>Organizer</dt><dd>{event.organization.name}</dd></div>
               <div><dt>Format</dt><dd>{event.format.replaceAll("_", " ")}</dd></div>
-              <div><dt>Access</dt><dd>{accessLabel(event.accessPolicy)}</dd></div>
+              <div><dt>Access</dt><dd>{accessLabel(event)}</dd></div>
               {place && <div><dt>Location</dt><dd>{place}</dd></div>}
             </dl>
           </div>
           <div className="access-notice">
             <strong>Before you go</strong>
-            <p>{event.accessPolicy === "OPEN"
-              ? "This event is marked as open access. Registration and ticketing are not available in this frontend phase."
+            <p>{event.visibility === "PUBLIC" && event.accessPolicy === "OPEN"
+              ? "This event is public and open. Ticket options are shown below. Your selection is only a preview; reservations and checkout are not available yet."
               : event.accessPolicy === "APPROVAL_REQUIRED"
-                ? "Attendance requires organizer approval. Access requests are not available in this frontend phase."
-                : "This event is invitation-only. Invitation handling is not available in this frontend phase."}</p>
+                ? "Attendance requires organizer approval. Sign in with an approved account to view ticket options."
+                : "This event is unlisted or invitation-only. Sign in with an approved account to view ticket options."}</p>
           </div>
         </aside>
       </div>
