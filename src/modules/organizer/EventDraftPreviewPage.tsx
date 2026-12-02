@@ -64,7 +64,7 @@ function ReadinessItem({
       <div>
         <strong>{label}</strong>
         <p>{detail}</p>
-        {actionHref && actionLabel && !ready && <Link className="event-readiness-action" to={actionHref}>{actionLabel}</Link>}
+        {actionHref && actionLabel && !ready && <Link className="button-secondary event-readiness-action" to={actionHref}>{actionLabel}</Link>}
       </div>
       <span className="event-readiness-status">{pending ? "Checking" : unavailable ? "Cannot verify" : ready ? "Ready" : "Needs attention"}</span>
     </li>
