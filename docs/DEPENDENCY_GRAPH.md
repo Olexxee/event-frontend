@@ -101,7 +101,7 @@ flowchart TD
   H --> I[Responsive, accessibility and release QA]
 ```
 
-Topological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The critical path is A -> C -> D -> E -> H -> I. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.
+Topological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The critical path is A -> C -> D -> E -> H -> I. Timezone safety is a separate editor integrity task and is now implemented with IANA suggestions, explicit timezone-change acknowledgement, and strict DST ambiguity handling. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.
 
 ## 6. Feature dependency template
 

@@ -270,4 +270,4 @@ Implementation order:
 
 Do not add background autosave while draft updates remain full-resource PUT operations without version preconditions or conflict handling. Keep Save draft explicit. Do not imply that publishing creates tickets, sales, admission or payment confirmation.
 
-Acceptance is tracked in the audit document. One focused PR per implementation slice; latest-head CI must pass before merge.
+Timezone safety slice: implemented a browser-supported IANA timezone suggestion list, explicit confirmation when changing the timezone of populated schedules, and rejection of nonexistent/repeated local times. Acceptance is tracked in the audit document. One focused PR per implementation slice; latest-head CI must pass before merge.
