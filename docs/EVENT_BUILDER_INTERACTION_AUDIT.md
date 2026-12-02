@@ -87,7 +87,7 @@ The publish endpoint does not require ticket configuration or event media. The f
 
 | Priority | Finding | Evidence / consequence | Required response |
 |---|---|---|---|
-| High | Successful create-save may trip the dirty-navigation blocker | The create mutation navigates to the edit route while `isDirty` is still true; the edit success path clears it, but create success does not. This can produce an unnecessary discard confirmation after the draft was already saved. | Clear dirty state before the post-create navigation and add a regression test. |
+| High | Successful create-save could trip the dirty-navigation blocker | Addressed in the first implementation slice: the editor clears dirty state after confirmed save and bypasses the blocker only for the save-driven route transition. Browser journey verification remains pending. | Keep the regression covered in the future component/browser test layer. |
 | High | No saved-draft preview | There is no preview route or preview action. Public event detail only serves PUBLISHED public events; the managed detail endpoint can read a draft. | Build a private, authenticated preview from the saved managed draft and reuse public presentation components without exposing private venue fields. |
 | High | Publish blockers are discovered late | The user can reach Publish from the event list and only then receive backend eligibility errors. | Show a readiness summary before confirmation, based only on known backend checks. Server remains authoritative. |
 | Medium | The editor has no progress orientation | Four sections are presented as one long form. There is no section index, completion summary or jump navigation. | Add section navigation and progress state without forcing a linear wizard. |
@@ -202,3 +202,5 @@ Critical path: A -> C -> D -> E -> H -> I.
 ## 10. Change log
 
 - 2026-12-02: Audited current organizer onboarding, event list, draft editor, media manager and backend publish contract. Recorded current behaviour, gaps, risks, target interaction model and dependency order.
+
+- 2026-12-02: First implementation slice adds in-page section anchors, disables editable fields while a save is pending, and prevents the post-create navigation from being treated as an unsaved discard. CI and browser verification pending.
