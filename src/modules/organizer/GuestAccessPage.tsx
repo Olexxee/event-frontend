@@ -83,7 +83,7 @@ export function GuestAccessPage() {
     },
     onSuccess: async () => {
       setInviteOpen(false); setRecipientEmail(""); setCursor(undefined);
-      await queryClient.invalidateQueries({ queryKey: ["event-access", userId, organization.id, eventId] });
+      await queryClient.invalidateQueries({ queryKey: ["event-access"] });
     },
   });
   const resendMutation = useMutation({
