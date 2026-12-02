@@ -20,38 +20,81 @@ function partsAt(timestamp, timeZone) {
   };
 }
 
-function offsetMinutes(timestamp, timeZone) {
-  const parts = partsAt(timestamp, timeZone);
-  const representedAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
-  return Math.round((representedAsUtc - timestamp) / 60_000);
+function matchesLocalParts(timestamp, expected, timeZone) {
+  const actual = partsAt(timestamp, timeZone);
+  return Object.keys(expected).every((key) => actual[key] === expected[key]);
+}
+
+export function isValidTimeZone(timeZone) {
+  if (typeof timeZone !== "string" || !timeZone.trim()) return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: timeZone.trim() });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getSupportedTimeZones() {
+  const intl = Intl;
+  const supportedValuesOf = intl.supportedValuesOf;
+  const zones = typeof supportedValuesOf === "function"
+    ? supportedValuesOf.call(intl, "timeZone")
+    : [
+        "Africa/Abidjan", "Africa/Cairo", "Africa/Johannesburg", "Africa/Lagos",
+        "America/Chicago", "America/Denver", "America/Los_Angeles", "America/New_York",
+        "America/Sao_Paulo", "Asia/Dubai", "Asia/Hong_Kong", "Asia/Kolkata",
+        "Asia/Singapore", "Asia/Tokyo", "Australia/Melbourne", "Australia/Sydney",
+        "Europe/Amsterdam", "Europe/Berlin", "Europe/London", "Europe/Paris",
+        "Pacific/Auckland", "Pacific/Honolulu",
+      ];
+  return ["UTC", ...zones.filter((zone) => zone !== "UTC")];
 }
 
 export function localDateTimeToIso(value, timeZone) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
   if (!match) throw new RangeError("Enter a valid local date and time.");
-  const [, year, month, day, hour, minute] = match.map(Number);
-  const localAsUtc = Date.UTC(year, month - 1, day, hour, minute);
-  const firstOffset = offsetMinutes(localAsUtc, timeZone);
-  let utcTimestamp = localAsUtc - firstOffset * 60_000;
-  const adjustedOffset = offsetMinutes(utcTimestamp, timeZone);
-  if (adjustedOffset !== firstOffset) utcTimestamp = localAsUtc - adjustedOffset * 60_000;
+  if (!isValidTimeZone(timeZone)) throw new RangeError("Choose a valid IANA timezone.");
 
-  const roundTrip = partsAt(utcTimestamp, timeZone);
-  if (
-    roundTrip.year !== year ||
-    roundTrip.month !== month ||
-    roundTrip.day !== day ||
-    roundTrip.hour !== hour ||
-    roundTrip.minute !== minute
-  ) {
+  const [, year, month, day, hour, minute] = match.map(Number);
+  const expected = { year, month, day, hour, minute, second: 0 };
+  const localAsUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const offsets = new Set();
+
+  // Sample both sides of the requested wall time. This captures the offsets
+  // around modern DST transitions without assuming a one-hour clock change.
+  for (let hours = -36; hours <= 36; hours += 6) {
+    const sample = localAsUtc + hours * 60 * 60 * 1000;
+    const represented = partsAt(sample, timeZone);
+    const representedAsUtc = Date.UTC(
+      represented.year,
+      represented.month - 1,
+      represented.day,
+      represented.hour,
+      represented.minute,
+      represented.second,
+    );
+    offsets.add(Math.round((representedAsUtc - sample) / 60_000));
+  }
+
+  const candidates = [...offsets]
+    .map((offset) => localAsUtc - offset * 60_000)
+    .filter((timestamp) => matchesLocalParts(timestamp, expected, timeZone))
+    .sort((a, b) => a - b);
+
+  if (candidates.length === 0) {
     throw new RangeError("This local time does not exist in the selected timezone because of a clock change. Choose another time.");
   }
-  return new Date(utcTimestamp).toISOString();
+  if (candidates.length > 1) {
+    throw new RangeError("This local time occurs twice in the selected timezone because clocks move back. Choose a time outside the repeated hour.");
+  }
+  return new Date(candidates[0]).toISOString();
 }
 
 export function isoToLocalDateTime(value, timeZone) {
   const timestamp = new Date(value).getTime();
   if (!Number.isFinite(timestamp)) throw new RangeError("The saved schedule date is invalid.");
+  if (!isValidTimeZone(timeZone)) throw new RangeError("The saved event timezone is invalid.");
   const parts = partsAt(timestamp, timeZone);
   const pad = (part) => String(part).padStart(2, "0");
   return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`;
