@@ -24,9 +24,10 @@ This document is the working queue. Update the status and evidence as each item 
 ### P2 — Workspace completeness
 
 - [ ] **Paginate managed events.** The current frontend/backend contract is capped at 100 results. Add stable cursor pagination, explicit loaded/total counts where supported, filters and deterministic ordering.
-- [ ] **Implement organizer Guest Access UI.** Backend request pagination and event-scoped invitation/grant read APIs are merged (Events PR #64). Keep the UI blocked on the secure invitation-delivery contract and remaining route-authorization/lifecycle-race tests. Build three independent views—Requests, Invitations and Access grants; an access grant is not a ticket.
-- [ ] **Implement organizer Ticket Catalogue UI.** Verify managed ticket-type and inventory contracts. Show configuration and inventory only where supported; do not invent sales, revenue, orders, payment, issued-ticket or attendance data.
+- [x] **Implement organizer Guest Access UI.** Event-scoped Requests, Invitations and Access grants workspace merged in [frontend PR #46](https://github.com/Olexxee/event-frontend/pull/46). Backend invitation delivery uses the encrypted outbox in [Events PR #66](https://github.com/Olexxee/Events/pull/66). Browser-level lifecycle QA and production-safe smoke testing remain outstanding.
+- [x] **Implement organizer Ticket Catalogue UI.** Event-scoped catalogue, immutable versioning, sales rules, lifecycle, audited capacity adjustments and private hold inspection merged in [frontend PR #47](https://github.com/Olexxee/event-frontend/pull/47), against backend [Events PR #72](https://github.com/Olexxee/Events/pull/72). Exact-head frontend CI passed in [run #151](https://github.com/Olexxee/event-frontend/actions/runs/46976725298). Browser QA and production smoke testing remain outstanding.
 - [ ] **Implement organization profile and member management.** Verify APIs before building edit profile, contact details, invitations, role changes, member removal and activity history. Organization roles must remain separate from event-scoped staff permissions.
+- [ ] **Implement public ticket selection preview.** Use the guest-readable catalogue for PUBLIC + OPEN events; restricted events require sign-in and existing access grants. Show server-authoritative options, quantity limits and exact NGN subtotal preview. Do not create holds, orders or checkout until Commerce is ready.
 - [ ] **Implement Event Operations only after backend support exists.** Define event-scoped staff assignment/revocation, admission validation, duplicate-scan protection, offline behaviour, exception handling and audit history before exposing controls.
 
 ### P2 — UI quality and verification
@@ -291,9 +292,9 @@ flowchart TD
 - Payment integration remains deferred; non-payment catalogue configuration and inventory correctness should be completed first.
 
 
-### 6.8 Guest Access frontend implementation — branch `feat/organizer-guest-access-workspace`
+### 6.8 Guest Access frontend — merged
 
-**Status:** Implemented in source; awaiting PR CI, browser QA and safe production verification.
+**Status:** Merged in [frontend PR #46](https://github.com/Olexxee/event-frontend/pull/46). Backend encrypted invitation delivery is merged in [Events PR #66](https://github.com/Olexxee/Events/pull/66). Browser QA and safe production verification remain outstanding.
 
 - Replaced the organization-level Guest Access placeholder with an event-scoped workspace. Only PUBLISHED, SALES_PAUSED and ONGOING events are selectable because the backend access workflow requires a live event.
 - Added three independent views: Requests, Invitations and Access grants.
@@ -305,4 +306,28 @@ flowchart TD
 - Grant detail visibility and checkout eligibility are shown separately. The UI explicitly states that a grant is not a ticket, payment record or admission credential.
 - Loading, empty, error/retry, mutation error and pagination states are included; query invalidation is scoped to the selected organization/event.
 - CSS uses responsive grid/flex layouts, visible focusable native controls and reduced-motion handling.
-- Evidence so far: source implementation only. Still required: latest-head CI, browser tests for each lifecycle, authorization-denial checks, keyboard/screen-reader review and production-safe read-only smoke verification.
+- CI passed on the exact merged frontend PR head. Still required: browser tests for each lifecycle, authorization-denial checks, keyboard/screen-reader review and production-safe read-only smoke verification.
+
+
+### 6.9 Organizer Ticketing frontend — merged
+
+**Status:** Merged in [frontend PR #47](https://github.com/Olexxee/event-frontend/pull/47), exact-head CI [run #151](https://github.com/Olexxee/event-frontend/actions/runs/46976725298) passed.
+
+- Replaced the generic Ticketing placeholder with an event-scoped catalogue workspace.
+- Added typed API clients for ticket types, immutable version updates, sales rules, lifecycle, capacity adjustments and cursor-paginated hold inspection.
+- Ticket cards display backend-authoritative capacity, issued, held and available quantities; the UI does not calculate availability itself.
+- Create/version and sales-rule forms use the event timezone helper. Naira values are converted with BigInt to exact minor units.
+- Capacity adjustments require a reason and expected capacity. Conflicts refresh the catalogue rather than replaying stale values.
+- Hold inspection intentionally omits buyer identity and checkout references.
+- No checkout, order, payment, ticket issuance, transfer, QR, admission or refund UI was added.
+- Still required: browser-level organizer journey, mobile/responsive review, keyboard/screen-reader review and production-safe smoke testing.
+
+### 6.10 Public ticket selection preview — current implementation slice
+
+**Status:** Audit and implementation contract recorded in [docs/PUBLIC_TICKET_SELECTION_AUDIT.md](PUBLIC_TICKET_SELECTION_AUDIT.md). Frontend implementation is in progress against the guest-readable backend catalogue in [Events PR #74](https://github.com/Olexxee/Events/pull/74).
+
+- Anonymous browsing is allowed only for PUBLIC + OPEN events.
+- Unlisted, invitation-only and approval-required catalogues still require authentication and the existing access-grant checks.
+- The public event page may show ticket options, server availability, per-order limits and a local quantity/subtotal preview.
+- A selected quantity is not an inventory hold. Do not call the hold endpoint from this UI.
+- No order, checkout, payment, ticket issuance or admission state is exposed until Commerce and fulfilment contracts exist.

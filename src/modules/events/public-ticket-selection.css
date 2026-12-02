@@ -1,0 +1,202 @@
+.public-ticket-selection {
+  display: grid;
+  gap: 17px;
+  margin-top: 44px;
+}
+.public-ticket-section-heading .eyebrow {
+  margin: 0 0 9px;
+  color: var(--brand-events);
+  font-family: var(--font-mono);
+  font-size: .59rem;
+}
+.public-ticket-section-heading h2 {
+  margin: 0 0 9px;
+  color: var(--brand-on-dark);
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  letter-spacing: -.055em;
+}
+.public-ticket-section-heading p:not(.eyebrow) {
+  max-width: 650px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .72rem;
+  line-height: 1.65;
+}
+.public-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.public-ticket-card {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.public-ticket-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.public-ticket-class {
+  color: var(--brand-events);
+  font-family: var(--font-mono);
+  font-size: .56rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.public-ticket-card h3 {
+  margin: 7px 0 0;
+  color: var(--brand-on-dark);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  letter-spacing: -.04em;
+}
+.public-ticket-price {
+  flex: 0 0 auto;
+  color: var(--brand-primary-accessible);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.public-ticket-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: .69rem;
+  line-height: 1.6;
+}
+.public-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--text-muted);
+  font-size: .6rem;
+}
+.public-ticket-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.public-ticket-benefits span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: .57rem;
+}
+.public-ticket-select-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(245,241,234,.08);
+}
+.public-ticket-select-row label {
+  display: grid;
+  gap: 6px;
+  min-width: 130px;
+  color: var(--text-secondary);
+  font-size: .62rem;
+  font-weight: 700;
+}
+.public-ticket-select-row select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--brand-canvas);
+  color: var(--brand-on-dark);
+  font: inherit;
+  font-size: .68rem;
+}
+.public-ticket-select-row select:disabled {
+  opacity: .5;
+}
+.public-ticket-unavailable {
+  padding-bottom: 10px;
+  color: var(--text-muted);
+  font-size: .61rem;
+}
+.public-ticket-selection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255,77,109,.28);
+  border-radius: 10px;
+  background: rgba(255,77,109,.055);
+}
+.public-ticket-selection-summary > div {
+  display: grid;
+  gap: 5px;
+}
+.public-ticket-selection-summary span {
+  color: var(--text-muted);
+  font-size: .6rem;
+}
+.public-ticket-selection-summary strong {
+  color: var(--brand-on-dark);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+.public-ticket-reservation-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .64rem;
+  line-height: 1.65;
+}
+.public-ticket-state,
+.public-ticket-access-state {
+  display: grid;
+  gap: 8px;
+  padding: 17px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: .7rem;
+  line-height: 1.6;
+}
+.public-ticket-state p,
+.public-ticket-access-state p {
+  margin: 0;
+}
+.public-ticket-access-state a {
+  justify-self: start;
+  color: var(--brand-events);
+  font-size: .7rem;
+  font-weight: 750;
+}
+.public-ticket-access-state button {
+  justify-self: start;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--brand-on-dark);
+  font: inherit;
+  font-size: .67rem;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .public-ticket-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-ticket-selection *,
+  .public-ticket-selection *::before,
+  .public-ticket-selection *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
