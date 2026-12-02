@@ -1305,6 +1305,7 @@ a {
 .managed-event-stats > div { display: grid; gap: 9px; padding: 15px 17px; border: 1px solid rgba(245,241,234,.1); border-radius: 9px; background: rgba(255,255,255,.025); }
 .managed-event-stats span { color: var(--text-muted); font-size: .64rem; }
 .managed-event-stats strong { color: var(--brand-on-dark); font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; letter-spacing: -.05em; }
+.managed-events-count-note { margin: -14px 0 22px; color: var(--text-muted); font-size: .65rem; line-height: 1.5; }
 .managed-event-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .managed-event-card {
   display: flex;
@@ -1330,6 +1331,9 @@ a {
 .managed-event-card:nth-child(3n + 2) .managed-event-art { background: radial-gradient(circle at 82% 32%, rgba(69,214,214,.24), transparent 28%), linear-gradient(130deg,#1c3037,#1d1929 72%); }
 .managed-event-card:nth-child(3n) .managed-event-art { background: radial-gradient(circle at 82% 32%, rgba(255,77,109,.25), transparent 28%), linear-gradient(130deg,#38202f,#1d1929 72%); }
 .managed-event-art::after { position: absolute; right: -28px; bottom: -80px; width: 170px; height: 170px; border: 1px solid rgba(245,241,234,.2); border-radius: 50%; content: ""; }
+.managed-event-art.has-cover::before { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg,rgba(17,16,26,.72),rgba(17,16,26,.12) 75%),linear-gradient(0deg,rgba(17,16,26,.28),transparent 55%); content: ""; }
+.managed-event-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.managed-event-art > span,.managed-event-art > strong { z-index: 2; }
 .managed-event-art > span { position: relative; z-index: 1; color: rgba(245,241,234,.75); font-family: var(--font-mono); font-size: .56rem; letter-spacing: .09em; text-transform: uppercase; }
 .managed-event-art > strong { position: relative; z-index: 1; color: var(--brand-highlight); font-family: var(--font-mono); font-size: .53rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .managed-event-content { display: flex; flex: 1; flex-direction: column; padding: 16px; }
