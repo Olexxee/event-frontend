@@ -212,3 +212,62 @@ flowchart TD
 
 Ticketing depends on event lifecycle and organization authorization, but it does **not** depend on access-grant creation. Keep the modules linked by event identity and policy, not by treating access grants as tickets. Ticket catalogue/inventory can be audited in parallel after the shared event/organization authorization baseline is documented. Event Operations depends on admission credentials and explicit event-scoped staff permissions, so it comes after ticket issuance design—not immediately after Guest Access.
 
+
+
+### 6.7 Cross-module organizer dashboard DAG
+
+This is the broader dependency order for modules linked from the organization workspace. It prevents false dependencies and keeps payments deferred without blocking non-payment work.
+
+```mermaid
+flowchart TD
+  A[Identity and session reliability] --> B[Organization membership and role authorization]
+  B --> C[Organizer approval and workspace eligibility]
+  C --> D[Event lifecycle, schedule and publishing]
+  D --> E[Media and event branding]
+  D --> F[Guest Access]
+  D --> G[Ticket catalogue and inventory]
+  B --> H[Vybe provider application and approval]
+  H --> I[Vybe offering catalogue and drafts]
+  I --> J[Vybe inventory, availability and booking lifecycle]
+  F --> K[Notification delivery infrastructure]
+  H --> K
+  J --> K
+  G --> L[Commerce integration boundary]
+  L --> M[Ticket issuance and credential lifecycle]
+  M --> N[Event-scoped staff permissions and Event Operations]
+  F --> O[Organizer workspace integration and browser QA]
+  G --> O
+  E --> O
+  J --> O
+  N --> O
+  O --> P[Operational reporting and insights]
+```
+
+**Topological execution plan**
+
+| Order | Module/slice | Dependencies | Can proceed in parallel? |
+|---|---|---|---|
+| 1 | Identity/session and organization membership authorization | None | Foundation; blocks privileged organizer actions |
+| 2 | Organizer approval and workspace eligibility | 1 | No; this gates event-management authority |
+| 3 | Event lifecycle, schedule, publish readiness and concurrency | 2 | No; shared event context for the event modules |
+| 4 | Media and branding hardening | 3 | Yes, alongside Guest Access and Ticket Catalogue contract work |
+| 5 | Guest Access APIs and organizer workflow | 3, plus notification contract for delivery | Yes, alongside Ticket Catalogue |
+| 6 | Ticket catalogue and inventory | 3 | Yes, alongside Guest Access; payment remains out of scope |
+| 7 | Vybe provider lifecycle, offerings, inventory and booking operations | 1 and provider approval rules | Yes; separate domain from event ticketing |
+| 8 | Notification delivery and delivery-state visibility | Notification contract; event modules supply events | Cross-cutting; can be built alongside 4–7 |
+| 9 | Commerce boundary and free-registration policy | 6 | Deferred until non-payment ticket configuration is stable |
+| 10 | Ticket issuance and admission credentials | 6 and 9 (or a separately specified free-registration path) | No; depends on the ticket/commerce contract |
+| 11 | Event Operations | 10 plus explicit event-scoped staff authorization | No; admission credentials and staff scope must exist first |
+| 12 | Workspace integration, browser journeys and accessibility | Completed user-facing slices | Continuous per slice; final full pass after 11 |
+| 13 | Insights and reporting | Reliable persisted operational sources from 5–11 | Last; do not invent metrics before source workflows exist |
+
+**Important independence rules**
+
+- Guest Access does not depend on Ticket Catalogue. An access grant is not a ticket.
+- Ticket Catalogue and inventory do not depend on Guest Access.
+- Vybe provider offerings, inventory and bookings are a separate domain; do not model them as event tickets.
+- Media is a shared capability, but each domain must authorize attachment to its own resource type.
+- Notifications are cross-cutting. A database outbox record is intent, not proof of delivery.
+- Event Operations must not be implemented as a scanner UI before credential issuance and event-scoped staff permissions exist.
+- Insights come after the workflows that generate trustworthy data.
+- Payment integration remains deferred; non-payment catalogue configuration and inventory correctness should be completed first.
