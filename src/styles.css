@@ -2304,3 +2304,5 @@ a {
 }
 
 .event-readiness-item.is-pending .event-readiness-icon { background: rgba(192,194,201,.12); color: var(--text-secondary); }
+
+.event-readiness-overall.is-pending { background: rgba(192,194,201,.12); color: var(--text-secondary); }
