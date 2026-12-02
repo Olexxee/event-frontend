@@ -750,7 +750,7 @@ Test every route at 360px, 390px, 768px, 1024px and 1440px.
 
 Evaluate the persisted draft against the backend's current publish contract:
 
-1. Organizer approval: at least one organizer application for the organization has status `APPROVED`.
+1. Organizer approval: at least one organizer application for the organization has status `APPROVED`. The current `/organizer-applications/mine` endpoint is applicant-scoped; if the signed-in manager is not the applicant, show approval as unverified rather than assuming the organization lacks approval. A dedicated organization-scoped read contract is still needed for complete visibility to every owner/admin.
 2. Moderation: event moderation status is `CLEAR`.
 3. Schedule: at least one schedule exists and every schedule ends after it starts.
 4. Venue: a venue record exists for `IN_PERSON` and `HYBRID`; `ONLINE` does not require one.
