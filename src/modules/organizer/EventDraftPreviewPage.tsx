@@ -4,7 +4,7 @@ import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { PublicEventPresentation } from "../events/PublicEventPresentation";
 import type { PublicEventDetails } from "../events/events.api";
-import { getMyOrganizerApplications, getManagedEvent } from "./organizer.api";
+import { getOrganizationOrganizerApplications, getManagedEvent } from "./organizer.api";
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : error instanceof Error ? error.message : "The request could not be completed. Try again.";
@@ -65,10 +65,10 @@ export function EventDraftPreviewPage() {
     enabled: Boolean(accessToken && eventId),
   });
   const applicationsQuery = useQuery({
-    queryKey: ["my-organizer-applications", userId],
+    queryKey: ["organization-organizer-applications", userId, organizationId],
     queryFn: () => {
       if (!accessToken) throw new Error("Sign in to check organizer approval.");
-      return getMyOrganizerApplications(accessToken);
+      return getOrganizationOrganizerApplications(accessToken, organizationId);
     },
     enabled: Boolean(accessToken && eventQuery.data?.organizationId === organizationId),
   });
@@ -79,7 +79,8 @@ export function EventDraftPreviewPage() {
   if (event.organizationId !== organizationId) return <section className="state-panel"><h1>Event not found in this organization</h1><p>This event does not belong to the active organization.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
   if (event.status !== "DRAFT") return <section className="state-panel"><h1>This is no longer a draft</h1><p>Preview is limited to saved drafts. This event is currently {event.status.toLowerCase().replaceAll("_", " ")}.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
 
-  const application = applicationsQuery.data?.find((item) => item.organizationId === organizationId);
+  // The API orders application history newest-first; only the latest decision is current.
+  const application = applicationsQuery.data?.[0];
   const approved = application?.status === "APPROVED";
   const approvalUnavailable = !applicationsQuery.isPending && !applicationsQuery.isError && !application;
   const scheduleReady = event.schedules.length > 0 && event.schedules.every((item) => {
@@ -111,7 +112,7 @@ export function EventDraftPreviewPage() {
         {applicationsQuery.isPending && <p className="state-message">Checking organizer approval…</p>}
         {applicationsQuery.isError && <p className="auth-error" role="alert">Organizer approval could not be verified. Retry before treating this draft as ready. {errorMessage(applicationsQuery.error)}</p>}
         <ul className="event-readiness-list">
-          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} unavailable={applicationsQuery.isError || approvalUnavailable} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : applicationsQuery.isError ? "Approval could not be verified. Retry the check before publishing." : approvalUnavailable ? "This account has no application record for this organization. The applicant-scoped API cannot verify organization-wide approval." : approved ? "An approved organizer application exists for this organization." : "The organizer application visible to this account is not approved."} />
+          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} unavailable={applicationsQuery.isError || approvalUnavailable} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : applicationsQuery.isError ? "Approval could not be verified. Retry the check before publishing." : approvalUnavailable ? "No organizer application record exists for this organization." : approved ? "The latest organizer application is approved for this organization." : "The latest organizer application is not approved; approval is required."} />
           <ReadinessItem label="Moderation" ready={moderationReady} detail={moderationReady ? "Moderation status is CLEAR." : `Current moderation status: ${event.moderationStatus}.`} />
           <ReadinessItem label="Schedule" ready={scheduleReady} detail={scheduleReady ? "At least one schedule exists and every end time follows its start time." : "Add at least one valid schedule; each end time must follow its start time."} />
           <ReadinessItem label="Venue" ready={venueReady} detail={venueReady ? event.format === "ONLINE" ? "Online events do not require a venue." : "A venue record is present." : "In-person and hybrid events require a venue record."} />
