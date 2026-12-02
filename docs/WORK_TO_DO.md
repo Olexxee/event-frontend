@@ -117,3 +117,98 @@ Recommended sequence:
 ## 5. Known audit limitations
 
 The 2026-12-02 dashboard audit was based on repository source and API/service contracts. It did not perform a live browser session, full API integration run, production smoke test, real-device accessibility audit or end-user research. These remain open evidence tasks.
+
+
+## 6. Organizer module dependency audit — Guest Access (2026-12-02)
+
+**Audit status:** Source reviewed across frontend and backend; not browser- or production-verified.  
+**Frontend:** `src/modules/organizer/OrganizerToolPages.tsx` currently renders an implementation-status placeholder for Guest Access.  
+**Backend:** `src/modules/event-access/event-access.routes.ts`, `event-access.controller.ts`, `event-access.service.ts`, `event-access.db.ts`, validators, Prisma models and `tests/event-access.integration.test.ts`.
+
+### 6.1 Verified backend foundation
+
+- Public/authenticated user flows: submit an access request, inspect own access state, withdraw a pending request, accept/decline an invitation.
+- Organizer flows: list submitted requests, approve/reject with a required reason, issue an invitation, revoke a pending invitation, revoke an active invitation/request grant with a required reason.
+- Platform-only intervention: place/release an event access hold and revoke a grant.
+- Organizer mutation/read authorization checks active OWNER/ADMIN membership, active organization status, active organizer approval and event-to-organization ownership.
+- Event access additionally checks event lifecycle, organization status, organizer approval, moderation state, active platform hold and event schedule expiry.
+- Request submission serializes concurrent submissions for the same event/user pair with a PostgreSQL advisory transaction lock.
+- Mutations generally write audit records and outbox messages in the same database transaction.
+- Invitation tokens are random, persisted as SHA-256 digests, single-use by status transition, and bound to the intended authenticated recipient account.
+- Access grant, invitation and request are separate persisted models and must remain separate in the UI.
+
+### 6.2 Findings / gaps
+
+| Priority | Finding | Evidence / consequence | Required resolution |
+|---|---|---|---|
+| P1 | No organizer list endpoint for invitations or grants | Current routes expose pending-request listing plus mutation endpoints, but no event-scoped invitation/grant list. Organizers cannot inspect issued invitations or current grants before deciding what to revoke. | Add authorized, paginated event-scoped read contracts for invitations and grants, with minimal recipient fields and explicit status/expiry/source. |
+| P1 | Invitation delivery is not proven | Invitation issuance returns the raw token to the API caller; the outbox event payload contains event/invitation/recipient/expiry metadata, not the raw token. No invitation email dispatcher was found in the inspected outbox source tree. Do not claim that issuing an invitation sends email. | Choose a secure delivery design. Prefer token delivery via a dedicated notification workflow; never persist or log raw tokens. Add delivery status, retry and failure visibility. |
+| P1 | Lifecycle test coverage is inadequate | `tests/event-access.integration.test.ts` only tests duplicate concurrent request submission and withdrawal/retry. It is conditionally skipped when `DATABASE_URL` is absent; current CI workflow sets PostgreSQL `DATABASE_URL`, runs migrations, then `npm test`, so this suite should be enabled in CI. | Expand PostgreSQL integration tests to cover full request, invitation and grant lifecycle, authorization boundaries, expiry and races. Assert the suite ran in CI rather than relying on a green aggregate test command. |
+| P1 | Request list is capped at 100 with no pagination | `listRequests` orders oldest-first and uses `take: 100`; older pending requests can become permanently invisible in the organizer queue. | Implement cursor pagination with deterministic compound ordering and a stable cursor. |
+| P2 | No organizer summary/read model | Dashboard cannot show counts for pending requests, pending invitations or active grants without multiple ad hoc queries. | Add a compact event-scoped summary only after list contracts are stable; derive every count from persisted states and document freshness. |
+| P2 | Policy-change and race semantics need explicit tests | Access policy, invitation response, request decision, invitation revocation and grant revocation can race. Existing conditional updates help, but the full invariants are not tested. | Add concurrent integration tests and specify outcomes for policy changes, duplicate acceptance, acceptance-vs-revocation and approval-vs-withdrawal. |
+| P2 | Grant semantics need UI-safe wording | An invitation acceptance can create a grant with `canCheckout=false` under `APPROVAL_REQUIRED`; an approved access request can later enable checkout. A grant is therefore not synonymous with checkout eligibility. | Display access visibility and checkout eligibility as distinct states; do not label every active grant as “approved to buy” or “ticketed”. |
+| P2 | Invitation recipient discovery is restrictive | Invitation issuance looks up an existing active, email-verified account by exact normalized email. | Make the limitation explicit in UI. Decide separately whether non-account email invitations are a future requirement; do not silently create accounts or send raw invite links. |
+| P2 | Test suite currently proves only one narrow concurrency property | No tests in this suite exercise organizer list/decision/invitation/revoke controllers, authorization scoping, invitation token binding, or expiry worker behaviour. | Add service/integration and route-level authorization tests before exposing the dashboard. |
+
+### 6.3 Guest Access domain invariants
+
+1. **Access request:** submitted by an authenticated active user for an eligible event using `APPROVAL_REQUIRED`; one pending request per user/event; requester may withdraw only while submitted; organizer decision is terminal.
+2. **Invitation:** created by an authorized organizer for an existing active verified account; token is bound to that recipient; pending invitation may be accepted, declined, revoked or expired; response is single-use.
+3. **Access grant:** created from a valid invitation acceptance, approved access request or platform intervention; carries source, expiry, visibility and checkout capabilities; can be revoked/expired independently.
+4. **Ticket:** not represented by any of the above. A grant does not issue a ticket, confirm payment or prove admission.
+5. **Organizer authority:** active OWNER/ADMIN membership plus active organizer approval and matching event organization. Frontend route access is not the security boundary.
+6. **Platform hold:** platform intervention only; must not be exposed as an organizer action.
+7. **Audit/notifications:** every state-changing action must preserve actor, reason where applicable, resource, timestamp and reliable downstream notification intent.
+
+### 6.4 Dependency graph and topological implementation order
+
+The DAG below is the implementation plan. A node is ready only when all incoming dependencies are complete and tested.
+
+```mermaid
+flowchart TD
+  A[Confirm domain invariants and policy matrix] --> B[Verify event and organization authorization]
+  B --> C[Define list DTOs and cursor pagination]
+  C --> D[Implement invitation and grant read APIs]
+  C --> E[Paginate pending access requests]
+  D --> F[Add API contract and authorization tests]
+  E --> F
+  A --> G[Define invitation delivery contract]
+  G --> H[Implement secure notification dispatch and delivery states]
+  F --> I[Build organizer access API client and query keys]
+  H --> I
+  I --> J[Build request review queue]
+  I --> K[Build invitations management]
+  I --> L[Build active grants management]
+  J --> M[Add loading, empty, error, retry and conflict states]
+  K --> M
+  L --> M
+  M --> N[Browser journey and accessibility tests]
+  N --> O[Production-safe read-only smoke verification]
+```
+
+**Topological batches**
+
+| Batch | Work | Exit condition |
+|---|---|---|
+| 0 | Domain invariants, policy matrix, event/organization authorization review | Written contract and threat cases agreed |
+| 1 | Request pagination; invitation/grant read DTOs and endpoints | Stable event-scoped read APIs; no cross-organization leakage |
+| 2 | Invitation delivery architecture and implementation | Raw token handled safely; delivery/retry state observable; no false “sent” state |
+| 3 | Backend integration and route authorization tests | Lifecycle, scoping, concurrency and expiry cases pass against PostgreSQL |
+| 4 | Frontend API client, query invalidation and organizer UI | Requests, invitations and grants are independently manageable |
+| 5 | Browser, accessibility and safe production verification | Complete organizer and recipient journeys verified |
+
+### 6.5 Suggested dashboard interaction model
+
+- Event-level Guest Access workspace, not one global organization-wide guest list.
+- Three distinct views: **Requests**, **Invitations**, **Access grants**.
+- Request row: requester identity (minimum necessary), submitted time, request message, decision reason prompt and pending/decided state.
+- Invitation row: recipient, issued time, expiry, delivery state, accepted/declined/revoked/expired state, resend only if supported by the delivery contract.
+- Grant row: recipient, source, granted time, expiry, detail visibility, checkout eligibility and revocation action with mandatory reason.
+- Filters and pagination must preserve event scope and deterministic ordering.
+- Do not display ticket counts, sales, revenue, payment status or attendance here.
+
+### 6.6 Next module after Guest Access
+
+Ticketing depends on event lifecycle and organization authorization, but it does **not** depend on access-grant creation. Keep the modules linked by event identity and policy, not by treating access grants as tickets. Ticket catalogue/inventory can be audited in parallel after the shared event/organization authorization baseline is documented. Event Operations depends on admission credentials and explicit event-scoped staff permissions, so it comes after ticket issuance design—not immediately after Guest Access.
+
