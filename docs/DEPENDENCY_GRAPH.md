@@ -101,7 +101,7 @@ flowchart TD
   H --> I[Responsive, accessibility and release QA]
 ```
 
-Topological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The critical path is A -> C -> D -> E -> H -> I. Timezone safety is a separate editor integrity task and is now implemented with IANA suggestions, explicit timezone-change acknowledgement, and strict DST ambiguity handling. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.
+Topological order: (A, B) -> (C, F) -> (D, G) -> E -> H -> I. The managed event list now renders its first usable COVER image attachment with a neutral category-art fallback, and labels counts as loaded results with the 100-record cap disclosed. Unit tests cover cover selection and fallback. The critical path is A -> C -> D -> E -> H -> I. Timezone safety is a separate editor integrity task and is now implemented with IANA suggestions, explicit timezone-change acknowledgement, and strict DST ambiguity handling. Keep autosave out of scope until the backend offers partial updates or version preconditions and conflict handling.
 
 ## 6. Feature dependency template
 
@@ -156,3 +156,4 @@ VERIFICATION:
 
 - 2026-12-02: Added the event-builder experience workstream and dependency sequence after auditing the existing organizer draft, media and publish journeys.
 - 2026-12-02: Implemented shared public event presentation, authenticated organization-scoped draft preview and a backend-aligned publish-readiness summary. Remaining sequence: interaction/browser tests, timezone and field validation improvements, and responsive/accessibility release QA.
+- 2026-12-02: Closed managed event card cover rendering and capped-list count semantics; added pure selector tests. Browser and accessibility QA remain outstanding.

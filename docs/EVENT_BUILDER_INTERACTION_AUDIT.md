@@ -96,8 +96,8 @@ The publish endpoint does not require ticket configuration or event media. The f
 | Medium | The editor has limited progress orientation | In-page anchors now expose the five editor sections without forcing a linear wizard. Completion state and field-level validation are still absent. | Add field/section validation and consider a truthful completion summary after the form validation contract is explicit. |
 | Medium | Timezone changes can reinterpret all existing wall-clock values | Helper text warns, but no explicit acknowledgement is requested. The timezone uses browser-supported IANA suggestions, validates before applying, and requires explicit acknowledgement before changing the timezone of existing schedule values. | Implemented: provide timezone suggestions, validate the selected IANA identifier, and require explicit confirmation that wall-clock values remain unchanged while UTC instants change. Reject DST gaps and repeated local times rather than silently guessing. |
 | Medium | Custom validation is mainly a form-level error | Some native constraints exist, but conversion/venue errors are shown in a general alert rather than next to the relevant field. | Map validation failures to fields/sections, associate errors programmatically and focus the first invalid field. |
-| Medium | Managed event count can be misleading | Backend `listManagedEvents` returns at most 100 records and the UI labels the returned array length “Total events”; there is no pagination contract. | Label counts as loaded results or add a count/pagination contract before claiming a true total. |
-| Medium | Event cards ignore attached cover media | Cards render generic category/status artwork despite media being present in the managed event DTO. | Use the active COVER attachment when available; preserve a neutral fallback. |
+| Medium | Managed event count can be misleading | Backend `listManagedEvents` returns at most 100 records and has no pagination/count contract. | **Resolved in this slice:** label the metric “Loaded events” and disclose that counts cover only the loaded result set (maximum 100). |
+| Medium | Event cards ignore attached cover media | Cards previously rendered generic category/status artwork despite media being present in the managed event DTO. | **Resolved in this slice:** render the first usable IMAGE attachment with role `COVER`; retain the existing category artwork when no usable cover URL exists. |
 | Medium | No component/browser journey test layer is configured | Package scripts use Node's built-in test runner; there is no React component test or browser automation dependency in the current package manifest. | Keep existing fast Node tests; add a minimal component/browser layer only when this interaction slice is implemented and CI cost is understood. |
 | Low | Visibility and access policy are not explained | Both controls include an INVITATION_ONLY value, but their distinct effect is not explained in the form. | Add concise descriptions and test supported combinations against backend semantics. |
 | Low | Media is a second step after initial draft creation | This is intentional: attachment requires a persisted event ID. It adds a save-and-continue transition. | Keep the dependency explicit; show a clear next step after draft creation and retain a direct resume path. |
@@ -185,8 +185,8 @@ Critical path: A -> C -> D -> E -> H -> I.
 - [x] Private venue fields are excluded from preview/public-facing data.
 - [x] Readiness checks match backend publish rules; no ticket/media requirement is invented.
 - [ ] Publish result is taken from the backend response.
-- [ ] Event list count does not claim a total when only a capped page is loaded.
-- [ ] Cover image is used when available; fallback remains accessible.
+- [x] Event list count does not claim a total when only a capped page is loaded; the UI labels it as loaded results and states the 100-event cap.
+- [x] Cover image is used when available; fallback remains accessible and decorative cover images do not duplicate the adjacent event title for assistive technology.
 - [ ] Keyboard navigation, focus, errors, 200% zoom, reduced motion and 360/390/768/1024/1440px layouts are verified.
 - [ ] Tests cover create-save navigation, validation, timezone, preview privacy and publish failure/success states.
 
@@ -208,3 +208,4 @@ Critical path: A -> C -> D -> E -> H -> I.
 
 - 2026-12-02: First implementation slice adds in-page section anchors, disables editable fields while a save is pending, and prevents the post-create navigation from being treated as an unsaved discard. CI and browser verification pending.
 - 2026-12-02: Extracted shared public event presentation and added an authenticated organization-scoped draft preview with an explicit public-safe projection. Added advisory readiness checks for organizer approval, moderation, schedule and venue. Browser verification remains pending.\n- 2026-12-02: Added supported IANA timezone suggestions, explicit timezone-change acknowledgement, and strict rejection of nonexistent or ambiguous local times.
+- 2026-12-02: Managed event cards now use the first usable cover image attachment, with the existing category artwork as fallback. Event counts are explicitly labelled as loaded results and disclose the endpoint's 100-event cap. Added selector unit tests; browser verification remains pending.

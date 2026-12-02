@@ -255,7 +255,8 @@ First implementation slice:
 Verified baseline:
 - Organizer onboarding, managed event listing, draft create/edit, server-managed media attachment and backend-gated publish already exist.
 - The editor is a single long form with four sections. Media is added after the initial draft is persisted.
-- The managed-event endpoint returns at most 100 events; the UI currently labels the returned list length as Total events.
+- The managed-event endpoint returns at most 100 events and has no pagination/count contract; the UI now labels the metric “Loaded events” and discloses that counts cover only the loaded result set.
+- Managed-event cards now render the first usable IMAGE attachment with role COVER and retain the category artwork fallback when no usable cover URL exists.
 - The backend publish gate checks organizer approval, moderation CLEAR, valid schedule and venue for in-person/hybrid. It does not require ticket configuration or media.
 - Shared public event presentation is extracted; an authenticated organization-scoped saved-draft preview and advisory readiness panel now exist.
 - The create-save success path navigates to edit without clearing dirty state first; add a regression test before changing the flow.
@@ -265,9 +266,9 @@ Implementation order:
 2. Extract reusable public event presentation components and build a private authenticated draft preview that excludes private venue fields. (Implemented.)
 3. Add section navigation/progress without forcing a linear wizard. (Implemented.)
 4. Add a readiness summary using only verified backend publish rules. (Implemented.)
-5. Improve media and managed-event card presentation; resolve the capped-list count semantics.
+5. Improve media and managed-event card presentation; resolve the capped-list count semantics. (Implemented: cover attachment rendering, fallback and honest loaded-result count.)
 6. Add component/browser journey coverage, responsive/accessibility verification and update release documentation.
 
 Do not add background autosave while draft updates remain full-resource PUT operations without version preconditions or conflict handling. Keep Save draft explicit. Do not imply that publishing creates tickets, sales, admission or payment confirmation.
 
-Timezone safety slice: implemented a browser-supported IANA timezone suggestion list, explicit confirmation when changing the timezone of populated schedules, and rejection of nonexistent/repeated local times. Acceptance is tracked in the audit document. One focused PR per implementation slice; latest-head CI must pass before merge.
+Timezone safety slice: implemented a browser-supported IANA timezone suggestion list, explicit confirmation when changing the timezone of populated schedules, and rejection of nonexistent/repeated local times. Managed event card/count slice: cover images now render from relational COVER attachments; counts are explicitly loaded-result counts with the 100-event cap disclosed. Selector unit tests added. Acceptance is tracked in the audit document. One focused PR per implementation slice; latest-head CI must pass before merge.
