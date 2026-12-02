@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
-import { getManagedEvents, type ManagedEvent, type Organization } from "./organizer.api";
+import { getManagedEvents, type Organization } from "./organizer.api";
 import {
   decideAccessRequest, getAccessGrants, getAccessInvitations, getAccessRequests,
   issueAccessInvitation, resendAccessInvitation, revokeAccessGrant, revokeAccessInvitation,
@@ -45,7 +45,7 @@ export function GuestAccessPage() {
     },
     enabled: Boolean(accessToken),
   });
-  const eventOptions = (events.data ?? []).filter((event) => event.status !== "DRAFT");
+  const eventOptions = (events.data ?? []).filter((event) => ["PUBLISHED", "SALES_PAUSED", "ONGOING"].includes(event.status));
   const selectedEvent = eventOptions.find((event) => event.id === eventId) ?? null;
 
   const requests = useQuery({
