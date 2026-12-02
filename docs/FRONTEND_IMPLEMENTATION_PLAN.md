@@ -244,7 +244,7 @@ Do not expose private evidence upload until a private evidence storage/access co
 
 ## Phase 11 — Event builder interaction redesign
 
-**Status:** Source audit complete; first guided-section foundation slice in progress.
+**Status:** Guided sections, shared public presentation, authenticated draft preview and backend-aligned readiness summary implemented; browser/accessibility QA remains.
 
 Source of truth: [Event Builder Interaction Audit](./EVENT_BUILDER_INTERACTION_AUDIT.md).
 
