@@ -196,6 +196,6 @@ export function EventDetailsPage() {
   }
 
   const from = (location.state as { from?: unknown } | null)?.from;
-  const backToDiscovery = typeof from === "string" && /^\\/events(?:\\?.*)?$/.test(from) ? from : "/events";
+  const backToDiscovery = typeof from === "string" && /^\/events(?:\?.*)?$/.test(from) ? from : "/events";
   return <PublicEventPresentation event={query.data} backTo={backToDiscovery} />;
 }
