@@ -40,12 +40,12 @@ function toPublicPreview(event: Awaited<ReturnType<typeof getManagedEvent>>): Pu
   };
 }
 
-function ReadinessItem({ label, ready, detail, pending = false }: { label: string; ready: boolean; detail: string; pending?: boolean }) {
+function ReadinessItem({ label, ready, detail, pending = false, unavailable = false }: { label: string; ready: boolean; detail: string; pending?: boolean; unavailable?: boolean }) {
   return (
-    <li className={pending ? "event-readiness-item is-pending" : ready ? "event-readiness-item is-ready" : "event-readiness-item is-blocked"}>
-      <span className="event-readiness-icon" aria-hidden="true">{pending ? "…" : ready ? "✓" : "!"}</span>
+    <li className={pending || unavailable ? "event-readiness-item is-pending" : ready ? "event-readiness-item is-ready" : "event-readiness-item is-blocked"}>
+      <span className="event-readiness-icon" aria-hidden="true">{pending ? "…" : unavailable ? "?" : ready ? "✓" : "!"}</span>
       <div><strong>{label}</strong><p>{detail}</p></div>
-      <span className="event-readiness-status">{pending ? "Checking" : ready ? "Ready" : "Needs attention"}</span>
+      <span className="event-readiness-status">{pending ? "Checking" : unavailable ? "Cannot verify" : ready ? "Ready" : "Needs attention"}</span>
     </li>
   );
 }
@@ -79,7 +79,9 @@ export function EventDraftPreviewPage() {
   if (event.organizationId !== organizationId) return <section className="state-panel"><h1>Event not found in this organization</h1><p>This event does not belong to the active organization.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
   if (event.status !== "DRAFT") return <section className="state-panel"><h1>This is no longer a draft</h1><p>Preview is limited to saved drafts. This event is currently {event.status.toLowerCase().replaceAll("_", " ")}.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
 
-  const approved = applicationsQuery.data?.some((application) => application.organizationId === organizationId && application.status === "APPROVED") ?? false;
+  const application = applicationsQuery.data?.find((item) => item.organizationId === organizationId);
+  const approved = application?.status === "APPROVED";
+  const approvalUnavailable = !applicationsQuery.isPending && !applicationsQuery.isError && !application;
   const scheduleReady = event.schedules.length > 0 && event.schedules.every((item) => {
     const start = Date.parse(item.startsAt);
     const end = Date.parse(item.endsAt);
@@ -103,13 +105,13 @@ export function EventDraftPreviewPage() {
       <section className="event-readiness-panel" aria-labelledby="event-readiness-title">
         <div className="event-readiness-heading">
           <div><p className="eyebrow">PUBLISH CHECK</p><h3 id="event-readiness-title">Readiness summary</h3></div>
-          <span className={applicationsQuery.isPending || applicationsQuery.isError ? "event-readiness-overall is-pending" : allReady ? "event-readiness-overall is-ready" : "event-readiness-overall is-blocked"}>{applicationsQuery.isPending ? "Checking" : applicationsQuery.isError ? "Check unavailable" : allReady ? "Checks passed" : "Action required"}</span>
+          <span className={applicationsQuery.isPending || applicationsQuery.isError || approvalUnavailable ? "event-readiness-overall is-pending" : allReady ? "event-readiness-overall is-ready" : "event-readiness-overall is-blocked"}>{applicationsQuery.isPending ? "Checking" : applicationsQuery.isError || approvalUnavailable ? "Check unavailable" : allReady ? "Checks passed" : "Action required"}</span>
         </div>
         <p className="event-readiness-disclaimer">These checks mirror the current backend publish rules. The publish endpoint remains the final authority; this summary does not publish the event.</p>
         {applicationsQuery.isPending && <p className="state-message">Checking organizer approval…</p>}
         {applicationsQuery.isError && <p className="auth-error" role="alert">Organizer approval could not be verified. Retry before treating this draft as ready. {errorMessage(applicationsQuery.error)}</p>}
         <ul className="event-readiness-list">
-          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : applicationsQuery.isError ? "Approval could not be verified. Retry the check before publishing." : approved ? "An approved organizer application exists for this organization." : "An approved organizer application is required."} />
+          <ReadinessItem label="Organizer approval" ready={approved} pending={applicationsQuery.isPending} pending={applicationsQuery.isPending} unavailable={applicationsQuery.isError || approvalUnavailable} detail={applicationsQuery.isPending ? "Checking the current organizer application status." : applicationsQuery.isError ? "Approval could not be verified. Retry the check before publishing." : approvalUnavailable ? "This account has no application record for this organization. The applicant-scoped API cannot verify organization-wide approval." : approved ? "An approved organizer application exists for this organization." : "The organizer application visible to this account is not approved."} />
           <ReadinessItem label="Moderation" ready={moderationReady} detail={moderationReady ? "Moderation status is CLEAR." : `Current moderation status: ${event.moderationStatus}.`} />
           <ReadinessItem label="Schedule" ready={scheduleReady} detail={scheduleReady ? "At least one schedule exists and every end time follows its start time." : "Add at least one valid schedule; each end time must follow its start time."} />
           <ReadinessItem label="Venue" ready={venueReady} detail={venueReady ? event.format === "ONLINE" ? "Online events do not require a venue." : "A venue record is present." : "In-person and hybrid events require a venue record."} />
