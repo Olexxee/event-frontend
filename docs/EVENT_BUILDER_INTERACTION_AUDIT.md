@@ -1,6 +1,6 @@
 # Event Builder — Interaction Audit
 
-**Status:** Audit complete; implementation not started  
+**Status:** Audit complete; guided sections, authenticated preview and publish-readiness summary implemented; browser verification remains pending  
 **Date:** 2026-12-02  
 **Repository:** `Olexxee/event-frontend`  
 **Backend:** `Olexxee/Events`  
@@ -35,7 +35,9 @@ flowchart TD
   I --> J[Save draft]
   J --> K[Edit draft]
   K --> L[Upload cover and gallery]
-  L --> M[Return to event list]
+  L --> R[Preview saved draft]
+  R --> S[Review readiness checks]
+  S --> M[Return to editor or event list]
   M --> N[Confirm publish]
   N --> O[Backend eligibility checks]
   O -->|Accepted| P[Published]
@@ -50,7 +52,8 @@ flowchart TD
 | `/organizer/applications` | Organizer application | Submits and displays application status/reason |
 | `/organizer/:organizationId` | Managed events | Lists up to 100 events, summary counts, draft edit and publish |
 | `/organizer/:organizationId/events/new` | Create draft | One long form with four sections; creates a draft |
-| `/organizer/:organizationId/events/:eventId/edit` | Edit draft | Hydrates a draft, updates it and exposes media manager |
+| `/organizer/:organizationId/events/:eventId/edit` | Edit draft | Hydrates a draft, updates it, exposes media manager and links to preview |
+| `/organizer/:organizationId/events/:eventId/preview` | Draft preview | Authenticated preview of saved draft with a public-safe projection and advisory readiness checks |
 
 ## 3. Verified current capabilities
 
@@ -71,7 +74,7 @@ flowchart TD
 - Unsaved changes are guarded for in-app navigation and browser unload.
 - Creating a draft navigates to the edit route; media management is available only after the draft has an ID.
 - Media upload is server-managed. Cover and gallery attachment changes are persisted through the attachment API.
-- The current editor is a single long page; it has no section navigation/progress indicator or preview/review surface.
+- The editor remains a long form, but it now has in-page section navigation and a saved-draft preview action. The preview uses the shared public event presentation and omits private venue fields.
 
 ### Publish
 The managed-event list offers Publish only for DRAFT events and requires explicit confirmation. The backend independently checks:
@@ -88,9 +91,9 @@ The publish endpoint does not require ticket configuration or event media. The f
 | Priority | Finding | Evidence / consequence | Required response |
 |---|---|---|---|
 | High | Successful create-save could trip the dirty-navigation blocker | Addressed in the first implementation slice: the editor clears dirty state after confirmed save and bypasses the blocker only for the save-driven route transition. Browser journey verification remains pending. | Keep the regression covered in the future component/browser test layer. |
-| High | No saved-draft preview | There is no preview route or preview action. Public event detail only serves PUBLISHED public events; the managed detail endpoint can read a draft. | Build a private, authenticated preview from the saved managed draft and reuse public presentation components without exposing private venue fields. |
+| High | No saved-draft preview | Resolved in the current implementation: the authenticated preview loads the managed draft, verifies organization ownership and draft status, and reuses public presentation through an explicit public-safe projection. | Keep the route authenticated; add browser coverage for organization mismatch, non-draft state and private-field exclusion. |
 | High | Publish blockers are discovered late | The user can reach Publish from the event list and only then receive backend eligibility errors. | Show a readiness summary before confirmation, based only on known backend checks. Server remains authoritative. |
-| Medium | The editor has no progress orientation | Four sections are presented as one long form. There is no section index, completion summary or jump navigation. | Add section navigation and progress state without forcing a linear wizard. |
+| Medium | The editor has limited progress orientation | In-page anchors now expose the five editor sections without forcing a linear wizard. Completion state and field-level validation are still absent. | Add field/section validation and consider a truthful completion summary after the form validation contract is explicit. |
 | Medium | Timezone changes can reinterpret all existing wall-clock values | Helper text warns, but no explicit acknowledgement is requested. The timezone is free text, so invalid IANA values are only discovered at submit. | Use a supported timezone selector/search and an explicit confirmation when changing timezone after schedule values exist. |
 | Medium | Custom validation is mainly a form-level error | Some native constraints exist, but conversion/venue errors are shown in a general alert rather than next to the relevant field. | Map validation failures to fields/sections, associate errors programmatically and focus the first invalid field. |
 | Medium | Managed event count can be misleading | Backend `listManagedEvents` returns at most 100 records and the UI labels the returned array length “Total events”; there is no pagination contract. | Label counts as loaded results or add a count/pagination contract before claiming a true total. |
@@ -178,9 +181,9 @@ Critical path: A -> C -> D -> E -> H -> I.
 - [ ] Timezone is valid and changing it after schedules exist requires acknowledgement.
 - [ ] Schedule ordering and local-time conversion remain deterministic.
 - [ ] Media upload/attachment retry does not duplicate uploads unnecessarily.
-- [ ] Draft preview is authenticated, private and visually consistent with public event detail.
-- [ ] Private venue fields are excluded from preview/public-facing data.
-- [ ] Readiness checks match backend publish rules; no ticket/media requirement is invented.
+- [x] Draft preview is authenticated, private and visually consistent with public event detail.
+- [x] Private venue fields are excluded from preview/public-facing data.
+- [x] Readiness checks match backend publish rules; no ticket/media requirement is invented.
 - [ ] Publish result is taken from the backend response.
 - [ ] Event list count does not claim a total when only a capped page is loaded.
 - [ ] Cover image is used when available; fallback remains accessible.
@@ -204,3 +207,4 @@ Critical path: A -> C -> D -> E -> H -> I.
 - 2026-12-02: Audited current organizer onboarding, event list, draft editor, media manager and backend publish contract. Recorded current behaviour, gaps, risks, target interaction model and dependency order.
 
 - 2026-12-02: First implementation slice adds in-page section anchors, disables editable fields while a save is pending, and prevents the post-create navigation from being treated as an unsaved discard. CI and browser verification pending.
+- 2026-12-02: Extracted shared public event presentation and added an authenticated organization-scoped draft preview with an explicit public-safe projection. Added advisory readiness checks for organizer approval, moderation, schedule and venue. Browser verification remains pending.

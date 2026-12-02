@@ -244,7 +244,7 @@ Do not expose private evidence upload until a private evidence storage/access co
 
 ## Phase 11 — Event builder interaction redesign
 
-**Status:** Source audit complete; first guided-section foundation slice in progress.
+**Status:** Guided sections, shared public presentation, authenticated draft preview and backend-aligned readiness summary implemented; browser/accessibility QA remains.
 
 Source of truth: [Event Builder Interaction Audit](./EVENT_BUILDER_INTERACTION_AUDIT.md).
 
@@ -257,15 +257,15 @@ Verified baseline:
 - The editor is a single long form with four sections. Media is added after the initial draft is persisted.
 - The managed-event endpoint returns at most 100 events; the UI currently labels the returned list length as Total events.
 - The backend publish gate checks organizer approval, moderation CLEAR, valid schedule and venue for in-person/hybrid. It does not require ticket configuration or media.
-- The frontend currently has no saved-draft preview or pre-publish readiness panel.
+- Shared public event presentation is extracted; an authenticated organization-scoped saved-draft preview and advisory readiness panel now exist.
 - The create-save success path navigates to edit without clearing dirty state first; add a regression test before changing the flow.
 
 Implementation order:
 1. Fix create-save dirty-state transition and lock down event/access semantics against backend contracts.
-2. Extract reusable public event presentation components and build a private authenticated draft preview that excludes private venue fields.
-3. Add section navigation/progress and field-level validation without forcing a linear wizard.
-4. Improve media and managed-event card presentation; resolve the capped-list count semantics.
-5. Add a readiness summary using only verified backend publish rules.
+2. Extract reusable public event presentation components and build a private authenticated draft preview that excludes private venue fields. (Implemented.)
+3. Add section navigation/progress without forcing a linear wizard. (Implemented.)
+4. Add a readiness summary using only verified backend publish rules. (Implemented.)
+5. Improve media and managed-event card presentation; resolve the capped-list count semantics.
 6. Add component/browser journey coverage, responsive/accessibility verification and update release documentation.
 
 Do not add background autosave while draft updates remain full-resource PUT operations without version preconditions or conflict handling. Keep Save draft explicit. Do not imply that publishing creates tickets, sales, admission or payment confirmation.

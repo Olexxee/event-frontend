@@ -105,7 +105,7 @@ The browser keeps access tokens in memory only. Refresh tokens are held in an Ht
 - Update a draft: `PUT /api/v1/managed/events/:id`
 - Publish a draft: `POST /api/v1/managed/events/:id/publish`
 
-Creating an organization makes the signed-in user its owner; it does not grant organizer approval. Only an active owner can apply. The application requires a 20–2,000 character description; a website URL is optional. Event schedules are entered in the event's IANA timezone (default `Africa/Lagos`) and converted to UTC before submission. The backend remains authoritative for membership, duplicate applications, draft editability, moderation and publishing eligibility. Publishing requires an approved organizer application, clear moderation, valid schedules and a venue for in-person/hybrid events.
+Creating an organization makes the signed-in user its owner; it does not grant organizer approval. Only an active owner can apply. The application requires a 20–2,000 character description; a website URL is optional. Event schedules are entered in the event's IANA timezone (default `Africa/Lagos`) and converted to UTC before submission. The backend remains authoritative for membership, duplicate applications, draft editability, moderation and publishing eligibility. Publishing requires an approved organizer application, clear moderation, valid schedules and a venue for in-person/hybrid events. Saved drafts can be previewed inside the authenticated organization workspace. The preview reuses public event presentation but excludes exact addresses, access instructions and private venue links. Its readiness summary reports only the backend's current publish checks; it does not publish the event and does not invent ticket or media prerequisites.
 
 ## Engineering rules
 

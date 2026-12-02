@@ -736,7 +736,37 @@ Test every route at 360px, 390px, 768px, 1024px and 1440px.
 - Loading, empty, error, success, permission-denied and unavailable states are designed—not left to browser defaults.
 - Test on a low-end Android device and a desktop browser; avoid blur-heavy effects and large animated surfaces.
 
-## 7. Design-to-implementation workflow
+## 7. Event builder — draft preview and readiness
+
+### Authenticated draft preview
+
+- Route: `/organizer/:organizationId/events/:eventId/preview`; it remains inside the authenticated organization workspace.
+- The page loads through the managed-event endpoint, verifies the event belongs to the route organization and only previews `DRAFT` events.
+- The preview reuses the same `PublicEventPresentation` component as public event detail, so content hierarchy and schedule/media treatment stay aligned.
+- The preview model is an explicit allowlist: title, summary, description, format, visibility, access policy, category, schedules, public venue name/location, organization name and attached media. Exact address, access instructions, private URL, moderation metadata and organizer approval data are excluded from the presentation model.
+- A persistent notice states that the preview is not published. It is not a public or shareable event URL.
+
+### Publish-readiness algorithm
+
+Evaluate the persisted draft against the backend's current publish contract:
+
+1. Organizer approval: at least one organizer application for the organization has status `APPROVED`. The current `/organizer-applications/mine` endpoint is applicant-scoped; if the signed-in manager is not the applicant, show approval as unverified rather than assuming the organization lacks approval. A dedicated organization-scoped read contract is still needed for complete visibility to every owner/admin.
+2. Moderation: event moderation status is `CLEAR`.
+3. Schedule: at least one schedule exists and every schedule ends after it starts.
+4. Venue: a venue record exists for `IN_PERSON` and `HYBRID`; `ONLINE` does not require one.
+
+Show each check as ready, pending or requiring attention. Do not add ticket configuration or media as blockers: neither is currently required by the backend publish endpoint. The backend publish response remains authoritative. This panel is advisory and does not publish the event.
+
+### Interaction algorithm
+
+- Open preview only from a persisted draft in the edit route.
+- Loading/error states retain a route back to the organization event list.
+- If the managed read returns an event from another organization, show a not-found state; never render it.
+- If the event is no longer a draft, do not render a draft preview.
+- `Back to editor` returns to the saved draft editor; `Event workspace` returns to managed events.
+- Preview reads do not mutate event state or create a public URL.
+
+## 8. Design-to-implementation workflow
 
 The first route-wide visual implementation has been merged in focused vertical slices. Do not restart with another broad visual rewrite.
 
