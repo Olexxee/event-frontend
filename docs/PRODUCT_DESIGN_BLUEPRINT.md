@@ -477,50 +477,82 @@ Motion rules:
 
 ### 5.14 Create event — `/organizer/:organizationId/events/new`
 
-**Goal:** Create a valid event draft, not publish it.
+**Goal:** Create a valid event draft, then continue into the persisted editor for media and preview.
 
 **Layout**
-Use a single page with four clear sections and an optional anchored section index:
-1. Basic information: title, slug, category, summary, description.
-2. Access and format: in-person/online/hybrid, visibility, access policy, experience level.
-3. Schedule: IANA timezone and one or more labelled sessions.
-4. Venue: name, city, state, country, exact address, access instructions, private URL (only for non-online).
-
-Keep a persistent save-draft action on desktop; on mobile use a compact bottom action bar that does not cover form fields.
+- Use a guided multi-section builder on one route, not a forced linear wizard.
+- Compact section navigation: Details, Access, Schedule, Venue, Media, Review.
+- Each section shows Not started, Needs attention or Ready. These are client-side completion states, not approval states.
+- Keep Save draft available in the page header/footer. On mobile, use a compact bottom action area that never covers form controls.
+- Use a single-column field flow by default; use grid only for short related fields such as city/state/country or paired schedule start/end controls.
+- Media is explained as the next step after the first save because an event ID is required by the attachment API.
 
 **Interactions / algorithm**
-- Load active categories first; if none exist, explain that draft creation is blocked by configuration.
-- Generate slug from title until user manually edits slug; after manual edit, do not overwrite it.
-- Validate title (3+ chars), slug format, summary (10+), description (20+), category existence and at least one schedule.
-- Convert each wall-clock schedule using the selected IANA timezone; reject invalid/nonexistent local times and end <= start.
-- When timezone changes, explicitly warn that existing wall-clock values will be interpreted in the new timezone; do not silently shift or rewrite values.
-- Multiple schedules have stable IDs; adding/removing a schedule must not reorder unrelated inputs.
-- For ONLINE, hide physical venue fields and omit venue from payload.
-- For IN_PERSON/HYBRID, venue can be incomplete in a draft; publishing eligibility is checked separately by backend.
-- Validate optional private URL as HTTP/HTTPS.
-- Save creates a DRAFT only. On success navigate to that organization's event list and show the saved event.
-- On error retain all fields and identify the failing section.
-- Track edits across all form fields and schedule add/remove actions. Before any in-app navigation—including cancel, browser back/forward and organization switching—ask whether to discard; cancelling keeps the user on the editor. Before tab close or reload, use the browser-native unsaved-changes warning. Successful save clears the dirty state before navigating; failed save retains it.
+1. Require the active organization context and let the backend enforce OWNER/ADMIN authorization.
+2. Load active event categories; if unavailable, show retry. If none exist, explain that draft creation is blocked by configuration.
+3. Generate slug from title until user manually edits it; after manual edit, do not overwrite it.
+4. Preserve values when navigating between sections. Users may visit sections in any order; saving remains explicit.
+5. Validate title (3+ chars), slug format, summary (10+), description (20+), active category and at least one schedule.
+6. Validate timezone as an IANA timezone before converting local values. If schedules already exist, changing timezone requires an explicit acknowledgement that their wall-clock values will be reinterpreted; never silently shift them.
+7. Convert each wall-clock schedule using the selected IANA timezone; reject invalid/nonexistent local times and end <= start. Test ambiguous daylight-saving fall-back times and document the deterministic policy.
+8. Multiple schedules have stable IDs; adding/removing one must not reorder unrelated inputs.
+9. For ONLINE, hide physical venue fields and omit venue from payload. For IN_PERSON/HYBRID, venue can be incomplete in a draft; publish eligibility is checked separately by backend.
+10. Validate optional private URL as HTTP/HTTPS. Never include exact address, access instructions or private URL in public-facing preview data.
+11. Save creates a DRAFT only. On success, clear dirty state before navigating to the persisted edit route. The user must not see a false discard confirmation after a successful save.
+12. On save error, retain all fields, show actionable field/section errors and focus the first invalid field.
+13. Track edits across all fields and schedule add/remove actions. Before in-app navigation, browser back/forward or organization switching, confirm discard; cancellation keeps the user on the editor. Before tab close/reload, use the browser-native unsaved-changes warning.
+14. Do not implement background autosave while the backend update contract is full-resource PUT without version preconditions/conflict handling. Keep Save draft explicit.
 
-**Motion:** section navigation scrolls to a section without scroll-jacking; schedule add/remove uses a short height/opacity transition; reduced motion disables transitions.
+**States**
+- Category loading, category unavailable/retry, no active categories.
+- Pristine, dirty, saving, saved, validation error and server error.
+- Section not started / needs attention / ready.
+- Organization permission denied, missing organization and event save conflict if the backend adds version control.
+
+**Motion and responsive**
+- Section navigation scrolls to a section without scroll-jacking; preserve focus and announce the destination heading.
+- Schedule add/remove uses short height/opacity transitions; reduced motion disables transitions.
+- Desktop: section index and editor content may sit side-by-side where space allows.
+- Mobile: single-column fields, visible section navigation and compact bottom save action that does not obscure inputs.
+- Keep paired actions side-by-side when the viewport permits; wrap only when necessary.
 
 ### 5.15 Edit event — `/organizer/:organizationId/events/:eventId/edit`
 
-**Goal:** Update an existing draft without changing its identity or losing its schedule/venue data.
+**Goal:** Resume and update an existing draft, manage its media, preview the saved public-facing result and prepare it for backend-validated publication.
 
-**Layout:** same structure as create, prefilled with the backend event, with “Editing draft” context and cancel/back action.
+**Layout**
+- Same guided sections as create, prefilled with the persisted event.
+- Clearly show “Editing draft” and the last known saved state.
+- Media section manages cover and gallery attachments after the event exists.
+- Review section provides a private preview and a publish-readiness summary.
+- Preview clearly says “Preview — not published”; it is not a public URL or a shareable admission link.
 
 **Interactions / algorithm**
-- Fetch managed event and verify returned organization ID matches route organization ID.
-- If event is not DRAFT, show read-only explanation and return link; do not render editable fields.
-- Hydrate date/time fields using event's own IANA timezone.
-- Preserve event ID, slug unless user explicitly changes it, and schedule IDs.
-- Apply same validation and timezone rules as create.
-- Submit update once; invalidate detail and organization event list on success.
-- On error preserve user edits; show field or section error.
-- The same dirty-navigation protection applies to edit mode, including organization switching and browser tab close/reload.
+1. Fetch the managed event and verify its organization ID matches the route organization ID.
+2. If event is not DRAFT, show a read-only explanation and return link; do not render editable fields.
+3. Hydrate date/time fields using the event's own IANA timezone.
+4. Preserve event ID, slug unless explicitly changed, and schedule IDs.
+5. Apply the create validation and timezone rules. Map server errors to fields/sections without discarding edits.
+6. Save update once; invalidate managed detail and organization event list on success. Clear dirty state only after confirmed save.
+7. Media upload uses the server-managed upload endpoint, then attaches the uploaded asset to this event. If upload succeeds but attachment fails, retain the uploaded asset reference so attachment can be retried without uploading the file again.
+8. Preview uses the authenticated managed-draft data, but only public-safe fields. Reuse the same presentation components as public event detail. Never render exact address, access instructions or private URL.
+9. Preview must not call the public published-event endpoint or claim the draft is publicly discoverable.
+10. Readiness summary reports only verified backend rules: organizer approval, moderation CLEAR, valid schedule, and venue presence for IN_PERSON/HYBRID. Draft content is validated at save. Media and ticket configuration are not current publish blockers.
+11. Publish requires explicit confirmation and calls the backend once. Do not optimistically mark Published. Show Published only after a successful backend response; on failure retain the draft and show the returned reason.
+12. The same dirty-navigation protection applies to edit mode, including organization switching and browser tab close/reload.
 
-**Motion:** form appears after data is loaded; avoid animating individual fields on hydration.
+**States**
+- Draft loading, not found, wrong organization, permission denied, non-editable status.
+- Save pending/success/failure; media upload/attachment pending/failure/retry.
+- Preview loading/error and “not published” state.
+- Readiness clear or one/more backend-confirmed blockers.
+- Publish pending, confirmed published, or backend rejection.
+
+**Motion and responsive**
+- Do not animate individual fields during hydration.
+- Preview uses a responsive public-page layout; switching between editor and preview preserves the saved draft and route context.
+- Upload progress and status changes are restrained; reduced-motion preference is respected.
+- Keep keyboard focus predictable when opening preview, returning to editor, validating fields or confirming publication.
 
 ### 5.16 Vybe — `/vybe/*`
 
