@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
@@ -8,6 +8,17 @@ import {
   calculateTicketSelectionTotal,
   selectableTicketMaximum,
 } from "./ticket-selection.mjs";
+import {
+  clearPendingOrderAttempt,
+  createOrderIntent,
+  getCommerceCapabilities,
+  orderAttemptStorageKey,
+  readPendingOrderAttempt,
+  savePendingOrderAttempt,
+  type CommerceOrder,
+  type CreateOrderIntentRequest,
+  type PendingOrderAttempt,
+} from "./commerce.api";
 import {
   getPublicTicketTypes,
   type PublicTicketType,
@@ -28,25 +39,19 @@ function eventDate(value: string | null, timezone: string) {
 }
 
 function apiErrorCode(error: ApiError) {
-  const details = error.details as
-    | { error?: { code?: string }; code?: string }
-    | undefined;
-  return details?.error?.code ?? details?.code;
+  return error.code;
 }
 
 function accessError(error: unknown) {
   if (!(error instanceof ApiError)) return null;
   const code = apiErrorCode(error);
-  if (error.status === 401 || code === "AUTHENTICATION_REQUIRED") {
+  if (error.status === 401 || code === "AUTHENTICATION_REQUIRED" || code === "UNAUTHENTICATED") {
     return "Sign in to view ticket options for this event.";
   }
   if (error.status === 403 || code === "EVENT_CHECKOUT_ACCESS_REQUIRED") {
     return "This event requires approved access. Sign in with an eligible account or contact the organizer.";
   }
-  if (
-    code === "EVENT_NOT_SELLABLE" ||
-    code === "EVENT_ADMISSION_CLOSED"
-  ) {
+  if (code === "EVENT_NOT_SELLABLE" || code === "EVENT_ADMISSION_CLOSED") {
     return "Ticket sales are not currently available for this event.";
   }
   return null;
@@ -56,11 +61,13 @@ function TicketOption({
   ticketType,
   timezone,
   quantity,
+  disabled,
   onQuantityChange,
 }: {
   ticketType: PublicTicketType;
   timezone: string;
   quantity: number;
+  disabled: boolean;
   onQuantityChange: (quantity: number) => void;
 }) {
   const maximum = selectableTicketMaximum(ticketType);
@@ -85,9 +92,7 @@ function TicketOption({
         <p className="public-ticket-description">{ticketType.description}</p>
       )}
       <div className="public-ticket-meta">
-        <span>
-          {ticketType.availableQuantity.toLocaleString("en-NG")} available
-        </span>
+        <span>{ticketType.availableQuantity.toLocaleString("en-NG")} available</span>
         <span>
           {minimum}–{ticketType.maxPerOrder} per order
         </span>
@@ -108,7 +113,7 @@ function TicketOption({
           <select
             aria-label={`Quantity for ${ticketType.name}`}
             value={quantity}
-            disabled={!canSelect}
+            disabled={!canSelect || disabled}
             onChange={(event) => onQuantityChange(Number(event.target.value))}
           >
             <option value={0}>Not selected</option>
@@ -143,17 +148,46 @@ export function PublicTicketSelectionPanel({
   timezone: string;
 }) {
   const auth = useAuth();
-  const accessToken =
-    auth.status === "authenticated" ? auth.accessToken : undefined;
-  const identityKey =
-    auth.status === "authenticated" ? auth.user.id : "guest";
+  const authenticated = auth.status === "authenticated";
+  const accessToken = authenticated ? auth.accessToken : undefined;
+  const identityKey = authenticated ? auth.user.id : "guest";
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [pendingAttempt, setPendingAttempt] = useState<PendingOrderAttempt | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderIntent, setOrderIntent] = useState<CommerceOrder | null>(null);
+  const [orderError, setOrderError] = useState<unknown>(null);
+  const attemptStorageKey = authenticated
+    ? orderAttemptStorageKey(auth.user.id, eventId)
+    : null;
+
   const catalogue = useQuery({
     queryKey: ["public-ticket-catalogue", eventId, identityKey],
     queryFn: () => getPublicTicketTypes(eventId, accessToken),
     enabled: auth.status !== "loading",
     staleTime: 20_000,
   });
+  const capabilities = useQuery({
+    queryKey: ["commerce-capabilities", identityKey],
+    queryFn: () => getCommerceCapabilities(accessToken!),
+    enabled: authenticated,
+    staleTime: 30_000,
+  });
+
+  useEffect(() => {
+    if (!attemptStorageKey) {
+      setPendingAttempt(null);
+      return;
+    }
+    const attempt = readPendingOrderAttempt(attemptStorageKey);
+    setPendingAttempt(attempt);
+    if (attempt) {
+      setQuantities(
+        Object.fromEntries(
+          attempt.request.items.map((item) => [item.ticketTypeId, item.quantity]),
+        ),
+      );
+    }
+  }, [attemptStorageKey]);
 
   const ticketTypes = catalogue.data ?? [];
   const selected = ticketTypes
@@ -178,6 +212,43 @@ export function PublicTicketSelectionPanel({
   const restrictedMessage = catalogue.isError
     ? accessError(catalogue.error)
     : null;
+  const canCreateOrderIntent =
+    capabilities.data?.orderIntents.enabled === true &&
+    capabilities.data.orderIntents.domains.includes("TICKETING");
+
+  async function submitOrderIntent() {
+    if (!authenticated || !attemptStorageKey || !accessToken || submitting) return;
+    setOrderError(null);
+    setSubmitting(true);
+    try {
+      let attempt = pendingAttempt;
+      if (!attempt) {
+        const request: CreateOrderIntentRequest = {
+          items: selected.map(({ ticketType, quantity }) => ({
+            domain: "TICKETING",
+            eventId,
+            ticketTypeId: ticketType.id,
+            quantity,
+          })),
+        };
+        attempt = savePendingOrderAttempt(attemptStorageKey, request);
+        setPendingAttempt(attempt);
+      }
+      const result = await createOrderIntent(
+        accessToken,
+        attempt.idempotencyKey,
+        attempt.request,
+      );
+      clearPendingOrderAttempt(attemptStorageKey, attempt.idempotencyKey);
+      setPendingAttempt(null);
+      setOrderIntent(result.order);
+      setQuantities({});
+    } catch (error) {
+      setOrderError(error);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <section
@@ -210,7 +281,8 @@ export function PublicTicketSelectionPanel({
           <p>{restrictedMessage}</p>
           {(catalogue.error instanceof ApiError &&
             (catalogue.error.status === 401 ||
-              apiErrorCode(catalogue.error) === "AUTHENTICATION_REQUIRED")) && (
+              apiErrorCode(catalogue.error) === "AUTHENTICATION_REQUIRED" ||
+              apiErrorCode(catalogue.error) === "UNAUTHENTICATED")) && (
             <Link to="/login">Sign in</Link>
           )}
         </div>
@@ -220,6 +292,20 @@ export function PublicTicketSelectionPanel({
           <p>Ticket options could not be loaded: {catalogue.error.message}</p>
           <button type="button" onClick={() => void catalogue.refetch()}>
             Retry
+          </button>
+        </div>
+      )}
+      {authenticated && pendingAttempt && canCreateOrderIntent && !catalogue.isSuccess && !orderIntent && (
+        <div className="commerce-order-error">
+          <p>An earlier order request has not received a confirmed response.</p>
+          <span>Retry the stored request with its original idempotency key.</span>
+          <button
+            className="commerce-order-button"
+            type="button"
+            disabled={submitting}
+            onClick={() => void submitOrderIntent()}
+          >
+            {submitting ? "Retrying…" : "Retry pending order request"}
           </button>
         </div>
       )}
@@ -240,6 +326,7 @@ export function PublicTicketSelectionPanel({
                   quantities[ticketType.id] ?? 0,
                   selectableTicketMaximum(ticketType),
                 )}
+                disabled={Boolean(pendingAttempt)}
                 onQuantityChange={(quantity) =>
                   setQuantities((current) => ({
                     ...current,
@@ -257,14 +344,89 @@ export function PublicTicketSelectionPanel({
               </strong>
             </div>
             <div>
-              <span>Estimated total</span>
+              <span>Estimated total — not payable</span>
               <strong>{formatMinorToNaira(totalMinor)}</strong>
             </div>
           </div>
+
+          {auth.status === "anonymous" && (
+            <p className="commerce-order-note">
+              <Link to="/login">Sign in</Link> to start an order.
+            </p>
+          )}
+          {auth.status === "unavailable" && (
+            <p className="commerce-order-note" role="status">
+              Your session could not be verified. Retry sign-in before creating an order.
+            </p>
+          )}
+          {authenticated && capabilities.isPending && (
+            <p className="commerce-order-note" role="status">
+              Checking whether order intents are enabled…
+            </p>
+          )}
+          {authenticated && capabilities.isError && (
+            <div className="commerce-order-error" role="alert">
+              Commerce availability could not be checked. Retry before proceeding.
+              <button type="button" onClick={() => void capabilities.refetch()}>
+                Retry
+              </button>
+              {capabilities.error instanceof ApiError && capabilities.error.requestId && (
+                <small>Request ID: {capabilities.error.requestId}</small>
+              )}
+            </div>
+          )}
+          {authenticated && capabilities.isSuccess && !canCreateOrderIntent && (
+            <p className="commerce-order-note">
+              Ticket order intents are not enabled for this release.
+            </p>
+          )}
+          {pendingAttempt && (
+            <p className="commerce-order-note" role="status">
+              An order request is awaiting a confirmed response. Retry this exact selection; do not change quantities or start another attempt.
+            </p>
+          )}
+          {orderIntent && (
+            <div className="commerce-order-success" role="status">
+              <strong>Order intent created: {orderIntent.reference}</strong>
+              <span>
+                Status: {orderIntent.status}. This does not reserve tickets, confirm admission or collect payment.
+              </span>
+            </div>
+          )}
+          {orderError && (
+            <div className="commerce-order-error" role="alert">
+              <p>
+                {orderError instanceof Error
+                  ? orderError.message
+                  : "The order request could not be completed."}
+              </p>
+              {orderError instanceof ApiError && orderError.code && (
+                <small>Error code: {orderError.code}</small>
+              )}
+              {orderError instanceof ApiError && orderError.requestId && (
+                <small>Request ID: {orderError.requestId}</small>
+              )}
+              <span>
+                The request key and exact selection have been retained for a safe retry.
+              </span>
+            </div>
+          )}
+          {authenticated && canCreateOrderIntent && !orderIntent && (
+            <button
+              className="commerce-order-button"
+              type="button"
+              disabled={submitting || (!pendingAttempt && selectedCount === 0)}
+              onClick={() => void submitOrderIntent()}
+            >
+              {submitting
+                ? "Submitting…"
+                : pendingAttempt
+                  ? "Retry order request"
+                  : "Create order intent"}
+            </button>
+          )}
           <p className="public-ticket-reservation-note">
-            This selection does not reserve inventory. Availability may change
-            before checkout. Reservations and checkout will be enabled after
-            the order and fulfilment system is connected.
+            Creating an order intent does not reserve inventory. The server has not yet enabled reservations, fulfilment or payments. Do not treat this as a booking or ticket confirmation.
           </p>
         </>
       )}

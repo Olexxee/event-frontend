@@ -200,3 +200,56 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+.commerce-order-button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 22px;
+  color: #fff;
+  background: var(--color-primary, #6d35d4);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.commerce-order-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.commerce-order-note,
+.commerce-order-success,
+.commerce-order-error {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.commerce-order-note {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.commerce-order-success {
+  border: 1px solid #2b9a67;
+  background: color-mix(in srgb, #2b9a67 9%, transparent);
+}
+
+.commerce-order-error {
+  border: 1px solid #c65a52;
+  background: color-mix(in srgb, #c65a52 8%, transparent);
+}
+
+.commerce-order-error button {
+  justify-self: start;
+}
+
+.commerce-order-success span,
+.commerce-order-error small,
+.commerce-order-error span {
+  font-size: 0.9rem;
+}

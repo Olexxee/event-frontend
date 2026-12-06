@@ -335,3 +335,21 @@ flowchart TD
 - Browser E2E for anonymous public/open browsing, authenticated browsing, restricted/no-grant access, sold-out and empty catalogues, and retry states remains outstanding.
 - Confirm in browser QA that public selection never sends a hold-creation request.
 - Production smoke tests against the actual deployed backend and frontend commits remain outstanding.
+
+
+## Commerce frontend integration — customer order intent
+
+**Status:** Implemented on `feat/commerce-order-intent-client`; awaiting exact-head CI and review.
+
+- Added typed API functions for Commerce capabilities, order-intent creation, customer order listing and customer order detail.
+- Added `ApiError.code` and `ApiError.requestId`; fetch and upload failures now retain the backend's `x-request-id` where available.
+- Connected public ticket selection to the authenticated Ticketing order-intent endpoint, gated by the server-owned Commerce capabilities response.
+- The browser sends only event ID, ticket type ID and quantity. It does not submit prices, totals or customer identity.
+- An order attempt is stored in session storage with its idempotency key and exact request payload. A retry reuses both; ticket quantities are locked while an unresolved attempt exists.
+- Successful creation is labelled as an order intent. The UI explicitly states that it does not reserve inventory, confirm admission or collect payment.
+- Catalogue preview totals remain estimates and are never presented as payable.
+- Customer order list/detail API functions are ready for a later order-history surface; no unsupported route or checkout UI has been added.
+
+**Not included:** reservation creation, fulfilment, ticket issuance, cancellation, payment, Vybe ordering or accommodation conversion.
+
+**Next backend dependency:** implement the durable Commerce reservation saga and Ticketing hold adapter before building a completed checkout journey.

@@ -1,9 +1,24 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000/api/v1").replace(/\/$/, "");
 
+function readApiErrorCode(details: unknown): string | undefined {
+  if (typeof details !== "object" || details === null) return undefined;
+  const nested = "error" in details ? details.error : details;
+  if (typeof nested !== "object" || nested === null || !("code" in nested)) return undefined;
+  return typeof nested.code === "string" ? nested.code : undefined;
+}
+
 export class ApiError extends Error {
-  constructor(message: string, public readonly status: number, public readonly details?: unknown) {
+  public readonly code?: string;
+
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly details?: unknown,
+    public readonly requestId?: string,
+  ) {
     super(message);
     this.name = "ApiError";
+    this.code = readApiErrorCode(details);
   }
 }
 
@@ -42,7 +57,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const message = typeof nested === "object" && nested !== null && "message" in nested && typeof nested.message === "string"
       ? nested.message
       : `Request failed with status ${response.status}`;
-    throw new ApiError(message, response.status, details);
+    throw new ApiError(message, response.status, details, response.headers.get("x-request-id") ?? undefined);
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
@@ -110,7 +125,7 @@ export function apiUpload<T>(
           typeof nested.message === "string"
             ? nested.message
             : `Upload failed with status ${xhr.status}`;
-        reject(new ApiError(message, xhr.status, payload));
+        reject(new ApiError(message, xhr.status, payload, xhr.getResponseHeader("x-request-id") ?? undefined));
         return;
       }
 
