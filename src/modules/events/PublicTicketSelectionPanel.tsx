@@ -18,7 +18,6 @@ import {
   type CommerceOrder,
   type CreateOrderIntentRequest,
   type PendingOrderAttempt,
-  getPublicTicketTypes as unused,
 } from "./commerce.api";
 import {
   getPublicTicketTypes,
@@ -293,6 +292,20 @@ export function PublicTicketSelectionPanel({
           <p>Ticket options could not be loaded: {catalogue.error.message}</p>
           <button type="button" onClick={() => void catalogue.refetch()}>
             Retry
+          </button>
+        </div>
+      )}
+      {authenticated && pendingAttempt && canCreateOrderIntent && !catalogue.isSuccess && !orderIntent && (
+        <div className="commerce-order-error">
+          <p>An earlier order request has not received a confirmed response.</p>
+          <span>Retry the stored request with its original idempotency key.</span>
+          <button
+            className="commerce-order-button"
+            type="button"
+            disabled={submitting}
+            onClick={() => void submitOrderIntent()}
+          >
+            {submitting ? "Retrying…" : "Retry pending order request"}
           </button>
         </div>
       )}
