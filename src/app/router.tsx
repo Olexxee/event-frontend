@@ -17,6 +17,7 @@ import { EventDraftPreviewPage } from "../modules/organizer/EventDraftPreviewPag
 import { OrganizerToolPage } from "../modules/organizer/OrganizerToolPages";
 import { GuestAccessPage } from "../modules/organizer/GuestAccessPage";
 import { TicketingWorkspacePage } from "../modules/organizer/TicketingWorkspacePage";
+import { CustomerOrdersPage, CustomerTicketsPage } from "../modules/events/CustomerCommercePages";
 
 export const router = createBrowserRouter([
   { element: <PlatformLayout />, children: [
@@ -26,6 +27,8 @@ export const router = createBrowserRouter([
     { path: "login", element: <AuthPage mode="login" /> },
     { path: "register", element: <AuthPage mode="register" /> },
     { path: "account", element: <AccountPage /> },
+    { path: "account/orders", element: <CustomerOrdersPage /> },
+    { path: "account/tickets", element: <CustomerTicketsPage /> },
     { path: "verify-email", element: <VerifyEmailPage /> },
     { path: "forgot-password", element: <ForgotPasswordPage /> },
     { path: "reset-password", element: <ResetPasswordPage /> },
