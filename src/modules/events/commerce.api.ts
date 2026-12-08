@@ -128,6 +128,22 @@ export async function createOrderIntent(
   return response.data;
 }
 
+export async function initiateOrderReservations(accessToken: string, orderId: string) {
+  const response = await apiRequest<ApiEnvelope<{ order: CommerceOrder }>>(
+    `/orders/${encodeURIComponent(orderId)}/reservations`,
+    { method: "POST", accessToken, body: {} },
+  );
+  return response.data.order;
+}
+
+export async function acceptZeroValueOrder(accessToken: string, orderId: string) {
+  const response = await apiRequest<ApiEnvelope<{ order: CommerceOrder }>>(
+    `/orders/${encodeURIComponent(orderId)}/accept-zero-value`,
+    { method: "POST", accessToken, body: {} },
+  );
+  return response.data.order;
+}
+
 export async function listCustomerOrders(
   accessToken: string,
   options: { limit?: number; cursor?: string } = {},
