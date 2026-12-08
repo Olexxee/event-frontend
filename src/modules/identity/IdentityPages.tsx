@@ -86,6 +86,10 @@ export function AccountPage() {
       <p className="eyebrow">ACCOUNT</p>
       <h1>{user.profile?.displayName || "Your account"}</h1>
       <p className="account-email">{user.email}</p>
+      <nav className="account-commerce-nav" aria-label="Your purchases">
+        <Link to="/account/orders">View orders</Link>
+        <Link to="/account/tickets">Ticket wallet</Link>
+      </nav>
       <div className="account-status">
         <span>Account status</span><strong>{user.status}</strong>
         <span>Email verification</span><strong>{user.emailVerifiedAt ? "Verified" : "Not verified"}</strong>
