@@ -427,7 +427,7 @@ export function PublicTicketSelectionPanel({
             </button>
           )}
           <p className="public-ticket-reservation-note">
-            Creating an order intent does not reserve inventory. The server has not yet enabled reservations, fulfilment or payments. Do not treat this as a booking or ticket confirmation.
+            An order intent is a request, not a reservation or ticket. Follow its server-owned status in your order list. Reservation and fulfilment actions appear only when the backend releases those capabilities; payments remain separate.
           </p>
         </>
       )}
