@@ -188,13 +188,13 @@ Integrate the separately designed payment system only after non-payment modules 
 The route-by-route source and API audit is recorded in [Frontend Route Audit](./FRONTEND_ROUTE_AUDIT.md). Do not start a broad visual redesign: the Modern Nightlife system and most current routes already exist. Close the verified gaps and implement the missing organizer/provider journeys in dependency order.
 
 Priority order:
-1. Implement the category-specific offering content editor, draft resume and server-managed media attachments; keep publishing disabled.
-2. Close provider inventory management reads/lifecycle, private evidence and offering-readiness contracts; then build category inventory setup and enable backend-confirmed publishing.
-3. Implement Organizer Guest Access against the existing Event Access endpoints and exact permission/response contracts.
-4. Implement the Organizer Ticket Catalogue against the existing Ticketing APIs without implying sales, payments or issued admission.
+1. Complete the customer ticket order lifecycle and wallet against the merged Commerce/Ticketing APIs. Keep reservation and fulfilment actions gated by server capabilities; do not enable the backend worker or imply payment.
+2. Implement the category-specific offering content editor, draft resume and server-managed media attachments; keep publishing disabled.
+3. Close provider inventory management reads/lifecycle, private evidence and offering-readiness contracts; then build category inventory setup and enable backend-confirmed publishing.
+4. Complete Organizer Guest Access browser journeys and lifecycle QA against the existing Event Access contracts.
 5. Complete route-wide responsive, accessibility and browser-journey QA.
 
-The dependency order and blockers are tracked in [Dependency Graph](./DEPENDENCY_GRAPH.md). Provider eligibility must never be inferred from a historical application status. Keep customer booking, checkout, payments, Connect and unsupported event operations deferred.
+The dependency order and blockers are tracked in [Dependency Graph](./DEPENDENCY_GRAPH.md). Provider eligibility must never be inferred from a historical application status. Paid checkout, payments, Connect and unsupported event operations remain deferred.
 
 ## Phase 9 — Organizer workspace expansion
 
@@ -272,3 +272,30 @@ Implementation order:
 Do not add background autosave while draft updates remain full-resource PUT operations without version preconditions or conflict handling. Keep Save draft explicit. Do not imply that publishing creates tickets, sales, admission or payment confirmation.
 
 Timezone safety slice: implemented a browser-supported IANA timezone suggestion list, explicit confirmation when changing the timezone of populated schedules, and rejection of nonexistent/repeated local times. Managed event card/count slice: cover images now render from relational COVER attachments; counts are explicitly loaded-result counts with the 100-event cap disclosed. Selector unit tests added. Acceptance is tracked in the audit document. One focused PR per implementation slice; latest-head CI must pass before merge.
+
+
+## Phase 11 — Customer ticket orders and wallet
+
+**Status:** Frontend implementation in progress after Events PR #122 merged.
+
+Scope:
+- Connect the existing public ticket selection to customer order tracking.
+- Show customer-owned orders using the paginated `GET /orders` contract.
+- Start reservations only when `commerce.capabilities.reservations.enabled` is true.
+- Accept a reserved zero-value order only when `fulfilment.enabled` is true and the server order total is exactly `"0"`.
+- Never collect payment or imply a positive-value order is paid.
+- Add the customer ticket wallet using `GET /me/tickets`.
+- Retrieve active admission credentials on demand through `GET /me/tickets/:id/credential`; do not persist credentials in browser storage or query caches.
+- Treat backend order/ticket states as authoritative and poll only while an order is in a non-terminal processing state.
+
+Release constraints:
+- Current backend capabilities still report reservations and fulfilment disabled. The frontend must show the disabled state and must not attempt those actions.
+- The Commerce reservation/fulfilment worker remains disabled by default. A frontend merge does not authorize enabling it in Render.
+- Positive-value orders remain blocked at payment-required; the Payments integration is a separate phase.
+- Ticket issuance is confirmed only by the backend's `CONFIRMED` order state and customer ticket wallet records.
+
+Acceptance:
+- Customer order list is owner-scoped by the backend, cursor pagination is preserved and processing orders refresh without uncontrolled polling.
+- Duplicate clicks are prevented while a mutation is pending; backend idempotency remains authoritative.
+- A credential is fetched only for the authenticated owner and an active ticket; revoked tickets cannot display a credential.
+- Tests, typecheck, production build and latest-head CI pass before merge.
