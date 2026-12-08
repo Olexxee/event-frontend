@@ -391,6 +391,7 @@ export function PublicTicketSelectionPanel({
               <span>
                 Status: {orderIntent.status}. This does not reserve tickets, confirm admission or collect payment.
               </span>
+              <Link to="/account/orders">Track this order</Link>
             </div>
           )}
           {orderError && (
