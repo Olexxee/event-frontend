@@ -3,6 +3,7 @@ import { useAuth } from "../providers/AuthProvider";
 
 export function PlatformLayout() {
   const { status, user } = useAuth();
+  const canAccessAdmin = status === "authenticated" && user.permissions.includes("platform:admin:read");
 
   return (
     <div className="app-frame">
@@ -20,6 +21,7 @@ export function PlatformLayout() {
         </nav>
 
         <div className="header-actions">
+          {canAccessAdmin ? <NavLink className="organizer-entry" to="/admin">Admin</NavLink> : null}
           <NavLink className="organizer-entry" to="/organizer">For organizers</NavLink>
           {status === "authenticated" ? (
             <NavLink className="account-entry" to="/account">{user.profile?.displayName || "Account"}</NavLink>
