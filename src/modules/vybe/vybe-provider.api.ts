@@ -199,3 +199,81 @@ export async function submitVybeProviderApplication(
   );
   return response.data.application;
 }
+
+export type VybeOfferingDraftContent = {
+  title: string;
+  description: string;
+  mediaRefs: string[];
+  inclusions: string[];
+  exclusions: string[];
+  location: { city: string; state: string; country: string; address?: string };
+  eventAssociation: "PROVIDER_WIDE";
+  price: {
+    amountMinor: string;
+    currency: "NGN";
+    unit: "PER_PERSON" | "PER_ITEM" | "PER_PACKAGE" | "PER_NIGHT" | "PER_SESSION" | "PER_TABLE";
+  };
+  cancellationTerms: string;
+  fulfilmentTerms: string;
+  attributes: Record<string, unknown> & { category: VybeCategory };
+};
+
+export type VybeCategoryActivation = {
+  category: VybeCategory;
+  isActive: boolean;
+  activatedAt: string | null;
+};
+
+export async function getVybeCategoryActivations() {
+  const response = await apiRequest<ApiEnvelope<{ categories: VybeCategoryActivation[] }>>(
+    "/vybe/catalogue/categories/activation",
+  );
+  return response.data.categories;
+}
+
+export async function createVybeOfferingDraft(
+  accessToken: string,
+  input: { organizationId: string; category: VybeCategory; content: VybeOfferingDraftContent },
+) {
+  const response = await apiRequest<ApiEnvelope<{ offering: VybeManagedOffering }>>(
+    "/vybe/offerings",
+    { method: "POST", accessToken, body: input },
+  );
+  return response.data.offering;
+}
+
+export async function updateVybeOfferingDraft(
+  accessToken: string,
+  offeringId: string,
+  content: VybeOfferingDraftContent,
+) {
+  return apiRequest<ApiEnvelope<{ offering: VybeManagedOffering }>>(
+    `/vybe/offerings/${encodeURIComponent(offeringId)}/draft`,
+    { method: "PATCH", accessToken, body: { content } },
+  );
+}
+
+export async function publishVybeOffering(
+  accessToken: string,
+  offeringId: string,
+) {
+  return apiRequest<ApiEnvelope<{ offering: VybeManagedOffering }>>(
+    `/vybe/offerings/${encodeURIComponent(offeringId)}/publish`,
+    { method: "POST", accessToken, body: {} },
+  );
+}
+
+export async function getManagedVybeOffering(
+  accessToken: string,
+  organizationId: string,
+  offeringId: string,
+) {
+  return apiRequest<ApiEnvelope<{
+    offering: VybeManagedOffering;
+    draftVersion: VybeManagedVersionSummary | null;
+    publishedVersion: VybeManagedVersionSummary | null;
+  }>>(
+    `/organizations/${encodeURIComponent(organizationId)}/vybe/offerings/${encodeURIComponent(offeringId)}`,
+    { accessToken },
+  );
+}
