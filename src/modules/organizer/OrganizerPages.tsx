@@ -101,7 +101,7 @@ export function OrganizerOverviewPage() {
                 <div><h3>{organization.name}</h3><p>{organization.slug}</p></div>
                 <div className="organization-card-actions">
                   <OrganizationRole organization={organization} />
-                  {(organization.memberships[0]?.role === "OWNER" || organization.memberships[0]?.role === "ADMIN") && <Link className="manage-organization-link" to={`/organizer/${organization.id}`}>Manage events ↗</Link>}
+                  {(organization.memberships[0]?.role === "OWNER" || organization.memberships[0]?.role === "ADMIN") && <Link className="manage-organization-link" to={`/organizer/${organization.id}`}>Open overview ↗</Link>}
                 </div>
               </article>
             ))}
