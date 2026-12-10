@@ -4,10 +4,12 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
+import { CollectionToolbar } from "../../shared/collections/CollectionToolbar";
+import { useCollectionViewPreference } from "../../shared/collections/useCollectionViewPreference";
 import {
   getManagedEvents,
   type ManagedEvent,
@@ -730,6 +732,69 @@ function TicketTypeCard({
   );
 }
 
+
+function TicketTypeTableRow({
+  ticketType,
+  event,
+  onEdit,
+  onStatus,
+  busy,
+}: {
+  ticketType: ManagedTicketType;
+  event: ManagedEvent;
+  onEdit: (kind: "version" | "sales" | "capacity", ticketTypeId: string) => void;
+  onStatus: (ticketTypeId: string, status: TicketTypeStatus) => void;
+  busy: boolean;
+}) {
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const editable = isEditableEvent(event) && ticketType.status !== "ARCHIVED";
+  const canResume = ticketType.status === "PAUSED" && isSellableManagementState(event) && event.moderationStatus === "CLEAR";
+  return (
+    <tr>
+      <td><strong>{ticketType.name}</strong><small>{ticketType.admissionClass || "Admission"} · v{ticketType.currentVersion?.version ?? "—"}</small></td>
+      <td>{ticketType.currentVersion ? formatMinorToNaira(ticketType.currentVersion.unitPriceMinor) : "Price unavailable"}</td>
+      <td><span>Capacity {ticketType.capacity.toLocaleString("en-NG")}</span><small>Issued {ticketType.issuedQuantity.toLocaleString("en-NG")} · Held {ticketType.heldQuantity.toLocaleString("en-NG")} · Available {ticketType.availableQuantity.toLocaleString("en-NG")}</small></td>
+      <td><span>{eventDate(ticketType.salesStartsAt, event.timezone)}</span><small>Ends {eventDate(ticketType.salesEndsAt, event.timezone)}</small></td>
+      <td><span className={`ticketing-status status-${ticketType.status.toLowerCase()}`}>{statusLabel(ticketType.status)}</span></td>
+      <td>
+        <div className="ticketing-table-actions">
+          <button type="button" disabled={!editable || busy} onClick={() => onEdit("version", ticketType.id)}>New version</button>
+          <button type="button" disabled={!editable || busy} onClick={() => onEdit("sales", ticketType.id)}>Sales rules</button>
+          <button type="button" disabled={busy} onClick={() => onEdit("capacity", ticketType.id)}>Adjust capacity</button>
+          {ticketType.status === "ACTIVE" && <button type="button" disabled={busy} onClick={() => onStatus(ticketType.id, "PAUSED")}>Pause</button>}
+          {canResume && <button type="button" disabled={busy} onClick={() => onStatus(ticketType.id, "ACTIVE")}>Reactivate</button>}
+          {ticketType.status !== "ARCHIVED" && !confirmArchive && <button className="ticketing-danger-button" type="button" disabled={busy} onClick={() => setConfirmArchive(true)}>Archive</button>}
+          {confirmArchive && <span className="ticketing-archive-inline"><small>Archive permanently? Active holds must first expire or be released.</small><button className="ticketing-danger-button" type="button" disabled={busy} onClick={() => { onStatus(ticketType.id, "ARCHIVED"); setConfirmArchive(false); }}>Confirm</button><button type="button" disabled={busy} onClick={() => setConfirmArchive(false)}>Cancel</button></span>}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function TicketTypeTable({
+  ticketTypes,
+  event,
+  onEdit,
+  onStatus,
+  busy,
+}: {
+  ticketTypes: ManagedTicketType[];
+  event: ManagedEvent;
+  onEdit: (kind: "version" | "sales" | "capacity", ticketTypeId: string) => void;
+  onStatus: (ticketTypeId: string, status: TicketTypeStatus) => void;
+  busy: boolean;
+}) {
+  return (
+    <div className="ticketing-table-wrap">
+      <table className="ticketing-table">
+        <caption className="sr-only">Ticket types and inventory for {event.title}</caption>
+        <thead><tr><th scope="col">Ticket type</th><th scope="col">Price</th><th scope="col">Inventory</th><th scope="col">Sales window</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+        <tbody>{ticketTypes.map((ticketType) => <TicketTypeTableRow key={ticketType.id} ticketType={ticketType} event={event} onEdit={onEdit} onStatus={onStatus} busy={busy} />)}</tbody>
+      </table>
+    </div>
+  );
+}
+
 function TicketHoldsPanel({
   event,
   accessToken,
@@ -742,6 +807,11 @@ function TicketHoldsPanel({
   organizationId: string;
 }) {
   const [status, setStatus] = useState<TicketHoldStatus | "ALL">("ACTIVE");
+  const [search, setSearch] = useState("");
+  const { view, setView } = useCollectionViewPreference({
+    scope: `organizer:${organizationId}:ticketing:${event.id}:holds`,
+    defaultView: "list",
+  });
   const holds = useInfiniteQuery({
     queryKey: ticketHoldsKey(userId, organizationId, event.id, status),
     queryFn: ({ pageParam }) =>
@@ -752,13 +822,16 @@ function TicketHoldsPanel({
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
-      lastPage.pageInfo.hasMore
-        ? lastPage.pageInfo.nextCursor ?? undefined
-        : undefined,
+      lastPage.pageInfo.hasMore ? lastPage.pageInfo.nextCursor ?? undefined : undefined,
     enabled: Boolean(accessToken && event.id),
     staleTime: 30_000,
   });
   const items = holds.data?.pages.flatMap((page) => page.items) ?? [];
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredItems = useMemo(() => items.filter((hold) =>
+    !normalizedSearch || [hold.id, ...hold.lines.flatMap((line) => [line.ticketTypeName, line.ticketTypeId, String(line.typeVersion)])]
+      .some((value) => value.toLowerCase().includes(normalizedSearch)),
+  ), [items, normalizedSearch]);
 
   return (
     <section className="ticketing-holds-section" aria-labelledby="ticketing-holds-title">
@@ -768,64 +841,53 @@ function TicketHoldsPanel({
           <h3 id="ticketing-holds-title">Temporary holds</h3>
           <p>Holds reserve inventory temporarily. They are not orders, payments, tickets or admission credentials.</p>
         </div>
+      </div>
+      <CollectionToolbar view={view} onViewChange={setView} viewLabel="Temporary holds view">
+        <label className="ticketing-collection-search">
+          Search loaded holds
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Hold ID or ticket type" />
+        </label>
         <label className="ticketing-filter">
           Hold status
           <select value={status} onChange={(event) => setStatus(event.target.value as TicketHoldStatus | "ALL")}>
-            <option value="ACTIVE">Active</option>
-            <option value="EXPIRED">Expired</option>
-            <option value="RELEASED">Released</option>
-            <option value="CONSUMED">Consumed</option>
-            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option><option value="EXPIRED">Expired</option><option value="RELEASED">Released</option><option value="CONSUMED">Consumed</option><option value="ALL">All statuses</option>
           </select>
         </label>
-      </div>
+      </CollectionToolbar>
+      <p className="ticketing-filter-note">Status is filtered by the server. Search applies only to pages already loaded; use Load more to include older holds.</p>
 
       {holds.isPending && <div className="ticketing-state" role="status"><span className="loading-orbit" /><p>Loading holds…</p></div>}
-      {holds.isError && (
-        <div className="state-panel">
-          <h4>Holds could not be loaded</h4>
-          <p>{errorMessage(holds.error)}</p>
-          <button type="button" onClick={() => void holds.refetch()}>Retry</button>
+      {holds.isError && <div className="state-panel"><h4>Holds could not be loaded</h4><p>{errorMessage(holds.error)}</p><button type="button" onClick={() => void holds.refetch()}>Retry</button></div>}
+      {holds.isSuccess && filteredItems.length === 0 && (
+        <div className="ticketing-empty-state"><h4>{items.length ? "No matching holds" : `No ${status === "ALL" ? "" : statusLabel(status).toLowerCase() + " "}holds found`}</h4><p>{items.length ? "Try a different search or load another page." : "Temporary ticket inventory holds for this event will appear here."}</p></div>
+      )}
+      {filteredItems.length > 0 && view === "table" && (
+        <div className="ticketing-table-wrap">
+          <table className="ticketing-table ticketing-holds-table">
+            <caption className="sr-only">Temporary inventory holds for {event.title}</caption>
+            <thead><tr><th scope="col">Hold ID</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Expires</th><th scope="col">Reserved lines</th></tr></thead>
+            <tbody>{filteredItems.map((hold) => <tr key={hold.id}>
+              <td><strong>{hold.id.slice(0, 8).toUpperCase()}</strong></td>
+              <td><span className={`ticketing-status status-${hold.status.toLowerCase()}`}>{statusLabel(hold.status)}</span></td>
+              <td>{eventDate(hold.createdAt, event.timezone)}</td>
+              <td>{eventDate(hold.expiresAt, event.timezone)}</td>
+              <td>{hold.lines.map((line, index) => <span className="ticketing-table-line" key={`${line.ticketTypeId}-${index}`}>{line.ticketTypeName} × {line.quantity}<small>{formatMinorToNaira(line.unitPriceMinor)} each · version {line.typeVersion}</small></span>)}</td>
+            </tr>)}</tbody>
+          </table>
         </div>
       )}
-      {holds.isSuccess && items.length === 0 && (
-        <div className="ticketing-empty-state">
-          <h4>No {status === "ALL" ? "" : statusLabel(status).toLowerCase() + " "}holds found</h4>
-          <p>Temporary ticket inventory holds for this event will appear here.</p>
-        </div>
-      )}
-      {items.length > 0 && (
-        <div className="ticketing-hold-list">
-          {items.map((hold) => (
+      {filteredItems.length > 0 && view !== "table" && (
+        <div className={`ticketing-hold-list ticketing-hold-list--${view}`}>
+          {filteredItems.map((hold) => (
             <article className="ticketing-hold-card" key={hold.id}>
-              <div className="ticketing-hold-heading">
-                <div>
-                  <span className="ticketing-hold-id">HOLD · {hold.id.slice(0, 8).toUpperCase()}</span>
-                  <p>Created {eventDate(hold.createdAt, event.timezone)}</p>
-                </div>
-                <span className={`ticketing-status status-${hold.status.toLowerCase()}`}>{statusLabel(hold.status)}</span>
-              </div>
-              <div className="ticketing-hold-lines">
-                {hold.lines.map((line, index) => (
-                  <div className="ticketing-hold-line" key={`${line.ticketTypeId}-${index}`}>
-                    <span>{line.ticketTypeName} × {line.quantity}</span>
-                    <strong>{formatMinorToNaira(line.unitPriceMinor)} each</strong>
-                    <small>Price snapshot v{line.typeVersion}</small>
-                  </div>
-                ))}
-              </div>
-              <p className="ticketing-hold-expiry">
-                {hold.status === "ACTIVE" ? "Expires" : "Expiry"} {eventDate(hold.expiresAt, event.timezone)}
-              </p>
+              <div className="ticketing-hold-heading"><div><span className="ticketing-hold-id">HOLD · {hold.id.slice(0, 8).toUpperCase()}</span><p>Created {eventDate(hold.createdAt, event.timezone)}</p></div><span className={`ticketing-status status-${hold.status.toLowerCase()}`}>{statusLabel(hold.status)}</span></div>
+              <div className="ticketing-hold-lines">{hold.lines.map((line, index) => <div className="ticketing-hold-line" key={`${line.ticketTypeId}-${index}`}><span>{line.ticketTypeName} × {line.quantity}</span><strong>{formatMinorToNaira(line.unitPriceMinor)} each</strong><small>Price snapshot v{line.typeVersion}</small></div>)}</div>
+              <p className="ticketing-hold-expiry">{hold.status === "ACTIVE" ? "Expires" : "Expiry"} {eventDate(hold.expiresAt, event.timezone)}</p>
             </article>
           ))}
         </div>
       )}
-      {holds.hasNextPage && (
-        <button className="button-secondary ticketing-load-more" type="button" onClick={() => void holds.fetchNextPage()} disabled={holds.isFetchingNextPage}>
-          {holds.isFetchingNextPage ? "Loading…" : "Load more holds"}
-        </button>
-      )}
+      {holds.hasNextPage && <button className="button-secondary ticketing-load-more" type="button" onClick={() => void holds.fetchNextPage()} disabled={holds.isFetchingNextPage}>{holds.isFetchingNextPage ? "Loading…" : "Load more holds"}</button>}
       <p className="ticketing-privacy-note">Buyer identity and checkout references are intentionally not exposed in this inventory view.</p>
     </section>
   );
@@ -840,6 +902,12 @@ export function TicketingWorkspacePage() {
   const [selectedEventId, setSelectedEventId] = useState("");
   const [editor, setEditor] = useState<EditorState>(null);
   const [notice, setNotice] = useState("");
+  const [ticketSearch, setTicketSearch] = useState("");
+  const [ticketStatus, setTicketStatus] = useState<TicketTypeStatus | "ALL">("ALL");
+  const { view: ticketTypeView, setView: setTicketTypeView } = useCollectionViewPreference({
+    scope: `organizer:${organization.id}:ticketing:${activeEventId || "none"}:ticket-types`,
+    defaultView: "grid",
+  });
 
   const events = useQuery({
     queryKey: ["managed-events", userId, organization.id],
@@ -977,6 +1045,8 @@ export function TicketingWorkspacePage() {
 
   function selectEvent(eventId: string) {
     setSelectedEventId(eventId);
+    setTicketSearch("");
+    setTicketStatus("ALL");
     setEditor(null);
     setNotice("");
     createMutation.reset();
@@ -1052,6 +1122,12 @@ export function TicketingWorkspacePage() {
                   </button>
                 </div>
 
+                <CollectionToolbar view={ticketTypeView} onViewChange={setTicketTypeView} viewLabel="Ticket types view">
+                  <label className="ticketing-collection-search">Search ticket types<input value={ticketSearch} onChange={(event) => setTicketSearch(event.target.value)} placeholder="Name, admission class or description" /></label>
+                  <label className="ticketing-filter">Ticket status<select value={ticketStatus} onChange={(event) => setTicketStatus(event.target.value as TicketTypeStatus | "ALL")}><option value="ALL">All statuses</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="ARCHIVED">Archived</option></select></label>
+                </CollectionToolbar>
+                <p className="ticketing-filter-note">Search and status filters apply to the complete ticket catalogue returned for this event.</p>
+
                 {!canCreateTicketType(selectedEvent) && (
                   <p className="ticketing-policy-note">
                     New ticket types can only be created for published events with clear moderation. Current event state: {statusLabel(selectedEvent.status)}.
@@ -1072,20 +1148,23 @@ export function TicketingWorkspacePage() {
                     <p>Create the first ticket type after the event is published and moderation is clear.</p>
                   </div>
                 )}
-                {ticketTypes.isSuccess && ticketTypes.data.length > 0 && (
-                  <div className="ticketing-type-grid">
-                    {ticketTypes.data.map((ticketType) => (
-                      <TicketTypeCard
-                        key={ticketType.id}
-                        ticketType={ticketType}
-                        event={selectedEvent}
-                        onEdit={(kind, ticketTypeId) => openEditor({ kind, ticketTypeId })}
-                        onStatus={(ticketTypeId, status) => statusMutation.mutate({ ticketTypeId, status })}
-                        busy={isMutating || Boolean(editor)}
-                      />
-                    ))}
-                  </div>
-                )}
+                {ticketTypes.isSuccess && ticketTypes.data.length > 0 && (() => {
+                  const normalizedSearch = ticketSearch.trim().toLowerCase();
+                  const filteredTicketTypes = ticketTypes.data.filter((ticketType) =>
+                    (ticketStatus === "ALL" || ticketType.status === ticketStatus) &&
+                    (!normalizedSearch || [ticketType.name, ticketType.admissionClass ?? "", ticketType.description ?? ""].some((value) => value.toLowerCase().includes(normalizedSearch))),
+                  );
+                  const viewPreference = ticketTypeView;
+                  return filteredTicketTypes.length === 0 ? (
+                    <div className="ticketing-empty-state"><h4>No matching ticket types</h4><p>Try a different search or status filter.</p></div>
+                  ) : viewPreference === "table" ? (
+                    <TicketTypeTable ticketTypes={filteredTicketTypes} event={selectedEvent} onEdit={(kind, ticketTypeId) => openEditor({ kind, ticketTypeId })} onStatus={(ticketTypeId, status) => statusMutation.mutate({ ticketTypeId, status })} busy={isMutating || Boolean(editor)} />
+                  ) : (
+                    <div className={`ticketing-type-grid ticketing-type-grid--${viewPreference}`}>
+                      {filteredTicketTypes.map((ticketType) => <TicketTypeCard key={ticketType.id} ticketType={ticketType} event={selectedEvent} onEdit={(kind, ticketTypeId) => openEditor({ kind, ticketTypeId })} onStatus={(ticketTypeId, status) => statusMutation.mutate({ ticketTypeId, status })} busy={isMutating || Boolean(editor)} />)}
+                    </div>
+                  );
+                })()}
               </section>
 
               {editor?.kind === "create" && (
