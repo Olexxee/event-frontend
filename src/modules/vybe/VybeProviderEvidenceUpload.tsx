@@ -66,11 +66,8 @@ export function VybeProviderEvidenceUpload({
         requirementReason: requirementReason.trim(),
         fileName: file.name
       };
-      setUploaded((current) => {
-        const next = [...current, item];
-        onChange(next);
-        return next;
-      });
+      setUploaded((current) => [...current, item]);
+      onChange([...uploaded, item]);
       setFile(null);
       setEvidenceType("");
       setRequirementReason("");
@@ -82,11 +79,9 @@ export function VybeProviderEvidenceUpload({
   }
 
   function remove(mediaAssetId: string) {
-    setUploaded((current) => {
-      const next = current.filter((item) => item.mediaAssetId !== mediaAssetId);
-      onChange(next);
-      return next;
-    });
+    const next = uploaded.filter((item) => item.mediaAssetId !== mediaAssetId);
+    setUploaded(next);
+    onChange(next);
   }
 
   return (
