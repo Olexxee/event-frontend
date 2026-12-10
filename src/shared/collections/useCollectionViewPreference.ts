@@ -39,6 +39,7 @@ export function useCollectionViewPreference({
   availableViews?: CollectionViewMode[];
 }) {
   const storageKey = collectionViewStorageKey(scope);
+  const availableViewsKey = availableViews.join("|");
   const [preference, setPreference] = useState<PreferenceState>({
     key: storageKey,
     value: defaultView,
@@ -53,7 +54,7 @@ export function useCollectionViewPreference({
       defaultView,
     ) as CollectionViewMode;
     setPreference({ key: storageKey, value, hydrated: true });
-  }, [storageKey, defaultView, availableViews]);
+  }, [storageKey, defaultView, availableViewsKey]);
 
   useEffect(() => {
     if (!preference.hydrated || preference.key !== storageKey) return;
