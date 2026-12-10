@@ -15,6 +15,7 @@ export type VybeProviderApplication = {
   id: string;
   organizationId: string;
   applicantUserId: string;
+  applicationGroupId: string | null;
   category: VybeCategory;
   serviceDescription: string;
   supplyAuthorityStatement: string;
@@ -85,15 +86,19 @@ export type VybeManagedOffering = {
   publishedVersion: VybeManagedVersionSummary | null;
 };
 
-export type VybeProviderApplicationInput = {
-  organizationId: string;
+export type VybeProviderCategoryApplicationInput = {
   category: VybeCategory;
   serviceDescription: string;
   supplyAuthorityStatement: string;
+  evidence?: VybeProviderEvidenceInput[];
+};
+
+export type VybeProviderApplicationsInput = {
+  organizationId: string;
+  categories: VybeProviderCategoryApplicationInput[];
   supplyAuthorityAttested: true;
   termsAccepted: true;
   locations: Array<{ city: string; state: string; country: string }>;
-  evidence?: VybeProviderEvidenceInput[];
 };
 
 export type VybeProviderEvidenceInput = {
@@ -187,6 +192,21 @@ export async function getOrganizationManagedVybeOfferings(
   return response.data;
 }
 
+export async function submitVybeProviderApplications(
+  accessToken: string,
+  input: VybeProviderApplicationsInput,
+) {
+  const response = await apiRequest<
+    ApiEnvelope<{
+      applicationGroupId: string;
+      applications: VybeProviderApplicationCreated[];
+    }>
+  >(
+    "/vybe/provider-applications",
+    { method: "POST", accessToken, body: input },
+  );
+  return response.data;
+}
 export async function submitVybeProviderApplication(
   accessToken: string,
   input: VybeProviderApplicationInput,
