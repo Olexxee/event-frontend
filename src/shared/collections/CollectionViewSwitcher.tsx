@@ -1,4 +1,5 @@
 import type { CollectionViewMode } from "./useCollectionViewPreference";
+import "./collection-view.css";
 
 type CollectionViewOption = {
   value: CollectionViewMode;
