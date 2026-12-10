@@ -90,6 +90,7 @@ export type VybeProviderCategoryApplicationInput = {
   category: VybeCategory;
   serviceDescription: string;
   supplyAuthorityStatement: string;
+  locations: Array<{ city: string; state: string; country: string }>;
   evidence?: VybeProviderEvidenceInput[];
 };
 
@@ -98,7 +99,6 @@ export type VybeProviderApplicationsInput = {
   categories: VybeProviderCategoryApplicationInput[];
   supplyAuthorityAttested: true;
   termsAccepted: true;
-  locations: Array<{ city: string; state: string; country: string }>;
 };
 
 export type VybeProviderEvidenceInput = {
