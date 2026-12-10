@@ -197,3 +197,38 @@ export async function updateEventDraft(accessToken: string, eventId: string, inp
   );
   return response.data.event;
 }
+
+
+export type OrganizationDashboard = {
+  organization: {
+    id: string;
+    name: string;
+    role: OrganizationRole;
+    status: string;
+  };
+  account: {
+    emailVerified: boolean;
+  };
+  organizer: {
+    applicationStatus: OrganizerApplicationStatus | null;
+    publishingEligible: boolean;
+    blockingReasons: { code: string; message: string }[];
+  };
+  events: {
+    draft: number;
+    published: number;
+    upcoming: number;
+  };
+  generatedAt: string;
+};
+
+export async function getOrganizationDashboard(
+  accessToken: string,
+  organizationId: string,
+) {
+  const response = await apiRequest<ApiEnvelope<{ dashboard: OrganizationDashboard }>>(
+    `/organizations/${encodeURIComponent(organizationId)}/dashboard`,
+    { accessToken },
+  );
+  return response.data.dashboard;
+}

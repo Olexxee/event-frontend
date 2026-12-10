@@ -12,7 +12,7 @@ This document is the working queue. Update the status and evidence as each item 
 
 - [ ] **Define and enforce the email-verification policy.** Source inspection shows the access-token authentication path returns the account's verification state but does not itself reject unverified accounts. Decide which actions require verified email (at minimum evaluate organizer application submission and event publishing); enforce the decision in backend services/middleware, not only in the UI. Preserve limited onboarding/read access if intended. Add tests for verified/unverified accounts at each protected action.
 - [ ] **Complete organizer application lifecycle.** Review current application statuses and transitions, including NEEDS_INFORMATION, SUSPENDED and REVOKED. Define authorized actors, transition rules, reasons, notifications, audit events and the effect of each state on publishing. Do not expose controls until backend contracts exist.
-- [ ] **Make organizer eligibility visible in the workspace.** Display account verification, organization membership/role, application decision and publishing eligibility as separate states. Do not conflate organization ownership with organizer approval.
+- [x] **Make organizer eligibility visible in the workspace.** The organization overview now reads the backend dashboard contract and displays account verification, membership role, latest application decision, publishing eligibility and backend blocking reasons as separate states. Event-specific publish validation remains authoritative.
 - [ ] **Connect publishing readiness to the publish journey.** Provide clear preflight guidance from the event workspace and preview, then treat the publish endpoint response as authoritative. Handle stale readiness, conflicts and backend rejection without claiming publication prematurely.
 
 ### P1 — Draft integrity
@@ -353,3 +353,16 @@ flowchart TD
 **Not included:** reservation creation, fulfilment, ticket issuance, cancellation, payment, Vybe ordering or accommodation conversion.
 
 **Next backend dependency:** implement the durable Commerce reservation saga and Ticketing hold adapter before building a completed checkout journey.
+
+
+### 6.11 Organization dashboard overview — implementation in progress
+
+**Frontend branch:** `feat/organizer-dashboard-overview`  
+**Backend dependency:** merged Events PR #125 — `GET /api/v1/organizations/:organizationId/dashboard`.
+
+- Added a dedicated organization overview route; managed events now has its own `/organizer/:organizationId/events` destination.
+- Added the typed dashboard API client and a responsive overview with backend-authoritative draft, published and upcoming counts.
+- Displays account email verification, organization role, latest organizer application status, publishing eligibility and backend-provided blocking reasons.
+- Keeps event-specific moderation, schedule and venue checks in the publish endpoint; the overview does not claim that organization-level eligibility guarantees every event can publish.
+- No revenue, attendance, ticket-sales or payment metrics are shown because no reliable reporting contract exists.
+- CI and review are pending. Browser journey and production smoke verification remain separate follow-up evidence.

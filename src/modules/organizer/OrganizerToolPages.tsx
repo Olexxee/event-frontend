@@ -110,7 +110,7 @@ export function OrganizerToolPage({ tool }: { tool: ToolKey }) {
 
       <p className="organizer-tool-note">{content.next}</p>
       <div className="organizer-tool-actions">
-        <Link to={`/organizer/${encodeURIComponent(organizationId)}`}>Back to {organization.name} events</Link>
+        <Link to={`/organizer/${encodeURIComponent(organizationId)}/events`}>Back to {organization.name} events</Link>
       </div>
     </section>
   );
