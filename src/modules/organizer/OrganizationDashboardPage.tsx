@@ -48,10 +48,13 @@ function formatDate(value: string | null | undefined) {
   }).format(date);
 }
 
-function nextEventDate(event: ManagedEvent) {
+function nextEventDate(event: ManagedEvent, now: number) {
   return event.schedules
     .map((schedule) => schedule.startsAt)
-    .filter((value) => !Number.isNaN(new Date(value).getTime()))
+    .filter((value) => {
+      const timestamp = new Date(value).getTime();
+      return !Number.isNaN(timestamp) && timestamp >= now;
+    })
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] ?? null;
 }
 
@@ -123,7 +126,7 @@ export function OrganizationDashboardPage() {
       .slice(0, 4);
     const upcoming = eventItems
       .filter((event) => event.status === "PUBLISHED")
-      .map((event) => ({ event, startsAt: nextEventDate(event) }))
+      .map((event) => ({ event, startsAt: nextEventDate(event, now) }))
       .filter((item): item is { event: ManagedEvent; startsAt: string } =>
         Boolean(item.startsAt && new Date(item.startsAt).getTime() >= now),
       )
@@ -208,14 +211,14 @@ export function OrganizationDashboardPage() {
               {offerings.isSuccess && draftOfferings.length > 0 && (
                 <article className="dashboard-attention-card">
                   <span className="dashboard-attention-kicker">VYBE OFFERINGS</span>
-                  <strong>{draftOfferings.length} draft offering{draftOfferings.length === 1 ? "" : "s"}</strong>
-                  <p>Review draft versions, readiness and category activation before publishing.</p>
+                  <strong>{draftOfferings.length} draft offering{draftOfferings.length === 1 ? "" : "s"} in latest loaded set</strong>
+                  <p>Review draft versions, readiness and category activation before publishing. Older offerings may not be included.</p>
                   <Link to={`/organizer/${organizationId}/vybe`}>Review offerings ↗</Link>
                 </article>
               )}
               {data.organizer.publishingEligible && data.events.draft === 0 &&
-                providerApplications.isSuccess && pendingProviderApplications.length === 0 &&
-                offerings.isSuccess && draftOfferings.length === 0 && (
+                events.isSuccess && providerApplications.isSuccess && providerApprovals.isSuccess &&
+                pendingProviderApplications.length === 0 && offerings.isSuccess && draftOfferings.length === 0 && (
                 <article className="dashboard-attention-card is-clear">
                   <span className="dashboard-attention-kicker">CURRENT WORKLOAD</span>
                   <strong>No pending actions detected</strong>
