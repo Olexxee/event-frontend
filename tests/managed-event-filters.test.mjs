@@ -20,6 +20,6 @@ test("searches title, summary, category and venue fields without mutating input"
 });
 
 test("combines search and status filters", () => {
-  assert.deepEqual(filterManagedEvents(events, "music", "DRAFT"), []);
-  assert.deepEqual(filterManagedEvents(events, "music", "OTHER").map((event) => event.id), ["3"]);
+  assert.deepEqual(filterManagedEvents(events, "live music", "DRAFT"), []);
+  assert.deepEqual(filterManagedEvents(events, "live music", "OTHER").map((event) => event.id), ["3"]);
 });
