@@ -745,12 +745,23 @@ export function VybeProviderWorkspacePage() {
       {formCategories && applications.isSuccess && approvals.isSuccess && (
         <VybeApplicationForm
           initialCategories={formCategories}
-          eligibleCategories={categories.filter((item) => getVybeCategoryWorkspaceState(item.id, applications.data, approvals.data).canApply).map((item) => item.id)}
+          eligibleCategories={categories
+            .filter((item) =>
+              getVybeCategoryWorkspaceState(
+                item.id,
+                applications.data,
+                approvals.data
+              ).canApply
+            )
+            .map((item) => item.id)}
           accessToken={accessToken ?? ""}
           organizationId={organizationId}
           pending={submitMutation.isPending}
           error={applicationError}
-          onCancel={() => { setFormCategory(null); submitMutation.reset(); }}
+          onCancel={() => {
+            setFormCategories(null);
+            submitMutation.reset();
+          }}
           onSubmit={(input) => submitMutation.mutate({ ...input, organizationId })}
         />
       )}
