@@ -11,7 +11,8 @@ import { ApiError } from "../../shared/api/api-client";
 import { CollectionToolbar } from "../../shared/collections/CollectionToolbar";
 import { useCollectionViewPreference } from "../../shared/collections/useCollectionViewPreference";
 import {
-  getManagedEvents,
+  getManagedEventsPage,
+  managedEventsPickerKey,
   type ManagedEvent,
   type Organization,
 } from "./organizer.api";
@@ -905,20 +906,23 @@ export function TicketingWorkspacePage() {
   const [ticketSearch, setTicketSearch] = useState("");
   const [ticketStatus, setTicketStatus] = useState<TicketTypeStatus | "ALL">("ALL");
 
-  const events = useQuery({
-    queryKey: ["managed-events", userId, organization.id],
-    queryFn: () => {
+  const events = useInfiniteQuery({
+    queryKey: managedEventsPickerKey(userId, organization.id),
+    queryFn: ({ pageParam }) => {
       if (!accessToken) throw new Error("Sign in to manage ticketing.");
-      return getManagedEvents(accessToken, organization.id);
+      return getManagedEventsPage(accessToken, organization.id, pageParam ?? undefined);
     },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: Boolean(accessToken),
     staleTime: 30_000,
   });
+  const managedEvents = events.data?.pages.flatMap((page) => page.events) ?? [];
 
   const activeEventId =
-    selectedEventId || events.data?.[0]?.id || "";
+    selectedEventId || managedEvents[0]?.id || "";
   const selectedEvent =
-    events.data?.find((event) => event.id === activeEventId) ?? null;
+    managedEvents.find((event) => event.id === activeEventId) ?? null;
   const { view: ticketTypeView, setView: setTicketTypeView } = useCollectionViewPreference({
     scope: `organizer:${organization.id}:ticketing:${activeEventId || "none"}:ticket-types`,
     defaultView: "grid",
@@ -1074,24 +1078,28 @@ export function TicketingWorkspacePage() {
           <button type="button" onClick={() => void events.refetch()}>Retry</button>
         </div>
       )}
-      {events.isSuccess && events.data.length === 0 && (
+      {events.isSuccess && managedEvents.length === 0 && (
         <div className="ticketing-empty-state">
           <h3>No events yet</h3>
           <p>Create an event before configuring its ticket catalogue.</p>
         </div>
       )}
 
-      {events.isSuccess && events.data.length > 0 && (
+      {events.isSuccess && managedEvents.length > 0 && (
         <>
           <div className="ticketing-event-picker">
             <label htmlFor="ticketing-event-select">Select event</label>
             <select id="ticketing-event-select" value={activeEventId} onChange={(event) => selectEvent(event.target.value)} disabled={isMutating}>
-              {events.data.map((event) => (
+              {managedEvents.map((event) => (
                 <option key={event.id} value={event.id}>
                   {event.title} · {statusLabel(event.status)}
                 </option>
               ))}
             </select>
+            <div className="ticketing-event-picker-pagination">
+              <span>{managedEvents.length} events loaded</span>
+              {events.hasNextPage && <button className="button-secondary" type="button" onClick={() => void events.fetchNextPage()} disabled={events.isFetchingNextPage}>{events.isFetchingNextPage ? "Loading…" : "Load older events"}</button>}
+            </div>
             {selectedEvent && (
               <div className="ticketing-event-context">
                 <span>{selectedEvent.category.name}</span>
