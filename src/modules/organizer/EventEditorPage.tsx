@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
+import { managedEventsPickerKey } from "./organizer.api";
 import { getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
 import { getSupportedTimeZones, isValidTimeZone, isoToLocalDateTime, localDateTimeToIso } from "./event-time.mjs";
 import { EventMediaManager } from "./EventMediaManager";
@@ -148,7 +149,10 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
     },
     onSuccess: async (savedEvent) => {
       setIsDirty(false);
-      await queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] }),
+        queryClient.invalidateQueries({ queryKey: managedEventsPickerKey(userId, organizationId) }),
+      ]);
       if (mode === "create") {
         allowSavedNavigationRef.current = true;
         setIsDirty(false);
