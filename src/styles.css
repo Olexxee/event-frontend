@@ -2464,3 +2464,36 @@ a {
   .managed-event-card--list .managed-event-art { min-height: 112px; }
   .managed-events-table { min-width: 690px; }
 }
+
+
+/* Guest Access collection views */
+.guest-access-page .collection-toolbar { align-items: end; margin: 4px 0 0; }
+.guest-access-page .collection-toolbar-controls { align-items: end; gap: 10px; }
+.guest-access-collection-search,.guest-access-collection-filter { display: grid; gap: 6px; min-width: 0; color: var(--text-muted); font-size: .66rem; }
+.guest-access-collection-search { flex: 1 1 260px; }
+.guest-access-collection-filter { flex: 0 1 180px; }
+.guest-access-collection-search input,.guest-access-collection-filter select { width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-input); color: var(--text-primary); font: inherit; font-size: .72rem; }
+.guest-access-filter-note { margin: -12px 0 0; color: var(--text-muted); font-size: .62rem; line-height: 1.5; }
+.guest-access-record-list--grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.guest-access-record-list--list { grid-template-columns: 1fr; }
+.guest-access-record-list--grid .guest-access-record { align-content: start; }
+.guest-access-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.guest-access-table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; font-size: .68rem; }
+.guest-access-table th,.guest-access-table td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--text-secondary); }
+.guest-access-table thead th { color: var(--text-muted); font-size: .58rem; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.guest-access-table tbody tr:last-child td { border-bottom: 0; }
+.guest-access-table td strong,.guest-access-table td small { display: block; }
+.guest-access-table td strong { color: var(--text-primary); font-size: .7rem; }
+.guest-access-table td small { margin-top: 4px; color: var(--text-muted); font-size: .61rem; }
+.guest-access-table-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.guest-access-table-actions button { min-height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: #a78bfa; color: #171322; font: inherit; font-size: .62rem; font-weight: 750; cursor: pointer; white-space: nowrap; }
+.guest-access-table-actions .button-secondary { background: var(--surface-raised); color: var(--text-primary); }
+.guest-access-table-action-form { margin-top: 4px; }
+@media(max-width:760px) {
+ .guest-access-record-list--grid { grid-template-columns: 1fr; }
+}
+@media(max-width:640px) {
+ .guest-access-page .collection-toolbar-controls { align-items: stretch; flex-direction: column; }
+ .guest-access-collection-filter { flex-basis: auto; }
+ .guest-access-table { min-width: 700px; }
+}
