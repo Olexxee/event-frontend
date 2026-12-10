@@ -1,3 +1,4 @@
+import "./api-request-diagnostics.css";
 import { ApiError } from "./api-client";
 
 export function ApiRequestDiagnostics({ error }: { error: unknown }) {
