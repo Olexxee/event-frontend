@@ -232,3 +232,30 @@ export async function getOrganizationDashboard(
   );
   return response.data.dashboard;
 }
+
+
+export type EventPublishReadinessCheck = {
+  code: string;
+  ready: boolean;
+  message: string;
+};
+
+export type EventPublishReadiness = {
+  eventId: string;
+  canPublish: boolean;
+  checks: EventPublishReadinessCheck[];
+  generatedAt: string;
+};
+
+export async function getEventPublishReadiness(
+  accessToken: string,
+  eventId: string,
+) {
+  const response = await apiRequest<
+    ApiEnvelope<{ readiness: EventPublishReadiness }>
+  >(
+    `/managed/events/${encodeURIComponent(eventId)}/publish-readiness`,
+    { accessToken },
+  );
+  return response.data.readiness;
+}

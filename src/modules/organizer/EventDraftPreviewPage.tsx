@@ -4,8 +4,7 @@ import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { PublicEventPresentation } from "../events/PublicEventPresentation";
 import type { PublicEventDetails } from "../events/events.api";
-import { getOrganizationOrganizerApplications, getManagedEvent } from "./organizer.api";
-import { evaluateEventPublishReadiness } from "./event-publish-readiness.mjs";
+import { getEventPublishReadiness, getManagedEvent } from "./organizer.api";
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : error instanceof Error ? error.message : "The request could not be completed. Try again.";
@@ -85,13 +84,18 @@ export function EventDraftPreviewPage() {
     },
     enabled: Boolean(accessToken && eventId),
   });
-  const applicationsQuery = useQuery({
-    queryKey: ["organization-organizer-applications", userId, organizationId],
+  const readinessQuery = useQuery({
+    queryKey: ["event-publish-readiness", userId, eventId],
     queryFn: () => {
-      if (!accessToken) throw new Error("Sign in to check organizer approval.");
-      return getOrganizationOrganizerApplications(accessToken, organizationId);
+      if (!accessToken) throw new Error("Sign in to check publishing readiness.");
+      return getEventPublishReadiness(accessToken, eventId);
     },
-    enabled: Boolean(accessToken && eventQuery.data?.organizationId === organizationId),
+    enabled: Boolean(
+      accessToken &&
+        eventId &&
+        eventQuery.data?.organizationId === organizationId &&
+        eventQuery.data.status === "DRAFT"
+    )
   });
 
   if (eventQuery.isPending) return <p className="state-message" role="status">Loading saved draft preview…</p>;
@@ -100,17 +104,7 @@ export function EventDraftPreviewPage() {
   if (event.organizationId !== organizationId) return <section className="state-panel"><h1>Event not found in this organization</h1><p>This event does not belong to the active organization.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
   if (event.status !== "DRAFT") return <section className="state-panel"><h1>This is no longer a draft</h1><p>Preview is limited to saved drafts. This event is currently {event.status.toLowerCase().replaceAll("_", " ")}.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
 
-  // The API orders application history newest-first; only the latest decision is current.
-  const application = applicationsQuery.data?.[0];
-  const readiness = evaluateEventPublishReadiness({
-    applicationStatus: application?.status,
-    applicationPending: applicationsQuery.isPending,
-    applicationError: applicationsQuery.isError,
-    moderationStatus: event.moderationStatus,
-    format: event.format,
-    schedules: event.schedules,
-    hasVenue: Boolean(event.venue),
-  });
+  const readiness = readinessQuery.data;
   const previewEvent = toPublicPreview(event);
 
   return (
@@ -126,56 +120,28 @@ export function EventDraftPreviewPage() {
       <section className="event-readiness-panel" aria-labelledby="event-readiness-title">
         <div className="event-readiness-heading">
           <div><p className="eyebrow">PUBLISH CHECK</p><h3 id="event-readiness-title">Readiness summary</h3></div>
-          <span className={applicationsQuery.isPending || applicationsQuery.isError || readiness.approvalUnavailable ? "event-readiness-overall is-pending" : readiness.allReady ? "event-readiness-overall is-ready" : "event-readiness-overall is-blocked"}>{applicationsQuery.isPending ? "Checking" : applicationsQuery.isError || readiness.approvalUnavailable ? "Check unavailable" : readiness.allReady ? "Checks passed" : "Action required"}</span>
+          <span className={readinessQuery.isPending || readinessQuery.isError ? "event-readiness-overall is-pending" : readiness?.canPublish ? "event-readiness-overall is-ready" : "event-readiness-overall is-blocked"}>
+            {readinessQuery.isPending ? "Checking" : readinessQuery.isError ? "Check unavailable" : readiness?.canPublish ? "Checks passed" : "Action required"}
+          </span>
         </div>
-        <p className="event-readiness-disclaimer">These checks mirror the current backend publish rules. The publish endpoint remains the final authority; this summary does not publish the event.</p>
-        {applicationsQuery.isPending && <p className="state-message">Checking organizer approval…</p>}
-        {applicationsQuery.isError && <p className="auth-error" role="alert">Organizer approval could not be verified. Retry before treating this draft as ready. {errorMessage(applicationsQuery.error)}</p>}
-        <ul className="event-readiness-list">
-          <ReadinessItem
-            label="Organizer approval"
-            ready={readiness.approvalReady}
-            pending={applicationsQuery.isPending}
-            unavailable={readiness.approvalUnavailable}
-            detail={applicationsQuery.isPending
-              ? "Checking the current organizer application status."
-              : applicationsQuery.isError
-                ? "Approval could not be verified. Retry the check before publishing."
-                : readiness.approvalUnavailable
-                  ? "No organizer application record exists for this organization."
-                  : readiness.approvalReady
-                    ? "The latest organizer application is approved for this organization."
-                    : `The latest organizer application status is ${application?.status ?? "unknown"}; approval is required.`}
-            actionHref="/organizer/applications"
-            actionLabel="View organizer application"
-          />
-          <ReadinessItem
-            label="Moderation"
-            ready={readiness.moderationReady}
-            detail={readiness.moderationReady
-              ? "Moderation status is CLEAR."
-              : `Current moderation status: ${event.moderationStatus}. Publishing remains blocked until platform moderation clears it.`}
-          />
-          <ReadinessItem
-            label="Schedule"
-            ready={readiness.scheduleReady}
-            detail={readiness.scheduleReady
-              ? "At least one schedule exists and every end time follows its start time."
-              : "Add at least one valid schedule; each end time must follow its start time."}
-            actionHref={`/organizer/${organizationId}/events/${eventId}/edit#event-section-schedule`}
-            actionLabel="Edit schedule"
-          />
-          <ReadinessItem
-            label="Venue"
-            ready={readiness.venueReady}
-            detail={readiness.venueReady
-              ? event.format === "ONLINE" ? "Online events do not require a venue." : "A venue record is present."
-              : "In-person and hybrid events require a venue record."}
-            actionHref={`/organizer/${organizationId}/events/${eventId}/edit#event-section-venue`}
-            actionLabel="Add venue"
-          />
-        </ul>
-        {applicationsQuery.isError && <button type="button" className="button-secondary" onClick={() => void applicationsQuery.refetch()}>Retry approval check</button>}
+        <p className="event-readiness-disclaimer">These checks come from the backend publishing rules. The publish endpoint remains the final authority; this summary does not publish the event.</p>
+        {readinessQuery.isPending && <p className="state-message" role="status">Checking publishing requirements…</p>}
+        {readinessQuery.isError && <div className="auth-error" role="alert"><p>Publishing readiness could not be verified. Do not assume this event is ready. {errorMessage(readinessQuery.error)}</p><button type="button" className="button-secondary" onClick={() => void readinessQuery.refetch()}>Retry readiness check</button></div>}
+        {readiness && <>
+          <ul className="event-readiness-list">
+            {readiness.checks.map((check) => {
+              const actions: Record<string, { href: string; label: string }> = {
+                EMAIL_VERIFICATION_REQUIRED: { href: "/verify-email", label: "Verify email" },
+                ORGANIZER_APPROVAL_REQUIRED: { href: "/organizer/applications", label: "View organizer application" },
+                EVENT_SCHEDULE_INVALID: { href: `/organizer/${organizationId}/events/${eventId}/edit#event-section-schedule`, label: "Edit schedule" },
+                EVENT_VENUE_REQUIRED: { href: `/organizer/${organizationId}/events/${eventId}/edit#event-section-venue`, label: "Add venue" }
+              };
+              const action = actions[check.code];
+              return <ReadinessItem key={check.code} label={check.code.replaceAll("_", " ").toLowerCase()} ready={check.ready} detail={check.message} actionHref={action?.href} actionLabel={action?.label} />;
+            })}
+          </ul>
+          <p className="event-readiness-disclaimer">Last checked: {new Date(readiness.generatedAt).toLocaleString()}</p>
+        </>}
       </section>
 
       <PublicEventPresentation event={previewEvent} preview />
