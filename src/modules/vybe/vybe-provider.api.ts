@@ -1,4 +1,4 @@
-import { apiRequest } from "../../shared/api/api-client";
+import { apiRequest, apiUpload } from "../../shared/api/api-client";
 import type { VybeCategory } from "./vybe.api";
 
 type ApiEnvelope<T> = { success: true; data: T };
@@ -93,7 +93,54 @@ export type VybeProviderApplicationInput = {
   supplyAuthorityAttested: true;
   termsAccepted: true;
   locations: Array<{ city: string; state: string; country: string }>;
+  evidence?: VybeProviderEvidenceInput[];
 };
+
+export type VybeProviderEvidenceInput = {
+  evidenceType: string;
+  requirementReason: string;
+  mediaAssetId: string;
+};
+
+export type PrivateEvidenceUpload = {
+  id: string;
+  status: string;
+  resourceType: "IMAGE" | "DOCUMENT";
+  purpose: string;
+  format: string;
+  bytes: number;
+  scanStatus: string;
+  uploadedAt: string;
+};
+
+export async function uploadVybeProviderEvidenceFile(
+  accessToken: string,
+  organizationId: string,
+  file: File,
+  onProgress?: (progress: number) => void,
+) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("organizationId", organizationId);
+  const response = await apiUpload<ApiEnvelope<{ asset: PrivateEvidenceUpload }>>(
+    "/media/private-evidence/upload",
+    form,
+    { accessToken, onProgress },
+  );
+  return response.data.asset;
+}
+
+export async function submitAdditionalVybeProviderEvidence(
+  accessToken: string,
+  applicationId: string,
+  evidence: VybeProviderEvidenceInput[],
+) {
+  const response = await apiRequest<ApiEnvelope<{ evidence: unknown[] }>>(
+    `/vybe/provider-applications/${encodeURIComponent(applicationId)}/evidence`,
+    { method: "POST", accessToken, body: { evidence } },
+  );
+  return response.data.evidence;
+}
 
 export async function getOrganizationVybeProviderApplications(
   accessToken: string,

@@ -13,6 +13,8 @@ import {
   type VybeProviderApplicationInput,
 } from "./vybe-provider.api";
 import { getVybeCategoryWorkspaceState } from "./vybe-provider.utils.mjs";
+import { VybeProviderEvidenceUpload, type UploadedProviderEvidence } from "./VybeProviderEvidenceUpload";
+import { VybeAdditionalEvidencePanel } from "./VybeAdditionalEvidencePanel";
 import "./vybe-provider.css";
 
 const categories: Array<{ id: VybeCategory; label: string; description: string }> = [
@@ -74,12 +76,16 @@ function conditionsList(value: unknown) {
 
 function VybeApplicationForm({
   category,
+  accessToken,
+  organizationId,
   pending,
   error,
   onCancel,
   onSubmit,
 }: {
   category: VybeCategory;
+  accessToken: string;
+  organizationId: string;
   pending: boolean;
   error: string;
   onCancel: () => void;
@@ -90,6 +96,7 @@ function VybeApplicationForm({
   const [supplyAuthorityAttested, setSupplyAuthorityAttested] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [locations, setLocations] = useState([{ city: "", state: "", country: "" }]);
+  const [evidence, setEvidence] = useState<UploadedProviderEvidence[]>([]);
   const [formError, setFormError] = useState("");
 
   function updateLocation(index: number, field: "city" | "state" | "country", value: string) {
@@ -131,6 +138,7 @@ function VybeApplicationForm({
       supplyAuthorityAttested: true,
       termsAccepted: true,
       locations: normalizedLocations,
+      evidence: evidence.map(({ fileName: _fileName, ...item }) => item),
     });
   }
 
@@ -224,9 +232,11 @@ function VybeApplicationForm({
         </label>
       </div>
 
-      <p className="vybe-provider-evidence-note">
-        Do not upload documents here. Private provider-evidence storage is not yet available. If the review team requests more information, the request and reason will appear in this workspace.
-      </p>
+      <VybeProviderEvidenceUpload
+        accessToken={accessToken}
+        organizationId={organizationId}
+        onChange={setEvidence}
+      />
       {(formError || error) && <p className="auth-error" role="alert">{formError || error}</p>}
       <div className="vybe-provider-form-actions">
         <button type="submit" disabled={pending}>{pending ? "Submitting application…" : "Submit application"}</button>
@@ -429,8 +439,12 @@ export function VybeProviderWorkspacePage() {
                     </div>
                   )}
 
-                  {categoryState.state === "NEEDS_INFORMATION" && (
-                    <p className="vybe-provider-inline-note">The review team requested more information. Evidence upload is not available in this workspace yet.</p>
+                  {categoryState.state === "NEEDS_INFORMATION" && application && accessToken && auth.status === "authenticated" && application.applicantUserId === auth.user.id && (
+                    <VybeAdditionalEvidencePanel
+                      accessToken={accessToken}
+                      organizationId={organizationId}
+                      applicationId={application.id}
+                    />
                   )}
                   {categoryState.state === "APPROVAL_MISSING" && (
                     <p className="vybe-provider-inline-note">The application is marked approved, but no current approval record was returned. Contact platform support before proceeding.</p>
@@ -455,6 +469,8 @@ export function VybeProviderWorkspacePage() {
       {formCategory && applications.isSuccess && approvals.isSuccess && (
         <VybeApplicationForm
           category={formCategory}
+          accessToken={accessToken ?? ""}
+          organizationId={organizationId}
           pending={submitMutation.isPending}
           error={applicationError}
           onCancel={() => { setFormCategory(null); submitMutation.reset(); }}
