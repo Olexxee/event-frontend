@@ -2,6 +2,9 @@ import { createBrowserRouter } from "react-router-dom";
 import { OrganizerLayout } from "./layouts/OrganizerLayout";
 import { PlatformLayout } from "./layouts/PlatformLayout";
 import { RequireAuth } from "./guards/RequireAuth";
+import { RequirePlatformPermission } from "./guards/RequirePlatformPermission";
+import { AdminLayout } from "./layouts/AdminLayout";
+import { AdminOverviewPage } from "../modules/admin/AdminOverviewPage";
 import { HomePage } from "./pages/HomePage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPages";
@@ -36,6 +39,9 @@ export const router = createBrowserRouter([
     { path: "vybe", element: <VybeDiscoveryPage /> },
     { path: "vybe/:offeringId", element: <VybeOfferingDetailsPage /> },
     { path: "connect/*", element: <PlaceholderPage title="Connect" description="A future connection layer shaped around shared real-world experiences. Its purpose, privacy and safety boundaries are still being defined." /> },
+  ] },
+  { path: "/admin", element: <RequireAuth><RequirePlatformPermission permission="platform:admin:read"><AdminLayout /></RequirePlatformPermission></RequireAuth>, children: [
+    { index: true, element: <AdminOverviewPage /> },
   ] },
   { path: "/organizer", element: <RequireAuth><OrganizerLayout /></RequireAuth>, children: [
     { index: true, element: <OrganizerOverviewPage /> },
