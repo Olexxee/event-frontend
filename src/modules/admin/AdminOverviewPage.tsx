@@ -11,10 +11,10 @@ type AdminModule = {
 const modules: AdminModule[] = [
   {
     title: "Organizer applications",
-    description: "Review and decide organizer applications. The backend review API exists; the Admin review interface is not connected yet.",
+    description: "Review and decide organizer applications. The review workspace is available with pagination and reasoned decisions.",
     permission: "platform:organizers:review",
     state: "api-ready",
-    stateLabel: "API available · UI pending",
+    stateLabel: "Review workspace available",
   },
   {
     title: "Vybe provider applications",
