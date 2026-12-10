@@ -7,6 +7,7 @@ import { CollectionToolbar } from "../../shared/collections/CollectionToolbar";
 import { useCollectionViewPreference } from "../../shared/collections/useCollectionViewPreference";
 import { filterManagedEvents, type ManagedEventFilterStatus } from "./managed-event-filters.mjs";
 import { getManagedEventCoverUrl } from "./managed-event-presentation.mjs";
+import { managedEventsPickerKey } from "./organizer.api";
 import { getManagedEventsPage, publishManagedEvent, type ManagedEvent, type Organization } from "./organizer.api";
 
 function errorMessage(error: unknown) {
@@ -202,7 +203,10 @@ export function ManagedEventsPage() {
     },
     onSuccess: async () => {
       setConfirmingEventId(null);
-      await queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["managed-events", userId, organizationId] }),
+        queryClient.invalidateQueries({ queryKey: managedEventsPickerKey(userId, organizationId) }),
+      ]);
     },
   });
 
