@@ -115,7 +115,9 @@ function VybeApplicationForm({
   const [evidenceByCategory, setEvidenceByCategory] = useState<Record<string, UploadedProviderEvidence[]>>({});
   const [supplyAuthorityAttested, setSupplyAuthorityAttested] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [locations, setLocations] = useState([{ city: "", state: "", country: "" }]);
+  const [locationsByCategory, setLocationsByCategory] = useState<
+    Record<string, Array<{ city: string; state: string; country: string }>>
+  >({});
   const [formError, setFormError] = useState("");
 
   function toggleCategory(category: VybeCategory, checked: boolean) {
@@ -140,23 +142,73 @@ function VybeApplicationForm({
     }));
   }
 
-  function updateLocation(index: number, field: "city" | "state" | "country", value: string) {
-    setLocations((current) => current.map((location, locationIndex) =>
-      locationIndex === index ? { ...location, [field]: value } : location
-    ));
+  function categoryLocations(category: VybeCategory) {
+    return locationsByCategory[category] ?? [{ city: "", state: "", country: "" }];
+  }
+
+  function updateLocation(
+    category: VybeCategory,
+    index: number,
+    field: "city" | "state" | "country",
+    value: string
+  ) {
+    setLocationsByCategory((current) => {
+      const existing = current[category] ?? [
+        { city: "", state: "", country: "" }
+      ];
+      return {
+        ...current,
+        [category]: existing.map((location, locationIndex) =>
+          locationIndex === index ? { ...location, [field]: value } : location
+        )
+      };
+    });
+  }
+
+  function addLocation(category: VybeCategory) {
+    setLocationsByCategory((current) => ({
+      ...current,
+      [category]: [
+        ...(current[category] ?? [{ city: "", state: "", country: "" }]),
+        { city: "", state: "", country: "" }
+      ]
+    }));
+  }
+
+  function removeLocation(category: VybeCategory, index: number) {
+    setLocationsByCategory((current) => {
+      const existing = current[category] ?? [{ city: "", state: "", country: "" }];
+      if (existing.length <= 1) return current;
+      return {
+        ...current,
+        [category]: existing.filter((_, locationIndex) => locationIndex !== index)
+      };
+    });
+  }
+
+  function copyFirstServiceLocations() {
+    const source = categoryLocations(selectedCategories[0]!);
+    setLocationsByCategory((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        selectedCategories.slice(1).map((category) => [
+          category,
+          source.map((location) => ({ ...location }))
+        ])
+      )
+    }));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const normalizedLocations = locations.map((location) => ({
-      city: location.city.trim(),
-      state: location.state.trim(),
-      country: location.country.trim(),
-    }));
     if (selectedCategories.length < 1 || selectedCategories.length > 3) {
       setFormError("Select between one and three provider services.");
       return;
     }
+    const normalizedLocationsByCategory: Record<
+      string,
+      Array<{ city: string; state: string; country: string }>
+    > = {};
     for (const category of selectedCategories) {
       const details = serviceDetails[category];
       if ((details?.serviceDescription.trim().length ?? 0) < 20) {
@@ -167,12 +219,18 @@ function VybeApplicationForm({
         setFormError(`Explain your authority to supply ${categoryLabels[category].toLowerCase()} in at least 20 characters.`);
         return;
       }
-    }
-    if (normalizedLocations.some((location) =>
-      location.city.length < 2 || location.state.length < 2 || location.country.length < 2
-    )) {
-      setFormError("Complete the city, state and country for every service location.");
-      return;
+      const locations = categoryLocations(category).map((location) => ({
+        city: location.city.trim(),
+        state: location.state.trim(),
+        country: location.country.trim(),
+      }));
+      if (locations.some((location) =>
+        location.city.length < 2 || location.state.length < 2 || location.country.length < 2
+      )) {
+        setFormError(`Complete the city, state and country for every ${categoryLabels[category].toLowerCase()} location.`);
+        return;
+      }
+      normalizedLocationsByCategory[category] = locations;
     }
     if (!supplyAuthorityAttested || !termsAccepted) {
       setFormError("Confirm supply authority and accept the provider terms before submitting.");
@@ -184,11 +242,11 @@ function VybeApplicationForm({
         category,
         serviceDescription: serviceDetails[category].serviceDescription.trim(),
         supplyAuthorityStatement: serviceDetails[category].supplyAuthorityStatement.trim(),
+        locations: normalizedLocationsByCategory[category] ?? [],
         evidence: (evidenceByCategory[category] ?? []).map(({ fileName: _fileName, ...item }) => item),
       })),
       supplyAuthorityAttested: true,
       termsAccepted: true,
-      locations: normalizedLocations,
     });
   }
 
@@ -264,51 +322,84 @@ function VybeApplicationForm({
               organizationId={organizationId}
               onChange={(items) => setEvidenceByCategory((current) => ({ ...current, [category]: items }))}
             />
+            <div className="vybe-provider-location-editor" aria-labelledby={`vybe-location-${category}`}>
+              <div className="vybe-provider-section-heading">
+                <div>
+                  <p className="eyebrow">SERVICE AREA</p>
+                  <h5 id={`vybe-location-${category}`}>{categoryLabels[category]} locations</h5>
+                </div>
+                <span>{categoryLocations(category).length} of 10</span>
+              </div>
+              <div className="vybe-provider-location-list">
+                {categoryLocations(category).map((location, index) => (
+                  <div className="vybe-provider-location-row" key={index}>
+                    <label className="vybe-provider-field">
+                      City
+                      <input
+                        value={location.city}
+                        onChange={(event) => updateLocation(category, index, "city", event.target.value)}
+                        minLength={2}
+                        maxLength={100}
+                        required
+                        placeholder="Ibadan"
+                      />
+                    </label>
+                    <label className="vybe-provider-field">
+                      State
+                      <input
+                        value={location.state}
+                        onChange={(event) => updateLocation(category, index, "state", event.target.value)}
+                        minLength={2}
+                        maxLength={100}
+                        required
+                        placeholder="Oyo"
+                      />
+                    </label>
+                    <label className="vybe-provider-field">
+                      Country
+                      <input
+                        value={location.country}
+                        onChange={(event) => updateLocation(category, index, "country", event.target.value)}
+                        minLength={2}
+                        maxLength={100}
+                        required
+                        placeholder="Nigeria"
+                      />
+                    </label>
+                    <button
+                      className="vybe-provider-remove-location"
+                      type="button"
+                      disabled={categoryLocations(category).length === 1}
+                      onClick={() => removeLocation(category, index)}
+                      aria-label={`Remove ${categoryLabels[category]} location ${index + 1}`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                className="button-secondary vybe-provider-add-location"
+                type="button"
+                disabled={categoryLocations(category).length >= 10}
+                onClick={() => addLocation(category)}
+              >
+                + Add another location
+              </button>
+            </div>
           </section>
         );
       })}
 
-      <section className="vybe-provider-location-editor" aria-labelledby="vybe-location-title">
-        <div className="vybe-provider-section-heading">
-          <div><p className="eyebrow">SHARED SERVICE AREA</p><h4 id="vybe-location-title">Where will you operate?</h4></div>
-          <span>{locations.length} of 10</span>
-        </div>
-        <div className="vybe-provider-location-list">
-          {locations.map((location, index) => (
-            <div className="vybe-provider-location-row" key={index}>
-              <label className="vybe-provider-field">
-                City
-                <input value={location.city} onChange={(event) => updateLocation(index, "city", event.target.value)} minLength={2} maxLength={100} required placeholder="Ibadan" />
-              </label>
-              <label className="vybe-provider-field">
-                State
-                <input value={location.state} onChange={(event) => updateLocation(index, "state", event.target.value)} minLength={2} maxLength={100} required placeholder="Oyo" />
-              </label>
-              <label className="vybe-provider-field">
-                Country
-                <input value={location.country} onChange={(event) => updateLocation(index, "country", event.target.value)} minLength={2} maxLength={100} required placeholder="Nigeria" />
-              </label>
-              <button
-                className="vybe-provider-remove-location"
-                type="button"
-                disabled={locations.length === 1}
-                onClick={() => setLocations((current) => current.filter((_, locationIndex) => locationIndex !== index))}
-                aria-label={`Remove service location ${index + 1}`}
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
+      {selectedCategories.length > 1 && (
         <button
-          className="button-secondary vybe-provider-add-location"
+          className="button-secondary"
           type="button"
-          disabled={locations.length >= 10}
-          onClick={() => setLocations((current) => [...current, { city: "", state: "", country: "" }])}
+          onClick={copyFirstServiceLocations}
         >
-          + Add another location
+          Copy first service locations to the other selected services
         </button>
-      </section>
+      )}
 
       <div className="vybe-provider-attestations">
         <label className="vybe-provider-checkbox">
