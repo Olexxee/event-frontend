@@ -5,6 +5,7 @@ import { RequireAuth } from "./guards/RequireAuth";
 import { RequirePlatformPermission } from "./guards/RequirePlatformPermission";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { AdminOverviewPage } from "../modules/admin/AdminOverviewPage";
+import { AdminReviewQueuesPage } from "../modules/admin/AdminReviewQueuesPage";
 import { HomePage } from "./pages/HomePage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPages";
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
   ] },
   { path: "/admin", element: <RequireAuth><RequirePlatformPermission permission="platform:admin:read"><AdminLayout /></RequirePlatformPermission></RequireAuth>, children: [
     { index: true, element: <AdminOverviewPage /> },
+    { path: "reviews", element: <AdminReviewQueuesPage /> },
   ] },
   { path: "/organizer", element: <RequireAuth><OrganizerLayout /></RequireAuth>, children: [
     { index: true, element: <OrganizerOverviewPage /> },
