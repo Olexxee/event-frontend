@@ -545,3 +545,39 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Ticketing collection views */
+.ticketing-workspace .collection-toolbar { align-items: end; gap: 12px; margin: 0; }
+.ticketing-workspace .collection-toolbar-controls { align-items: end; gap: 10px; flex: 1 1 auto; }
+.ticketing-collection-search { display: grid; gap: 6px; flex: 1 1 260px; min-width: 0; color: var(--text-secondary); font-size: .66rem; font-weight: 700; }
+.ticketing-collection-search input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-input); color: var(--text-primary); font: inherit; }
+.ticketing-filter-note { margin: -10px 0 0; color: var(--text-muted); font-size: .62rem; line-height: 1.5; }
+.ticketing-type-grid--list { grid-template-columns: 1fr; }
+.ticketing-type-grid--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticketing-hold-list--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticketing-hold-list--list { grid-template-columns: 1fr; }
+.ticketing-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ticketing-table { width: 100%; min-width: 980px; border-collapse: collapse; text-align: left; font-size: .68rem; }
+.ticketing-table th, .ticketing-table td { padding: 12px 13px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--text-secondary); }
+.ticketing-table thead th { color: var(--text-muted); font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.ticketing-table tbody tr:last-child td { border-bottom: 0; }
+.ticketing-table td strong, .ticketing-table td small { display: block; }
+.ticketing-table td strong { color: var(--brand-on-dark); font-size: .7rem; }
+.ticketing-table td small { margin-top: 4px; color: var(--text-muted); font-size: .6rem; line-height: 1.5; }
+.ticketing-table-actions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 190px; }
+.ticketing-table-actions button { min-height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--brand-on-dark); font: inherit; font-size: .59rem; cursor: pointer; }
+.ticketing-table-actions button:disabled { opacity: .4; cursor: not-allowed; }
+.ticketing-table-actions .ticketing-danger-button { color: #ff8994; border-color: rgba(255,95,109,.35); }
+.ticketing-archive-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ticketing-archive-inline small { flex-basis: 100%; }
+.ticketing-table-line { display: block; margin: 0 0 6px; white-space: nowrap; }
+.ticketing-table-line small { white-space: normal; }
+.ticketing-holds-table { min-width: 780px; }
+@media (max-width: 760px) {
+  .ticketing-type-grid--grid, .ticketing-hold-list--grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .ticketing-workspace .collection-toolbar-controls { align-items: stretch; flex-direction: column; }
+  .ticketing-collection-search, .ticketing-filter { width: 100%; }
+}
