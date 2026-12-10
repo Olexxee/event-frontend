@@ -8,13 +8,14 @@ export function getEventFiltersFromSearchParams(params) {
   return {
     search: read("search"),
     city: read("city"),
+    state: read("state"),
     category: read("category"),
   };
 }
 
 export function buildEventSearchParams(values = {}) {
   const params = new URLSearchParams();
-  for (const key of ["search", "city", "category"]) {
+  for (const key of ["search", "city", "state", "category"]) {
     const value = typeof values[key] === "string" ? values[key].trim() : "";
     if (value) params.set(key, value);
   }

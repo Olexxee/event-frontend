@@ -128,11 +128,11 @@ export function VybeDiscoveryPage() {
       <form key={params.toString()} className="vybe-filter-panel" onSubmit={applyLocation}>
         <label>
           City
-          <input name="city" defaultValue={city} placeholder="e.g. Ibadan" autoComplete="address-level2" />
+          <input name="city" defaultValue={city} placeholder="e.g. Ibadan" autoComplete="address-level2" minLength={2} maxLength={100} pattern=".*\\S.*\\S.*" title="Enter at least two non-space characters." />
         </label>
         <label>
           State
-          <input name="state" defaultValue={state} placeholder="e.g. Oyo" autoComplete="address-level1" />
+          <input name="state" defaultValue={state} placeholder="e.g. Oyo" autoComplete="address-level1" minLength={2} maxLength={100} pattern=".*\\S.*\\S.*" title="Enter at least two non-space characters." />
         </label>
         <div className="vybe-filter-actions">
           <button type="submit">Explore location <span aria-hidden="true">↗</span></button>
