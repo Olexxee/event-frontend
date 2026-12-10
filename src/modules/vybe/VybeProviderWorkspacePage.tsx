@@ -263,6 +263,7 @@ function VybeOfferingReadinessControls({
   offeringId,
   categoryActive,
   publishing,
+  publishError,
   onPublish,
 }: {
   accessToken: string;
@@ -270,6 +271,7 @@ function VybeOfferingReadinessControls({
   offeringId: string;
   categoryActive: boolean;
   publishing: boolean;
+  publishError: string;
   onPublish: (offeringId: string) => void;
 }) {
   const readiness = useQuery({
@@ -330,7 +332,7 @@ function VybeOfferingReadinessControls({
       )}
       <button
         type="button"
-        disabled={!categoryActive || !readiness.data?.ready || publishing}
+        disabled={!categoryActive || !readiness.data?.ready || readiness.isError || readiness.isFetching || publishing}
         title={
           !categoryActive
             ? "This category has not passed platform launch gates."
@@ -345,6 +347,7 @@ function VybeOfferingReadinessControls({
       >
         {publishing ? "Publishing…" : "Publish"}
       </button>
+      {publishError && <p className="auth-error" role="alert">{publishError}</p>}
       <p className="vybe-provider-inline-note">
         A successful publish does not confirm a customer booking or payment. The backend rechecks supply during publication.
       </p>
@@ -463,9 +466,10 @@ export function VybeProviderWorkspacePage() {
         queryClient.invalidateQueries({ queryKey: ["vybe-offering-readiness", organizationId, offeringId] }),
       ]);
     },
-    onError: async (_error, offeringId) => {
-      await queryClient.invalidateQueries({
+    onError: (_error, offeringId) => {
+      queryClient.removeQueries({
         queryKey: ["vybe-offering-readiness", organizationId, offeringId],
+        exact: true,
       });
     },
   });
@@ -711,7 +715,11 @@ export function VybeProviderWorkspacePage() {
                       offeringId={offering.id}
                       categoryActive={Boolean(categoryActivations.data?.some((item) => item.category === offering.category && item.isActive))}
                       publishing={publishOfferingMutation.isPending}
-                      onPublish={(offeringId) => publishOfferingMutation.mutate(offeringId)}
+                      publishError={publishOfferingMutation.isError ? errorMessage(publishOfferingMutation.error) : ""}
+                      onPublish={(offeringId) => {
+                        publishOfferingMutation.reset();
+                        publishOfferingMutation.mutate(offeringId);
+                      }}
                     />
                   )}
                 </article>
