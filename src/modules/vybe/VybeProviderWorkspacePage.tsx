@@ -397,7 +397,7 @@ function VybeApplicationForm({
           type="button"
           onClick={copyFirstServiceLocations}
         >
-          Copy first service locations to the other selected services
+          Replace other service locations with the first service's locations
         </button>
       )}
 
