@@ -174,7 +174,7 @@ export function GuestAccessPage() {
         <>
           <div className="guest-access-event-picker">
             <label htmlFor="guest-access-event">Select event</label>
-            <select id="guest-access-event" value={eventId} onChange={(event) => { setEventId(event.target.value); setCursor(undefined); setActionTarget(null); }}>
+            <select id="guest-access-event" value={eventId} onChange={(event) => { setEventId(event.target.value); setCursor(undefined); setActionTarget(null); setReason(""); setSearch(""); setStatusFilter("ALL"); setInviteOpen(false); setRecipientEmail(""); }}>
               <option value="">Choose an event…</option>
               {eventOptions.map((event) => <option key={event.id} value={event.id}>{event.title} · {statusLabel(event.status)}</option>)}
             </select>
@@ -227,11 +227,11 @@ export function GuestAccessPage() {
               {tab === "requests" && requests.data && (
                 filteredRequests.length === 0 ? <div className="guest-access-empty"><h3>No matching requests.</h3><p>Try changing the search or status filter, or load another page.</p></div> :
                 view === "table" ? (
-                  <div className="guest-access-table-wrap"><table className="guest-access-table"><thead><tr><th>Requester</th><th>Message</th><th>Submitted</th><th>Actions</th></tr></thead><tbody>
+                  <div className="guest-access-table-wrap"><table className="guest-access-table"><caption className="sr-only">Access requests for {selectedEvent.title}</caption><thead><tr><th scope="col">Requester</th><th scope="col">Message</th><th scope="col">Submitted</th><th scope="col">Actions</th></tr></thead><tbody>
                     {filteredRequests.map((item) => <tr key={item.id}>
                       <td><strong>{personName(item.requester)}</strong><small>{item.requester.email}</small></td>
                       <td>{item.message || "—"}</td><td>{date(item.createdAt)}</td>
-                      <td><div className="guest-access-table-actions"><button type="button" onClick={() => { setActionTarget({ id: item.id, kind: "request", decision: "APPROVED" }); setReason(""); }}>Approve</button><button className="button-secondary" type="button" onClick={() => { setActionTarget({ id: item.id, kind: "request", decision: "REJECTED" }); setReason(""); }}>Reject</button></div></td>
+                      <td><div className="guest-access-table-actions"><button type="button" disabled={isMutating} onClick={() => { setActionTarget({ id: item.id, kind: "request", decision: "APPROVED" }); setReason(""); }}>Approve</button><button className="button-secondary" type="button" disabled={isMutating} onClick={() => { setActionTarget({ id: item.id, kind: "request", decision: "REJECTED" }); setReason(""); }}>Reject</button></div></td>
                     </tr>)}
                   </tbody></table></div>
                 ) : (
@@ -252,10 +252,10 @@ export function GuestAccessPage() {
               {tab === "invitations" && invitations.data && (
                 filteredInvitations.length === 0 ? <div className="guest-access-empty"><h3>No matching invitations.</h3><p>Try changing the search or status filter, or load another page.</p></div> :
                 view === "table" ? (
-                  <div className="guest-access-table-wrap"><table className="guest-access-table"><thead><tr><th>Recipient</th><th>Status</th><th>Delivery</th><th>Expires</th><th>Actions</th></tr></thead><tbody>
+                  <div className="guest-access-table-wrap"><table className="guest-access-table"><caption className="sr-only">Invitations for {selectedEvent.title}</caption><thead><tr><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Delivery</th><th scope="col">Expires</th><th scope="col">Actions</th></tr></thead><tbody>
                     {filteredInvitations.map((item) => <tr key={item.id}>
-                      <td><strong>{personName(item.recipient)}</strong><small>{item.recipient.email}</small></td><td>{statusLabel(item.status)}</td><td>{statusLabel(item.deliveryStatus)}{item.deliveryErrorCode ? <small>{statusLabel(item.deliveryErrorCode)}</small> : null}</td><td>{date(item.expiresAt)}</td>
-                      <td><div className="guest-access-table-actions">{item.status === "PENDING" && item.deliveryStatus === "FAILED" && <button className="button-secondary" type="button" disabled={isMutating} onClick={() => resendMutation.mutate(item.id)}>Resend</button>}{item.status === "PENDING" && <button className="button-secondary" type="button" onClick={() => { setActionTarget({ id: item.id, kind: "invitation" }); setReason(""); }}>Revoke</button>}</div></td>
+                      <td><strong>{personName(item.recipient)}</strong><small>{item.recipient.email}</small></td><td>{statusLabel(item.status)}</td><td>{statusLabel(item.deliveryStatus)}{item.deliverySentAt ? <small>Provider accepted {date(item.deliverySentAt)}</small> : null}{item.deliveryErrorCode ? <small>Issue: {statusLabel(item.deliveryErrorCode)}</small> : null}</td><td>{date(item.expiresAt)}</td>
+                      <td><div className="guest-access-table-actions">{item.status === "PENDING" && item.deliveryStatus === "FAILED" && <button className="button-secondary" type="button" disabled={isMutating} onClick={() => resendMutation.mutate(item.id)}>Resend</button>}{item.status === "PENDING" && <button className="button-secondary" type="button" disabled={isMutating} onClick={() => { setActionTarget({ id: item.id, kind: "invitation" }); setReason(""); }}>Revoke</button>}</div></td>
                     </tr>)}
                   </tbody></table></div>
                 ) : (
@@ -276,10 +276,10 @@ export function GuestAccessPage() {
               {tab === "grants" && grants.data && (
                 filteredGrants.length === 0 ? <div className="guest-access-empty"><h3>No matching access grants.</h3><p>Try changing the search or status filter, or load another page.</p></div> :
                 view === "table" ? (
-                  <div className="guest-access-table-wrap"><table className="guest-access-table"><thead><tr><th>Account</th><th>Status</th><th>Permissions</th><th>Source</th><th>Expires</th><th>Actions</th></tr></thead><tbody>
+                  <div className="guest-access-table-wrap"><table className="guest-access-table"><caption className="sr-only">Access grants for {selectedEvent.title}</caption><thead><tr><th scope="col">Account</th><th scope="col">Status</th><th scope="col">Permissions</th><th scope="col">Source</th><th scope="col">Expires</th><th scope="col">Revocation details</th><th scope="col">Actions</th></tr></thead><tbody>
                     {filteredGrants.map((item) => <tr key={item.id}>
-                      <td><strong>{personName(item.user)}</strong><small>{item.user.email}</small></td><td>{statusLabel(item.status)}</td><td>Details: {item.canViewDetails ? "Allowed" : "No"}<small>Checkout: {item.canCheckout ? "Eligible" : "No"}</small></td><td>{statusLabel(item.source)}</td><td>{date(item.expiresAt)}</td>
-                      <td>{item.status === "ACTIVE" && item.source !== "PLATFORM" && <button className="button-secondary" type="button" onClick={() => { setActionTarget({ id: item.id, kind: "grant" }); setReason(""); }}>Revoke</button>}</td>
+                      <td><strong>{personName(item.user)}</strong><small>{item.user.email}</small></td><td>{statusLabel(item.status)}</td><td>Details: {item.canViewDetails ? "Allowed" : "No"}<small>Checkout: {item.canCheckout ? "Eligible" : "No"}</small></td><td>{statusLabel(item.source)}</td><td>{date(item.expiresAt)}</td><td>{item.revokeReason ? item.revokeReason : item.source === "PLATFORM" ? "Platform-managed" : "—"}</td>
+                      <td>{item.status === "ACTIVE" && item.source !== "PLATFORM" ? <button className="button-secondary" type="button" disabled={isMutating} onClick={() => { setActionTarget({ id: item.id, kind: "grant" }); setReason(""); }}>Revoke</button> : item.source === "PLATFORM" ? <span className="guest-access-warning">Platform staff only</span> : "—"}</td>
                     </tr>)}
                   </tbody></table></div>
                 ) : (
