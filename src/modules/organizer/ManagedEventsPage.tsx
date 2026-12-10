@@ -165,7 +165,7 @@ export function ManagedEventsPage() {
         </div>
       )}
       {publishMutation.isError && <p className="auth-error" role="alert">{errorMessage(publishMutation.error)}</p>}
-      {events.isSuccess && events.data.length === 0 && (
+      {events.isSuccess && managedEvents.length === 0 && (
         <div className="managed-event-empty">
           <span className="empty-event-mark" aria-hidden="true">✳</span>
           <p className="eyebrow">THE FIRST ONE STARTS HERE</p>
