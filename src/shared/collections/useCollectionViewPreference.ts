@@ -14,6 +14,14 @@ export const DEFAULT_COLLECTION_VIEWS: CollectionViewMode[] = [
   "table",
 ];
 
+function browserStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 type PreferenceState = {
   key: string;
   value: CollectionViewMode;
@@ -39,7 +47,7 @@ export function useCollectionViewPreference({
 
   useEffect(() => {
     const value = readCollectionViewPreference(
-      window.localStorage,
+      browserStorage(),
       storageKey,
       availableViews,
       defaultView,
@@ -49,7 +57,8 @@ export function useCollectionViewPreference({
 
   useEffect(() => {
     if (!preference.hydrated || preference.key !== storageKey) return;
-    writeCollectionViewPreference(window.localStorage, storageKey, preference.value);
+    const storage = browserStorage();
+    if (storage) writeCollectionViewPreference(storage, storageKey, preference.value);
   }, [preference, storageKey]);
 
   const value = preference.key === storageKey ? preference.value : defaultView;
