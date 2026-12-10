@@ -18,8 +18,8 @@ import {
   type VybeManagedOffering,
   getOrganizationVybeProviderApplications,
   getOrganizationVybeProviderApprovals,
-  submitVybeProviderApplication,
-  type VybeProviderApplicationInput,
+  submitVybeProviderApplications,
+  type VybeProviderApplicationsInput,
 } from "./vybe-provider.api";
 import {
   getVybeCategoryWorkspaceState,
@@ -89,7 +89,8 @@ function conditionsList(value: unknown) {
 }
 
 function VybeApplicationForm({
-  category,
+  initialCategories,
+  eligibleCategories,
   accessToken,
   organizationId,
   pending,
@@ -97,21 +98,47 @@ function VybeApplicationForm({
   onCancel,
   onSubmit,
 }: {
-  category: VybeCategory;
+  initialCategories: VybeCategory[];
+  eligibleCategories: VybeCategory[];
   accessToken: string;
   organizationId: string;
   pending: boolean;
   error: string;
   onCancel: () => void;
-  onSubmit: (input: Omit<VybeProviderApplicationInput, "organizationId">) => void;
+  onSubmit: (input: Omit<VybeProviderApplicationsInput, "organizationId">) => void;
 }) {
-  const [serviceDescription, setServiceDescription] = useState("");
-  const [supplyAuthorityStatement, setSupplyAuthorityStatement] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState<VybeCategory[]>(initialCategories);
+  const [serviceDetails, setServiceDetails] = useState<Record<string, {
+    serviceDescription: string;
+    supplyAuthorityStatement: string;
+  }>>({});
+  const [evidenceByCategory, setEvidenceByCategory] = useState<Record<string, UploadedProviderEvidence[]>>({});
   const [supplyAuthorityAttested, setSupplyAuthorityAttested] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [locations, setLocations] = useState([{ city: "", state: "", country: "" }]);
-  const [evidence, setEvidence] = useState<UploadedProviderEvidence[]>([]);
   const [formError, setFormError] = useState("");
+
+  function toggleCategory(category: VybeCategory, checked: boolean) {
+    setSelectedCategories((current) => {
+      if (checked) {
+        if (current.includes(category) || current.length >= 3 || !eligibleCategories.includes(category)) return current;
+        return [...current, category];
+      }
+      if (current.length <= 1) return current;
+      return current.filter((item) => item !== category);
+    });
+  }
+
+  function updateService(category: VybeCategory, field: "serviceDescription" | "supplyAuthorityStatement", value: string) {
+    setServiceDetails((current) => ({
+      ...current,
+      [category]: {
+        serviceDescription: current[category]?.serviceDescription ?? "",
+        supplyAuthorityStatement: current[category]?.supplyAuthorityStatement ?? "",
+        [field]: value,
+      },
+    }));
+  }
 
   function updateLocation(index: number, field: "city" | "state" | "country", value: string) {
     setLocations((current) => current.map((location, locationIndex) =>
@@ -126,13 +153,20 @@ function VybeApplicationForm({
       state: location.state.trim(),
       country: location.country.trim(),
     }));
-    if (serviceDescription.trim().length < 20) {
-      setFormError("Describe the service in at least 20 characters.");
+    if (selectedCategories.length < 1 || selectedCategories.length > 3) {
+      setFormError("Select between one and three provider services.");
       return;
     }
-    if (supplyAuthorityStatement.trim().length < 20) {
-      setFormError("Explain your authority to supply this service in at least 20 characters.");
-      return;
+    for (const category of selectedCategories) {
+      const details = serviceDetails[category];
+      if ((details?.serviceDescription.trim().length ?? 0) < 20) {
+        setFormError(`Describe your ${categoryLabels[category].toLowerCase()} service in at least 20 characters.`);
+        return;
+      }
+      if ((details?.supplyAuthorityStatement.trim().length ?? 0) < 20) {
+        setFormError(`Explain your authority to supply ${categoryLabels[category].toLowerCase()} in at least 20 characters.`);
+        return;
+      }
     }
     if (normalizedLocations.some((location) =>
       location.city.length < 2 || location.state.length < 2 || location.country.length < 2
@@ -146,13 +180,15 @@ function VybeApplicationForm({
     }
     setFormError("");
     onSubmit({
-      category,
-      serviceDescription: serviceDescription.trim(),
-      supplyAuthorityStatement: supplyAuthorityStatement.trim(),
+      categories: selectedCategories.map((category) => ({
+        category,
+        serviceDescription: serviceDetails[category].serviceDescription.trim(),
+        supplyAuthorityStatement: serviceDetails[category].supplyAuthorityStatement.trim(),
+        evidence: (evidenceByCategory[category] ?? []).map(({ fileName: _fileName, ...item }) => item),
+      })),
       supplyAuthorityAttested: true,
       termsAccepted: true,
       locations: normalizedLocations,
-      evidence: evidence.map(({ fileName: _fileName, ...item }) => item),
     });
   }
 
@@ -161,41 +197,80 @@ function VybeApplicationForm({
       <div className="vybe-provider-form-heading">
         <div>
           <p className="eyebrow">NEW PROVIDER APPLICATION</p>
-          <h3>{categoryLabels[category]}</h3>
-          <p>Apply for this category on behalf of the organization. Approval is scoped to the locations you declare.</p>
+          <h3>Apply for Vybe services</h3>
+          <p>Submit one application for up to three services under this organization. Each service is reviewed and approved independently.</p>
         </div>
       </div>
 
-      <div className="vybe-provider-form-fields">
-        <label className="vybe-provider-field vybe-provider-field-wide">
-          What service will you provide?
-          <textarea
-            value={serviceDescription}
-            onChange={(event) => setServiceDescription(event.target.value)}
-            minLength={20}
-            maxLength={1500}
-            rows={4}
-            required
-            placeholder="Describe the service, the experience you provide and how it will serve event customers."
-          />
-        </label>
-        <label className="vybe-provider-field vybe-provider-field-wide">
-          Why is your organization authorized to supply this service?
-          <textarea
-            value={supplyAuthorityStatement}
-            onChange={(event) => setSupplyAuthorityStatement(event.target.value)}
-            minLength={20}
-            maxLength={2000}
-            rows={4}
-            required
-            placeholder="Explain your ownership, operating authority, partnership or other right to provide this service."
-          />
-        </label>
-      </div>
+      <fieldset className="vybe-provider-category-picker">
+        <legend>Select your services ({selectedCategories.length} of 3)</legend>
+        <div className="vybe-provider-category-picker-grid">
+          {categories.map((item) => {
+            const selected = selectedCategories.includes(item.id);
+            const eligible = eligibleCategories.includes(item.id);
+            return (
+              <label className={`vybe-provider-category-choice ${selected ? "is-selected" : ""}`} key={item.id}>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  disabled={!selected && (!eligible || selectedCategories.length >= 3)}
+                  onChange={(event) => toggleCategory(item.id, event.target.checked)}
+                />
+                <span><strong>{item.label}</strong><small>{eligible ? item.description : "An application or approval already exists for this category."}</small></span>
+              </label>
+            );
+          })}
+        </div>
+        <small>You can select one, two or three eligible services. A category already under review or approved cannot be added.</small>
+      </fieldset>
+
+      {selectedCategories.map((category) => {
+        const details = serviceDetails[category] ?? { serviceDescription: "", supplyAuthorityStatement: "" };
+        return (
+          <section className="vybe-provider-service-details" key={category} aria-labelledby={`vybe-service-${category}`}>
+            <div className="vybe-provider-section-heading">
+              <div><p className="eyebrow">SERVICE DETAILS</p><h4 id={`vybe-service-${category}`}>{categoryLabels[category]}</h4></div>
+              <span>Independent review</span>
+            </div>
+            <div className="vybe-provider-form-fields">
+              <label className="vybe-provider-field vybe-provider-field-wide">
+                What {categoryLabels[category].toLowerCase()} service will you provide?
+                <textarea
+                  value={details.serviceDescription}
+                  onChange={(event) => updateService(category, "serviceDescription", event.target.value)}
+                  minLength={20}
+                  maxLength={1500}
+                  rows={3}
+                  required
+                  placeholder="Describe the service, the experience you provide and how it will serve event customers."
+                />
+              </label>
+              <label className="vybe-provider-field vybe-provider-field-wide">
+                Why is your organization authorized to supply this service?
+                <textarea
+                  value={details.supplyAuthorityStatement}
+                  onChange={(event) => updateService(category, "supplyAuthorityStatement", event.target.value)}
+                  minLength={20}
+                  maxLength={2000}
+                  rows={3}
+                  required
+                  placeholder="Explain your ownership, operating authority, partnership or other right to provide this service."
+                />
+              </label>
+            </div>
+            <VybeProviderEvidenceUpload
+              key={category}
+              accessToken={accessToken}
+              organizationId={organizationId}
+              onChange={(items) => setEvidenceByCategory((current) => ({ ...current, [category]: items }))}
+            />
+          </section>
+        );
+      })}
 
       <section className="vybe-provider-location-editor" aria-labelledby="vybe-location-title">
         <div className="vybe-provider-section-heading">
-          <div><p className="eyebrow">SERVICE AREA</p><h4 id="vybe-location-title">Where will you operate?</h4></div>
+          <div><p className="eyebrow">SHARED SERVICE AREA</p><h4 id="vybe-location-title">Where will you operate?</h4></div>
           <span>{locations.length} of 10</span>
         </div>
         <div className="vybe-provider-location-list">
@@ -238,28 +313,21 @@ function VybeApplicationForm({
       <div className="vybe-provider-attestations">
         <label className="vybe-provider-checkbox">
           <input type="checkbox" checked={supplyAuthorityAttested} onChange={(event) => setSupplyAuthorityAttested(event.target.checked)} required />
-          <span>I confirm that this organization has the authority to supply the service described above.</span>
+          <span>I confirm that this organization has the authority to supply every selected service.</span>
         </label>
         <label className="vybe-provider-checkbox">
           <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} required />
           <span>I accept the Vybe provider terms (version vybe-provider-v1).</span>
         </label>
       </div>
-
-      <VybeProviderEvidenceUpload
-        accessToken={accessToken}
-        organizationId={organizationId}
-        onChange={setEvidence}
-      />
       {(formError || error) && <p className="auth-error" role="alert">{formError || error}</p>}
       <div className="vybe-provider-form-actions">
-        <button type="submit" disabled={pending}>{pending ? "Submitting application…" : "Submit application"}</button>
+        <button type="submit" disabled={pending}>{pending ? "Submitting applications…" : `Submit ${selectedCategories.length} service application${selectedCategories.length === 1 ? "" : "s"}`}</button>
         <button className="button-secondary" type="button" onClick={onCancel}>Cancel</button>
       </div>
     </form>
   );
 }
-
 
 function VybeOfferingReadinessControls({
   accessToken,
@@ -365,7 +433,7 @@ export function VybeProviderWorkspacePage() {
   const accessToken = auth.status === "authenticated" ? auth.accessToken : null;
   const organizationId = organization.id;
   const queryClient = useQueryClient();
-  const [formCategory, setFormCategory] = useState<VybeCategory | null>(null);
+  const [formCategories, setFormCategories] = useState<VybeCategory[] | null>(null);
   const [offeringEditor, setOfferingEditor] = useState<{ category: VybeCategory; offeringId?: string; content?: VybeOfferingDraftContent } | null>(null);
   const [notice, setNotice] = useState("");
   const [offeringSearch, setOfferingSearch] = useState("");
@@ -420,10 +488,10 @@ export function VybeProviderWorkspacePage() {
   const submitMutation = useMutation({
     mutationFn: (input: VybeProviderApplicationInput) => {
       if (!accessToken) throw new Error("Sign in to submit a provider application.");
-      return submitVybeProviderApplication(accessToken, input);
+      return submitVybeProviderApplications(accessToken, input);
     },
     onSuccess: async () => {
-      setFormCategory(null);
+      setFormCategories(null);
       setNotice("Your provider application has been submitted.");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: applicationsKey(organizationId) }),
@@ -662,7 +730,7 @@ export function VybeProviderWorkspacePage() {
                     <button
                       className="button-secondary vybe-provider-apply-button"
                       type="button"
-                      onClick={() => { setNotice(""); setFormCategory(category.id); }}
+                      onClick={() => { setNotice(""); setFormCategories([category.id]); }}
                     >
                       {categoryState.state === "NOT_APPLIED" ? "Apply for category" : "Apply again"}
                     </button>
@@ -674,9 +742,10 @@ export function VybeProviderWorkspacePage() {
         )}
       </section>
 
-      {formCategory && applications.isSuccess && approvals.isSuccess && (
+      {formCategories && applications.isSuccess && approvals.isSuccess && (
         <VybeApplicationForm
-          category={formCategory}
+          initialCategories={formCategories}
+          eligibleCategories={categories.filter((item) => getVybeCategoryWorkspaceState(item.id, applications.data, approvals.data).canApply).map((item) => item.id)}
           accessToken={accessToken ?? ""}
           organizationId={organizationId}
           pending={submitMutation.isPending}
