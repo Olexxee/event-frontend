@@ -12,6 +12,7 @@ import { AccountPage, AuthPage, VerifyEmailPage, ForgotPasswordPage, ResetPasswo
 import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/organizer/OrganizerPages";
 import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
 import { ManagedEventsPage } from "../modules/organizer/ManagedEventsPage";
+import { OrganizationDashboardPage } from "../modules/organizer/OrganizationDashboardPage";
 import { EventEditorPage } from "../modules/organizer/EventEditorPage";
 import { EventDraftPreviewPage } from "../modules/organizer/EventDraftPreviewPage";
 import { OrganizerToolPage } from "../modules/organizer/OrganizerToolPages";
@@ -40,7 +41,8 @@ export const router = createBrowserRouter([
     { index: true, element: <OrganizerOverviewPage /> },
     { path: "applications", element: <OrganizerApplicationsPage /> },
     { path: ":organizationId", element: <OrganizationWorkspaceLayout />, children: [
-      { index: true, element: <ManagedEventsPage /> },
+      { index: true, element: <OrganizationDashboardPage /> },
+      { path: "events", element: <ManagedEventsPage /> },
       { path: "events/new", element: <EventEditorPage mode="create" /> },
       { path: "events/:eventId/edit", element: <EventEditorPage mode="edit" /> },
       { path: "events/:eventId/preview", element: <EventDraftPreviewPage /> },
