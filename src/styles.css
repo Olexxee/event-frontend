@@ -2728,3 +2728,31 @@ a {
   .organizer-sidebar,
   .organization-subnav { transition: none; }
 }
+
+
+/* Account settings entry points — only expose capabilities backed by existing APIs */
+.organizer-header-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.organizer-account-link { display: grid; gap: 2px; color: var(--text-primary); font-size: .72rem; font-weight: 700; text-align: right; }
+.organizer-account-link span { color: var(--text-muted); font-size: .59rem; font-weight: 500; }
+.organizer-account-link:hover span { color: var(--brand-primary-accessible); }
+.account-settings-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 30px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.account-settings-nav a { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: .7rem; }
+.account-settings-nav a:hover { border-color: var(--brand-primary-accessible); color: var(--brand-primary-accessible); }
+.account-settings-section { margin: 0 0 22px; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.account-settings-section .eyebrow { margin: 0 0 7px; }
+.account-settings-section h2 { margin: 0 0 12px; font-size: 1.1rem; letter-spacing: -.035em; }
+.account-settings-section > p:not(.eyebrow) { max-width: 680px; color: var(--text-secondary); font-size: .76rem; line-height: 1.65; }
+.account-settings-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 0; }
+.account-settings-details div { min-width: 0; padding: 13px; border-radius: 8px; background: var(--surface-raised); }
+.account-settings-details dt { color: var(--text-muted); font-size: .62rem; }
+.account-settings-details dd { margin: 6px 0 0; overflow-wrap: anywhere; color: var(--text-primary); font-size: .76rem; font-weight: 650; }
+.account-settings-note { margin: 14px 0 0; color: var(--text-muted) !important; font-size: .68rem !important; }
+.account-settings-action { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; padding: 0 14px; border-radius: 8px; background: var(--brand-primary); color: #171322; font-size: .7rem; font-weight: 750; }
+@media(max-width:640px) {
+ .organizer-header-actions { gap: 9px; }
+ .organizer-account-link { font-size: .65rem; }
+ .organizer-account-link span { display: none; }
+ .organizer-back-link { font-size: .62rem; }
+ .account-settings-section { padding: 17px; }
+ .account-settings-details { grid-template-columns: 1fr; }
+}

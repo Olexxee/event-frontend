@@ -86,14 +86,36 @@ export function AccountPage() {
       <p className="eyebrow">ACCOUNT</p>
       <h1>{user.profile?.displayName || "Your account"}</h1>
       <p className="account-email">{user.email}</p>
-      <nav className="account-commerce-nav" aria-label="Your purchases">
-        <Link to="/account/orders">View orders</Link>
-        <Link to="/account/tickets">Ticket wallet</Link>
+      <nav className="account-settings-nav" aria-label="Account sections">
+        <a href="#account-profile">Profile</a>
+        <a href="#account-security">Security</a>
+        <a href="#account-activity">Orders & tickets</a>
       </nav>
-      <div className="account-status">
-        <span>Account status</span><strong>{user.status}</strong>
-        <span>Email verification</span><strong>{user.emailVerifiedAt ? "Verified" : "Not verified"}</strong>
-      </div>
+      <section className="account-settings-section" id="account-profile">
+        <p className="eyebrow">PROFILE</p>
+        <h2>Account information</h2>
+        <dl className="account-settings-details">
+          <div><dt>Display name</dt><dd>{user.profile?.displayName || "Not set"}</dd></div>
+          <div><dt>Email address</dt><dd>{user.email}</dd></div>
+          <div><dt>Account status</dt><dd>{user.status}</dd></div>
+          <div><dt>Email verification</dt><dd>{user.emailVerifiedAt ? "Verified" : "Not verified"}</dd></div>
+        </dl>
+        <p className="account-settings-note">Profile editing is not available yet. These details are read-only; no unsaved or simulated profile controls are shown.</p>
+      </section>
+      <section className="account-settings-section" id="account-security">
+        <p className="eyebrow">SECURITY</p>
+        <h2>Password and sign-in</h2>
+        <p>Request a password-reset email to set a new password. The reset link is single-use and existing sessions are ended after a successful reset.</p>
+        <Link className="account-settings-action" to="/forgot-password">Request password reset</Link>
+      </section>
+      <section className="account-settings-section" id="account-activity">
+        <p className="eyebrow">ORDERS & TICKETS</p>
+        <h2>Your purchases</h2>
+        <nav className="account-commerce-nav" aria-label="Your purchases">
+          <Link to="/account/orders">View orders</Link>
+          <Link to="/account/tickets">Ticket wallet</Link>
+        </nav>
+      </section>
       {!user.emailVerifiedAt && <div className="account-notice"><p>Some account actions require a verified email.</p><button type="button" disabled={sendingVerification} onClick={async () => { setSendingVerification(true); setVerificationMessage(""); try { await apiRequest("/auth/verify-email/request", { method: "POST", body: { email: user.email } }); setVerificationMessage("If this account is eligible, a verification email will arrive shortly."); } catch { setVerificationMessage("Unable to request a verification email. Try again later."); } finally { setSendingVerification(false); } }}>{sendingVerification ? "Sending…" : "Resend verification email"}</button>{verificationMessage && <p role="status">{verificationMessage}</p>}</div>}
       {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
       <button className="sign-out-button" type="button" onClick={() => void signOut()} disabled={loggingOut}>{loggingOut ? "Signing out…" : "Sign out"}</button>
