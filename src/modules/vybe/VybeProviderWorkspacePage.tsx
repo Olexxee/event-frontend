@@ -7,6 +7,11 @@ import type { Organization } from "../organizer/organizer.api";
 import type { VybeCategory } from "./vybe.api";
 import {
   getOrganizationManagedVybeOfferings,
+  getVybeCategoryActivations,
+  createVybeOfferingDraft,
+  updateVybeOfferingDraft,
+  publishVybeOffering,
+  type VybeOfferingDraftContent,
   getOrganizationVybeProviderApplications,
   getOrganizationVybeProviderApprovals,
   submitVybeProviderApplication,
@@ -15,6 +20,7 @@ import {
 import { getVybeCategoryWorkspaceState } from "./vybe-provider.utils.mjs";
 import { VybeProviderEvidenceUpload, type UploadedProviderEvidence } from "./VybeProviderEvidenceUpload";
 import { VybeAdditionalEvidencePanel } from "./VybeAdditionalEvidencePanel";
+import { VybeOfferingEditor } from "./VybeOfferingEditor";
 import "./vybe-provider.css";
 
 const categories: Array<{ id: VybeCategory; label: string; description: string }> = [
@@ -253,6 +259,7 @@ export function VybeProviderWorkspacePage() {
   const organizationId = organization.id;
   const queryClient = useQueryClient();
   const [formCategory, setFormCategory] = useState<VybeCategory | null>(null);
+  const [offeringEditor, setOfferingEditor] = useState<{ category: VybeCategory; offeringId?: string; content?: VybeOfferingDraftContent } | null>(null);
   const [notice, setNotice] = useState("");
 
   const applications = useQuery({
@@ -273,6 +280,12 @@ export function VybeProviderWorkspacePage() {
     },
     enabled: Boolean(accessToken),
     staleTime: 30_000,
+  });
+
+  const categoryActivations = useQuery({
+    queryKey: ["vybe-category-activations"],
+    queryFn: getVybeCategoryActivations,
+    staleTime: 60_000,
   });
 
   const offerings = useInfiniteQuery({
@@ -314,6 +327,43 @@ export function VybeProviderWorkspacePage() {
     },
   });
 
+  const createOfferingMutation = useMutation({
+    mutationFn: (input: { category: VybeCategory; content: VybeOfferingDraftContent }) => {
+      if (!accessToken) throw new Error("Sign in to create an offering.");
+      return createVybeOfferingDraft(accessToken, { organizationId, ...input });
+    },
+    onSuccess: async () => {
+      setOfferingEditor(null);
+      setNotice("Offering draft saved. It is not published or bookable.");
+      await queryClient.invalidateQueries({ queryKey: offeringsKey(organizationId) });
+    },
+  });
+
+  const updateOfferingMutation = useMutation({
+    mutationFn: (input: { offeringId: string; content: VybeOfferingDraftContent }) => {
+      if (!accessToken) throw new Error("Sign in to update an offering.");
+      return updateVybeOfferingDraft(accessToken, input.offeringId, input.content);
+    },
+    onSuccess: async () => {
+      setOfferingEditor(null);
+      setNotice("Offering draft updated. The published version remains unchanged.");
+      await queryClient.invalidateQueries({ queryKey: offeringsKey(organizationId) });
+    },
+  });
+
+  const publishOfferingMutation = useMutation({
+    mutationFn: (offeringId: string) => {
+      if (!accessToken) throw new Error("Sign in to publish an offering.");
+      return publishVybeOffering(accessToken, offeringId);
+    },
+    onSuccess: async () => {
+      setNotice("Offering published. Inventory readiness and customer booking remain separate.");
+      await queryClient.invalidateQueries({ queryKey: offeringsKey(organizationId) });
+    },
+  });
+
+  const offeringMutationError = [createOfferingMutation, updateOfferingMutation, publishOfferingMutation].find((mutation) => mutation.isError);
+  const offeringError = offeringMutationError?.error ? errorMessage(offeringMutationError.error) : "";
   const applicationError = submitMutation.isError ? errorMessage(submitMutation.error) : "";
 
   return (
@@ -478,9 +528,24 @@ export function VybeProviderWorkspacePage() {
         />
       )}
 
+      {offeringEditor && (
+        <VybeOfferingEditor
+          category={offeringEditor.category}
+          locations={approvalLocations(approvals.data?.find((item) => item.category === offeringEditor.category && item.effectiveStatus === "ACTIVE")?.locations)}
+          initialContent={offeringEditor.content}
+          pending={createOfferingMutation.isPending || updateOfferingMutation.isPending}
+          error={offeringError}
+          onCancel={() => { setOfferingEditor(null); createOfferingMutation.reset(); updateOfferingMutation.reset(); }}
+          onSubmit={(content) => {
+            if (offeringEditor.offeringId) updateOfferingMutation.mutate({ offeringId: offeringEditor.offeringId, content });
+            else createOfferingMutation.mutate({ category: offeringEditor.category, content });
+          }}
+        />
+      )}
+
       <section className="vybe-provider-section" aria-labelledby="managed-offerings-title">
         <div className="vybe-provider-section-heading">
-          <div><p className="eyebrow">MANAGED INVENTORY</p><h3 id="managed-offerings-title">Your Vybe offerings</h3></div>
+          <div><p className="eyebrow">MANAGED INVENTORY</p><h3 id="managed-offerings-title">Your Vybe offerings</h3><p>Create category-specific drafts under an active provider approval.</p></div>
           {offerings.data && <span>{offerings.data.pages.reduce((count, page) => count + page.offerings.length, 0)} loaded</span>}
         </div>
 
@@ -495,7 +560,7 @@ export function VybeProviderWorkspacePage() {
         {offerings.isSuccess && offerings.data.pages.every((page) => page.offerings.length === 0) && (
           <div className="state-panel">
             <h4>No offerings yet</h4>
-            <p>Once a category is approved, the offering editor will let your team create and maintain its listing. The editor is the next implementation slice.</p>
+            <p>Create your first draft from an active provider category. Drafts are not visible to customers until the category launch gate is active and you publish.</p>
           </div>
         )}
         {offerings.isSuccess && offerings.data.pages.some((page) => page.offerings.length > 0) && (
@@ -525,9 +590,33 @@ export function VybeProviderWorkspacePage() {
                     {offering.draftVersion && <span>Draft v{offering.draftVersion.version}</span>}
                     <span>Updated {formatDate(offering.updatedAt)}</span>
                   </div>
+                  <div className="vybe-provider-offering-actions">
+                    {offering.draftVersion && <button className="button-secondary" type="button" onClick={() => {
+                      setNotice("");
+                      setOfferingEditor({ category: offering.category, offeringId: offering.id, content: offering.draftVersion?.content as unknown as VybeOfferingDraftContent });
+                    }}>Edit draft</button>}
+                    {offering.draftVersion && <button type="button"
+                      disabled={!categoryActivations.data?.some((item) => item.category === offering.category && item.isActive) || publishOfferingMutation.isPending}
+                      title={!categoryActivations.data?.some((item) => item.category === offering.category && item.isActive) ? "This category has not passed platform launch gates." : "Publish the current draft"}
+                      onClick={() => {
+                        if (window.confirm("Publish this offering version? It will become visible to customers if all backend checks pass.")) publishOfferingMutation.mutate(offering.id);
+                      }}>Publish</button>}
+                  </div>
+                  {!categoryActivations.isPending && !categoryActivations.data?.some((item) => item.category === offering.category && item.isActive) && offering.draftVersion && <p className="vybe-provider-inline-note">Publishing is locked until this category passes platform launch gates.</p>}
                 </article>
               );
             })}
+          </div>
+        )}
+        {offerings.isSuccess && approvals.isSuccess && approvals.data.filter((item) => item.effectiveStatus === "ACTIVE").length > 0 && (
+          <div className="vybe-provider-create-actions">
+            {approvals.data.filter((item) => item.effectiveStatus === "ACTIVE").map((approval) => (
+              <button className="button-secondary" type="button" key={approval.category} onClick={() => {
+                setNotice("");
+                createOfferingMutation.reset();
+                setOfferingEditor({ category: approval.category });
+              }}>Create {categoryLabels[approval.category]} draft</button>
+            ))}
           </div>
         )}
         {offerings.hasNextPage && (
