@@ -1,8 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
+import { CollectionToolbar } from "../../shared/collections/CollectionToolbar";
+import { useCollectionViewPreference } from "../../shared/collections/useCollectionViewPreference";
 import type { Organization } from "../organizer/organizer.api";
 import type { VybeCategory } from "./vybe.api";
 import {
@@ -13,6 +15,7 @@ import {
   publishVybeOffering,
   getManagedVybeOfferingReadiness,
   type VybeOfferingDraftContent,
+  type VybeManagedOffering,
   getOrganizationVybeProviderApplications,
   getOrganizationVybeProviderApprovals,
   submitVybeProviderApplication,
@@ -22,6 +25,7 @@ import {
   getVybeCategoryWorkspaceState,
   getVybeReadinessBlockerLabel,
 } from "./vybe-provider.utils.mjs";
+import { filterVybeOfferings, type VybeOfferingFilterCategory, type VybeOfferingFilterStatus } from "./vybe-offering-filters.mjs";
 import { VybeProviderEvidenceUpload, type UploadedProviderEvidence } from "./VybeProviderEvidenceUpload";
 import { VybeAdditionalEvidencePanel } from "./VybeAdditionalEvidencePanel";
 import { VybeOfferingEditor } from "./VybeOfferingEditor";
@@ -364,6 +368,13 @@ export function VybeProviderWorkspacePage() {
   const [formCategory, setFormCategory] = useState<VybeCategory | null>(null);
   const [offeringEditor, setOfferingEditor] = useState<{ category: VybeCategory; offeringId?: string; content?: VybeOfferingDraftContent } | null>(null);
   const [notice, setNotice] = useState("");
+  const [offeringSearch, setOfferingSearch] = useState("");
+  const [offeringCategoryFilter, setOfferingCategoryFilter] = useState<VybeOfferingFilterCategory>("ALL");
+  const [offeringStatusFilter, setOfferingStatusFilter] = useState<VybeOfferingFilterStatus>("ALL");
+  const { view: offeringView, setView: setOfferingView } = useCollectionViewPreference({
+    scope: `organizer:${organizationId}:vybe-offerings`,
+    defaultView: "grid",
+  });
 
   const applications = useQuery({
     queryKey: applicationsKey(organizationId),
@@ -477,6 +488,41 @@ export function VybeProviderWorkspacePage() {
   const offeringMutationError = [createOfferingMutation, updateOfferingMutation, publishOfferingMutation].find((mutation) => mutation.isError);
   const offeringError = offeringMutationError?.error ? errorMessage(offeringMutationError.error) : "";
   const applicationError = submitMutation.isError ? errorMessage(submitMutation.error) : "";
+
+  const managedOfferings = offerings.data?.pages.flatMap((page) => page.offerings) ?? [];
+  const visibleOfferings = useMemo(
+    () => filterVybeOfferings(managedOfferings, offeringSearch, offeringCategoryFilter, offeringStatusFilter),
+    [managedOfferings, offeringSearch, offeringCategoryFilter, offeringStatusFilter],
+  );
+
+  function editOfferingDraft(offering: VybeManagedOffering) {
+    if (!offering.draftVersion) return;
+    setNotice("");
+    setOfferingEditor({
+      category: offering.category,
+      offeringId: offering.id,
+      content: offering.draftVersion.content as unknown as VybeOfferingDraftContent,
+    });
+  }
+
+  function offeringTitle(offering: VybeManagedOffering) {
+    const version = offering.draftVersion ?? offering.publishedVersion;
+    return typeof version?.content.title === "string" ? version.content.title : categoryLabels[offering.category];
+  }
+
+  function offeringLocation(offering: VybeManagedOffering) {
+    const location = (offering.draftVersion ?? offering.publishedVersion)?.content.location;
+    if (typeof location !== "object" || location === null) return "Location not set";
+    const record = location as Record<string, unknown>;
+    return [record.city, record.state, record.country]
+      .filter((item): item is string => typeof item === "string" && item.length > 0)
+      .join(", ") || "Location not set";
+  }
+
+  function offeringStatus(offering: VybeManagedOffering) {
+    if (offering.draftVersion) return "Draft changes";
+    return offering.status.replaceAll("_", " ").toLowerCase();
+  }
 
   return (
     <section className="vybe-provider-page">
@@ -657,8 +703,12 @@ export function VybeProviderWorkspacePage() {
 
       <section className="vybe-provider-section" aria-labelledby="managed-offerings-title">
         <div className="vybe-provider-section-heading">
-          <div><p className="eyebrow">MANAGED INVENTORY</p><h3 id="managed-offerings-title">Your Vybe offerings</h3><p>Create category-specific drafts under an active provider approval.</p></div>
-          {offerings.data && <span>{offerings.data.pages.reduce((count, page) => count + page.offerings.length, 0)} loaded</span>}
+          <div>
+            <p className="eyebrow">MANAGED INVENTORY</p>
+            <h3 id="managed-offerings-title">Your Vybe offerings</h3>
+            <p>Browse and manage provider-wide drafts and published offering versions.</p>
+          </div>
+          <span>{managedOfferings.length} loaded</span>
         </div>
 
         {offerings.isPending && <p className="state-message">Loading managed offerings…</p>}
@@ -669,63 +719,110 @@ export function VybeProviderWorkspacePage() {
             <button type="button" onClick={() => void offerings.refetch()}>Retry offerings</button>
           </div>
         )}
-        {offerings.isSuccess && offerings.data.pages.every((page) => page.offerings.length === 0) && (
+        {offerings.isSuccess && managedOfferings.length === 0 && (
           <div className="state-panel">
             <h4>No offerings yet</h4>
             <p>Create your first draft from an active provider category. Drafts are not visible to customers until the category launch gate is active and you publish.</p>
           </div>
         )}
-        {offerings.isSuccess && offerings.data.pages.some((page) => page.offerings.length > 0) && (
-          <div className="vybe-provider-offering-grid">
-            {offerings.data.pages.flatMap((page) => page.offerings).map((offering) => {
-              const version = offering.draftVersion ?? offering.publishedVersion;
-              const title = typeof version?.content.title === "string" ? version.content.title : categoryLabels[offering.category];
-              const location = version?.content.location;
-              const locationRecord = typeof location === "object" && location !== null
-                ? location as Record<string, unknown>
-                : null;
-              const locationLabel = locationRecord
-                ? [locationRecord.city, locationRecord.state].filter((item) => typeof item === "string" && item.length > 0).join(", ")
-                : "";
-              return (
-                <article className="vybe-provider-offering-card" key={offering.id}>
-                  <div className="vybe-provider-offering-topline">
-                    <span>{categoryLabels[offering.category]}</span>
-                    <span className={`vybe-provider-status status-${(offering.draftVersion ? "draft" : offering.status).toLowerCase().replaceAll("_", "-")}`}>
-                      {offering.draftVersion ? "Draft changes" : offering.status.replaceAll("_", " ").toLowerCase()}
-                    </span>
-                  </div>
-                  <h4>{title}</h4>
-                  {locationLabel && <p>{locationLabel}</p>}
-                  <div className="vybe-provider-offering-meta">
-                    {offering.publishedVersion && <span>Published v{offering.publishedVersion.version}</span>}
-                    {offering.draftVersion && <span>Draft v{offering.draftVersion.version}</span>}
-                    <span>Updated {formatDate(offering.updatedAt)}</span>
-                  </div>
-                  <div className="vybe-provider-offering-actions">
-                    {offering.draftVersion && <button className="button-secondary" type="button" onClick={() => {
-                      setNotice("");
-                      setOfferingEditor({ category: offering.category, offeringId: offering.id, content: offering.draftVersion?.content as unknown as VybeOfferingDraftContent });
-                    }}>Edit draft</button>}
-                  </div>
-                  {offering.draftVersion && accessToken && (
-                    <VybeOfferingReadinessControls
-                      accessToken={accessToken}
-                      organizationId={organizationId}
-                      offeringId={offering.id}
-                      categoryActive={Boolean(categoryActivations.data?.some((item) => item.category === offering.category && item.isActive))}
-                      publishing={publishOfferingMutation.isPending}
-                      publishError={publishOfferingMutation.isError ? errorMessage(publishOfferingMutation.error) : ""}
-                      onPublish={(offeringId) => {
-                        publishOfferingMutation.reset();
-                        publishOfferingMutation.mutate(offeringId);
-                      }}
-                    />
-                  )}
-                </article>
-              );
-            })}
-          </div>
+        {managedOfferings.length > 0 && (
+          <>
+            <CollectionToolbar view={offeringView} onViewChange={setOfferingView} viewLabel="Vybe offerings display">
+              <label className="vybe-provider-collection-filter">
+                <span>Search loaded offerings</span>
+                <input type="search" value={offeringSearch} onChange={(event) => setOfferingSearch(event.target.value)} placeholder="Search title, description or location" />
+              </label>
+              <label className="vybe-provider-collection-filter">
+                <span>Category</span>
+                <select value={offeringCategoryFilter} onChange={(event) => setOfferingCategoryFilter(event.target.value as VybeOfferingFilterCategory)}>
+                  <option value="ALL">All categories</option>
+                  {categories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+                </select>
+              </label>
+              <label className="vybe-provider-collection-filter">
+                <span>Version status</span>
+                <select value={offeringStatusFilter} onChange={(event) => setOfferingStatusFilter(event.target.value as VybeOfferingFilterStatus)}>
+                  <option value="ALL">All statuses</option>
+                  <option value="DRAFT">Has draft changes</option>
+                  <option value="PUBLISHED">Published only</option>
+                  <option value="OTHER">Other statuses</option>
+                </select>
+              </label>
+            </CollectionToolbar>
+            <p className="vybe-provider-filter-note">Search and filters apply to loaded offerings only. Load more to include older offerings.</p>
+
+            {visibleOfferings.length === 0 ? (
+              <div className="vybe-provider-filter-empty" role="status">
+                <h4>No offerings match these filters.</h4>
+                <p>Try another search or clear the category and status filters.</p>
+                <button type="button" onClick={() => { setOfferingSearch(""); setOfferingCategoryFilter("ALL"); setOfferingStatusFilter("ALL"); }}>Clear filters</button>
+              </div>
+            ) : offeringView === "table" ? (
+              <div className="vybe-provider-table-wrap" role="region" aria-label="Vybe offerings table" tabIndex={0}>
+                <table className="vybe-provider-table">
+                  <caption className="vybe-provider-sr-only">Loaded Vybe offerings, their current versions and management actions</caption>
+                  <thead><tr><th scope="col">Offering</th><th scope="col">Status</th><th scope="col">Versions</th><th scope="col">Location</th><th scope="col">Updated</th><th scope="col">Actions</th></tr></thead>
+                  <tbody>
+                    {visibleOfferings.map((offering) => (
+                      <tr key={offering.id}>
+                        <th scope="row"><strong>{offeringTitle(offering)}</strong><small>{categoryLabels[offering.category]}</small></th>
+                        <td><span className={`vybe-provider-status status-${(offering.draftVersion ? "draft" : offering.status).toLowerCase().replaceAll("_", "-")}`}>{offeringStatus(offering)}</span></td>
+                        <td>{offering.publishedVersion ? `Published v${offering.publishedVersion.version}` : "Not published"}{offering.draftVersion && <small>Draft v{offering.draftVersion.version}</small>}</td>
+                        <td>{offeringLocation(offering)}</td>
+                        <td>{formatDate(offering.updatedAt)}</td>
+                        <td>
+                          <div className="vybe-provider-table-actions">
+                            {offering.draftVersion && <button type="button" onClick={() => editOfferingDraft(offering)}>Edit draft</button>}
+                            {offering.draftVersion && accessToken && (
+                              <VybeOfferingReadinessControls
+                                accessToken={accessToken}
+                                organizationId={organizationId}
+                                offeringId={offering.id}
+                                categoryActive={Boolean(categoryActivations.data?.some((item) => item.category === offering.category && item.isActive))}
+                                publishing={publishOfferingMutation.isPending}
+                                publishError={publishOfferingMutation.isError ? errorMessage(publishOfferingMutation.error) : ""}
+                                onPublish={(offeringId) => { publishOfferingMutation.reset(); publishOfferingMutation.mutate(offeringId); }}
+                              />
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className={`vybe-provider-offering-grid vybe-provider-offering-grid--${offeringView}`}>
+                {visibleOfferings.map((offering) => (
+                  <article className={`vybe-provider-offering-card vybe-provider-offering-card--${offeringView}`} key={offering.id}>
+                    <div className="vybe-provider-offering-topline">
+                      <span>{categoryLabels[offering.category]}</span>
+                      <span className={`vybe-provider-status status-${(offering.draftVersion ? "draft" : offering.status).toLowerCase().replaceAll("_", "-")}`}>{offeringStatus(offering)}</span>
+                    </div>
+                    <h4>{offeringTitle(offering)}</h4>
+                    <p>{offeringLocation(offering)}</p>
+                    <div className="vybe-provider-offering-meta">
+                      {offering.publishedVersion && <span>Published v{offering.publishedVersion.version}</span>}
+                      {offering.draftVersion && <span>Draft v{offering.draftVersion.version}</span>}
+                      <span>Updated {formatDate(offering.updatedAt)}</span>
+                    </div>
+                    {offering.draftVersion && <div className="vybe-provider-offering-actions"><button className="button-secondary" type="button" onClick={() => editOfferingDraft(offering)}>Edit draft</button></div>}
+                    {offering.draftVersion && accessToken && (
+                      <VybeOfferingReadinessControls
+                        accessToken={accessToken}
+                        organizationId={organizationId}
+                        offeringId={offering.id}
+                        categoryActive={Boolean(categoryActivations.data?.some((item) => item.category === offering.category && item.isActive))}
+                        publishing={publishOfferingMutation.isPending}
+                        publishError={publishOfferingMutation.isError ? errorMessage(publishOfferingMutation.error) : ""}
+                        onPublish={(offeringId) => { publishOfferingMutation.reset(); publishOfferingMutation.mutate(offeringId); }}
+                      />
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
         )}
         {offerings.isSuccess && approvals.isSuccess && approvals.data.filter((item) => item.effectiveStatus === "ACTIVE").length > 0 && (
           <div className="vybe-provider-create-actions">
