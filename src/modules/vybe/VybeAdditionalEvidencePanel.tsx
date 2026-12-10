@@ -22,11 +22,13 @@ export function VybeAdditionalEvidencePanel({
   const queryClient = useQueryClient();
   const [evidence, setEvidence] = useState<UploadedProviderEvidence[]>([]);
   const [notice, setNotice] = useState("");
+  const [uploadSession, setUploadSession] = useState(0);
   const mutation = useMutation({
     mutationFn: (items: VybeProviderEvidenceInput[]) =>
       submitAdditionalVybeProviderEvidence(accessToken, applicationId, items),
     onSuccess: async () => {
       setEvidence([]);
+      setUploadSession((current) => current + 1);
       setNotice("Additional evidence was submitted for review.");
       await queryClient.invalidateQueries({
         queryKey: ["vybe-provider-applications", organizationId]
@@ -44,6 +46,7 @@ export function VybeAdditionalEvidencePanel({
     <form className="vybe-provider-additional-evidence" onSubmit={submit}>
       <p className="vybe-provider-inline-note">The review team requested more information. Upload the requested documents below.</p>
       <VybeProviderEvidenceUpload
+        key={uploadSession}
         accessToken={accessToken}
         organizationId={organizationId}
         onChange={setEvidence}
