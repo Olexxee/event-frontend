@@ -207,18 +207,6 @@ export async function submitVybeProviderApplications(
   );
   return response.data;
 }
-export async function submitVybeProviderApplication(
-  accessToken: string,
-  input: VybeProviderApplicationInput,
-) {
-  const response = await apiRequest<
-    ApiEnvelope<{ application: VybeProviderApplicationCreated }>
-  >(
-    "/vybe/provider-applications",
-    { method: "POST", accessToken, body: input },
-  );
-  return response.data.application;
-}
 
 export type VybeOfferingDraftContent = {
   title: string;
