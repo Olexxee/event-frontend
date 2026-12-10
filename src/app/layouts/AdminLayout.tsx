@@ -24,6 +24,7 @@ export function AdminLayout() {
           <NavLink to="/admin" end>
             Overview
           </NavLink>
+          {user.permissions.includes("platform:organizers:review") || user.permissions.includes("platform:vybe:providers:review") ? <NavLink to="/admin/reviews">Application reviews</NavLink> : null}
         </nav>
         <main className="admin-main" id="admin-main-content">
           <Outlet />
