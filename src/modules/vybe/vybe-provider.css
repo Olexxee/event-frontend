@@ -131,3 +131,41 @@
     grid-column: auto;
   }
 }
+
+
+.vybe-provider-offering-editor {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.vybe-provider-offering-editor .vybe-provider-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+.vybe-provider-offering-editor .vybe-provider-field-wide {
+  grid-column: 1 / -1;
+}
+.vybe-provider-offering-actions,
+.vybe-provider-create-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .75rem;
+}
+.vybe-provider-offering-actions button,
+.vybe-provider-create-actions button {
+  min-height: 40px;
+}
+@media (max-width: 680px) {
+  .vybe-provider-offering-editor .vybe-provider-form-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vybe-provider-offering-editor .vybe-provider-field-wide {
+    grid-column: auto;
+  }
+}
