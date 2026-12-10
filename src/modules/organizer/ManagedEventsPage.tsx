@@ -150,8 +150,8 @@ function ManagedEventsTable({
                 <td>{place}</td>
                 <td>
                   <div className="managed-events-table-actions">
-                    <Link to={`/organizer/${event.organizationId}/events/${event.id}/edit`}>View / edit</Link>
-                    {event.status === "DRAFT" && !confirmingEventId && <button type="button" onClick={() => setConfirmingEventId(event.id)}>Publish</button>}
+                    <Link to={`/organizer/${event.organizationId}/events/${event.id}/${event.status === "DRAFT" ? "edit" : "preview"}`}>{event.status === "DRAFT" ? "Edit draft" : "View event"}</Link>
+                    {event.status === "DRAFT" && confirmingEventId !== event.id && <button type="button" onClick={() => setConfirmingEventId(event.id)}>Publish</button>}
                     {event.status === "DRAFT" && confirmingEventId === event.id && (
                       <div className="managed-events-table-confirm" role="group" aria-label={`Confirm publishing ${event.title}`}>
                         <button type="button" onClick={() => onPublish(event.id)} disabled={publishing}>{publishing ? "Publishing…" : "Confirm"}</button>
