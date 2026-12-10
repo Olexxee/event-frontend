@@ -16,7 +16,7 @@ export type PublicEvent = {
   mediaAttachments: MediaAttachment[];
 };
 export type PublicEventDetails = PublicEvent & { description: string; schedules: { startsAt: string; endsAt: string; label: string | null }[] };
-export type EventFilters = { search?: string; city?: string; category?: string; cursor?: string; limit?: number };
+export type EventFilters = { search?: string; city?: string; state?: string; category?: string; cursor?: string; limit?: number };
 export type EventPage = { items: PublicEvent[]; nextCursor: string | null };
 export async function getEventCategories() {
   const response = await apiRequest<ApiEnvelope<{ categories: EventCategory[] }>>("/event-categories");
@@ -26,6 +26,7 @@ export async function discoverEvents(filters: EventFilters) {
   const params = new URLSearchParams();
   if (filters.search) params.set("search", filters.search);
   if (filters.city) params.set("city", filters.city);
+  if (filters.state) params.set("state", filters.state);
   if (filters.category) params.set("category", filters.category);
   if (filters.cursor) params.set("cursor", filters.cursor);
   params.set("limit", String(filters.limit ?? 20));
