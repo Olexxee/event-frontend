@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../providers/AuthProvider";
 
 export function OrganizerLayout() {
   const location = useLocation();
+  const auth = useAuth();
+  const accountLabel = auth.status === "authenticated" ? auth.user.profile?.displayName || "Account" : "Account";
   const [navigationOpen, setNavigationOpen] = useState(false);
 
   useEffect(() => {
@@ -18,7 +21,7 @@ export function OrganizerLayout() {
           <span>events<span className="wordmark-period">.</span></span>
         </NavLink>
         <span className="workspace-label">ORGANIZER WORKSPACE</span>
-        <NavLink className="organizer-back-link" to="/events"><span aria-hidden="true">←</span> Back to platform</NavLink>
+        <div className="organizer-header-actions"><NavLink className="organizer-account-link" to="/account" aria-label="Open account settings">{accountLabel}<span>Account & settings</span></NavLink><NavLink className="organizer-back-link" to="/events"><span aria-hidden="true">←</span> Back to platform</NavLink></div>
         <button className="organizer-navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls="organizer-workspace-navigation" onClick={() => setNavigationOpen((open) => !open)}>
           <span aria-hidden="true">☰</span><span className="sr-only">Toggle organizer navigation</span>
         </button>
