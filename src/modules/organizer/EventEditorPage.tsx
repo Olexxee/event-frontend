@@ -3,8 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
-import { managedEventsPickerKey } from "./organizer.api";
-import { getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
+import { managedEventsPickerKey, getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
 import { getSupportedTimeZones, isValidTimeZone, isoToLocalDateTime, localDateTimeToIso } from "./event-time.mjs";
 import { EventMediaManager } from "./EventMediaManager";
 
