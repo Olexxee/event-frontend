@@ -486,7 +486,7 @@ export function VybeProviderWorkspacePage() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: (input: VybeProviderApplicationInput) => {
+    mutationFn: (input: VybeProviderApplicationsInput) => {
       if (!accessToken) throw new Error("Sign in to submit a provider application.");
       return submitVybeProviderApplications(accessToken, input);
     },
