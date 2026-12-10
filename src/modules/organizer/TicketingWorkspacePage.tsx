@@ -867,7 +867,7 @@ function TicketHoldsPanel({
             <caption className="sr-only">Temporary inventory holds for {event.title}</caption>
             <thead><tr><th scope="col">Hold ID</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Expires</th><th scope="col">Reserved lines</th></tr></thead>
             <tbody>{filteredItems.map((hold) => <tr key={hold.id}>
-              <td><strong>{hold.id.slice(0, 8).toUpperCase()}</strong></td>
+              <td><strong className="ticketing-hold-full-id">{hold.id}</strong></td>
               <td><span className={`ticketing-status status-${hold.status.toLowerCase()}`}>{statusLabel(hold.status)}</span></td>
               <td>{eventDate(hold.createdAt, event.timezone)}</td>
               <td>{eventDate(hold.expiresAt, event.timezone)}</td>
@@ -904,10 +904,6 @@ export function TicketingWorkspacePage() {
   const [notice, setNotice] = useState("");
   const [ticketSearch, setTicketSearch] = useState("");
   const [ticketStatus, setTicketStatus] = useState<TicketTypeStatus | "ALL">("ALL");
-  const { view: ticketTypeView, setView: setTicketTypeView } = useCollectionViewPreference({
-    scope: `organizer:${organization.id}:ticketing:${activeEventId || "none"}:ticket-types`,
-    defaultView: "grid",
-  });
 
   const events = useQuery({
     queryKey: ["managed-events", userId, organization.id],
@@ -923,6 +919,10 @@ export function TicketingWorkspacePage() {
     selectedEventId || events.data?.[0]?.id || "";
   const selectedEvent =
     events.data?.find((event) => event.id === activeEventId) ?? null;
+  const { view: ticketTypeView, setView: setTicketTypeView } = useCollectionViewPreference({
+    scope: `organizer:${organization.id}:ticketing:${activeEventId || "none"}:ticket-types`,
+    defaultView: "grid",
+  });
 
   const ticketTypes = useQuery({
     queryKey: ticketTypesKey(userId, organization.id, activeEventId),
