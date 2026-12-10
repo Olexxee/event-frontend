@@ -87,7 +87,7 @@ export function OrganizationWorkspaceLayout() {
           <NavLink to={`/organizer/${organization.id}/events/new`} className={({ isActive }) => isActive ? "organization-nav-link organization-create-link is-active" : "organization-nav-link organization-create-link"}>＋ Create event</NavLink>
         </nav>
       </div>
-      <Outlet context={{ organization }} />
+      <div className="organization-workspace-content"><Outlet context={{ organization }} /></div>
     </section>
   );
 }
