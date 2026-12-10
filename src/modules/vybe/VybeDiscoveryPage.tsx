@@ -125,6 +125,15 @@ export function VybeDiscoveryPage() {
         </div>
       </header>
 
+      <section className="vybe-provider-invite" aria-labelledby="vybe-provider-invite-title">
+        <div className="vybe-provider-invite-copy">
+          <p className="eyebrow">FOR EXPERIENCES WORTH SHARING</p>
+          <h2 id="vybe-provider-invite-title">Have something to offer?</h2>
+          <p>Bring your stay, dining, drinks or other experience to Vybe. Provider applications are submitted through an organization by an owner or admin.</p>
+        </div>
+        <Link className="vybe-provider-invite-link" to="/organizer">Open organizer workspace <span aria-hidden="true">↗</span></Link>
+      </section>
+
       <form key={params.toString()} className="vybe-filter-panel" onSubmit={applyLocation}>
         <label>
           City
