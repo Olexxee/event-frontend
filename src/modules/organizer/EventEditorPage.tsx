@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
+import { ApiRequestDiagnostics } from "../../shared/api/ApiRequestDiagnostics";
 import { managedEventsPickerKey, getManagedEvent, getEventCategories, createEventDraft, updateEventDraft, type EventDraftInput, type ManagedEvent } from "./organizer.api";
 import { getSupportedTimeZones, isValidTimeZone, isoToLocalDateTime, localDateTimeToIso } from "./event-time.mjs";
 import { EventMediaManager } from "./EventMediaManager";
@@ -253,7 +254,7 @@ export function EventEditorPage({ mode }: { mode: EditorMode }) {
   }
 
   if (mode === "edit" && existingEvent.isPending) return <p className="state-message">Loading event draft…</p>;
-  if (mode === "edit" && existingEvent.isError) return <section className="state-panel"><h1>Event draft could not be loaded</h1><p>{errorMessage(existingEvent.error)}</p><button type="button" onClick={() => void existingEvent.refetch()}>Try again</button></section>;
+  if (mode === "edit" && existingEvent.isError) return <section className="state-panel"><h1>Event draft could not be loaded</h1><p>{errorMessage(existingEvent.error)}</p><ApiRequestDiagnostics error={existingEvent.error} /><button type="button" onClick={() => void existingEvent.refetch()}>Try again</button></section>;
   if (mode === "edit" && existingEvent.data && existingEvent.data.organizationId !== organizationId) return <section className="state-panel"><h1>Event not found in this organization</h1><p>This event does not belong to the active organization.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
   if (mode === "edit" && existingEvent.data && existingEvent.data.status !== "DRAFT") return <section className="state-panel"><h1>This event can no longer be edited</h1><p>Only draft events can be changed in the current backend workflow.</p><Link to={`/organizer/${organizationId}`}>Back to events</Link></section>;
 
