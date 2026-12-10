@@ -98,3 +98,30 @@
   .vybe-accommodation-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .vybe-accommodation-field:last-child { grid-column: 1 / -1; }
 }
+
+
+.vybe-provider-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin: 22px 0 30px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid rgba(167, 139, 250, .3);
+  border-radius: 18px;
+  background: radial-gradient(circle at 95% 10%, rgba(139, 92, 246, .16), transparent 42%), var(--surface);
+}
+.vybe-provider-invite-copy { min-width: 0; }
+.vybe-provider-invite-copy .eyebrow { margin: 0 0 8px; }
+.vybe-provider-invite-copy h2 { margin: 0; color: var(--text-primary); font-size: clamp(1.2rem, 2.4vw, 1.65rem); letter-spacing: -.04em; }
+.vybe-provider-invite-copy p:last-child { max-width: 680px; margin: 9px 0 0; color: var(--text-secondary); font-size: .8rem; line-height: 1.65; }
+.vybe-provider-invite-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 1px solid rgba(196, 181, 253, .34); border-radius: 10px; background: #a78bfa; color: #171322; font-size: .76rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.vybe-provider-invite-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.vybe-provider-invite-link:hover { filter: brightness(1.06); }
+@media (max-width: 640px) {
+  .vybe-provider-invite { grid-template-columns: minmax(0,1fr); align-items: stretch; gap: 14px; }
+  .vybe-provider-invite-link { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vybe-provider-invite-link { transition: none; }
+}
