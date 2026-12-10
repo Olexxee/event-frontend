@@ -42,7 +42,8 @@ export function OrganizationWorkspaceLayout() {
   }
 
   const links = [
-    { to: `/organizer/${organization.id}`, label: "Events", end: true },
+    { to: `/organizer/${organization.id}`, label: "Overview", end: true },
+    { to: `/organizer/${organization.id}/events`, label: "Events" },
     { to: `/organizer/${organization.id}/vybe`, label: "Vybe" },
     { to: `/organizer/${organization.id}/access`, label: "Guests & access" },
     { to: `/organizer/${organization.id}/ticketing`, label: "Ticketing" },
