@@ -128,12 +128,23 @@ export type ManagedEvent = {
   updatedAt: string;
 };
 
-export async function getManagedEvents(accessToken: string, organizationId: string) {
-  const response = await apiRequest<ApiEnvelope<{ events: ManagedEvent[] }>>(
-    `/organizations/${encodeURIComponent(organizationId)}/events`,
+export type ManagedEventsPage = {
+  events: ManagedEvent[];
+  nextCursor: string | null;
+};
+
+export async function getManagedEvents(
+  accessToken: string,
+  organizationId: string,
+  cursor?: string,
+): Promise<ManagedEventsPage> {
+  const query = new URLSearchParams({ limit: "50" });
+  if (cursor) query.set("cursor", cursor);
+  const response = await apiRequest<ApiEnvelope<ManagedEventsPage>>(
+    `/organizations/${encodeURIComponent(organizationId)}/events?${query.toString()}`,
     { accessToken },
   );
-  return response.data.events;
+  return response.data;
 }
 
 export async function getManagedEvent(accessToken: string, eventId: string) {
