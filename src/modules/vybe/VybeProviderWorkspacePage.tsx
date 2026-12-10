@@ -129,6 +129,13 @@ function VybeApplicationForm({
       if (current.length <= 1) return current;
       return current.filter((item) => item !== category);
     });
+    if (!checked) {
+      setEvidenceByCategory((current) => {
+        const next = { ...current };
+        delete next[category];
+        return next;
+      });
+    }
   }
 
   function updateService(category: VybeCategory, field: "serviceDescription" | "supplyAuthorityStatement", value: string) {
