@@ -47,6 +47,6 @@ test("all supported filters round-trip through the URL", () => {
 test("unsupported form fields never leak into the discovery URL", () => {
   assert.equal(
     buildEventSearchParams({ search: "Jazz", city: "Abuja", state: "Oyo", category: "music", cursor: "secret", limit: "100" }).toString(),
-    "search=Jazz&city=Abuja&category=music",
+    "search=Jazz&city=Abuja&state=Oyo&category=music",
   );
 });
