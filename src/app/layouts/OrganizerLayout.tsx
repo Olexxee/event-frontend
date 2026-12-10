@@ -1,6 +1,14 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 export function OrganizerLayout() {
+  const location = useLocation();
+  const [navigationOpen, setNavigationOpen] = useState(false);
+
+  useEffect(() => {
+    setNavigationOpen(false);
+  }, [location.pathname]);
+
   return (
     <div className="organizer-frame">
       <a className="skip-link" href="#organizer-main">Skip to content</a>
@@ -11,9 +19,13 @@ export function OrganizerLayout() {
         </NavLink>
         <span className="workspace-label">ORGANIZER WORKSPACE</span>
         <NavLink className="organizer-back-link" to="/events"><span aria-hidden="true">←</span> Back to platform</NavLink>
+        <button className="organizer-navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls="organizer-workspace-navigation" onClick={() => setNavigationOpen((open) => !open)}>
+          <span aria-hidden="true">☰</span><span className="sr-only">Toggle organizer navigation</span>
+        </button>
       </header>
       <div className="organizer-body">
-        <aside className="organizer-sidebar" aria-label="Organizer navigation">
+        {navigationOpen && <button className="organizer-navigation-backdrop" type="button" aria-label="Close organizer navigation" onClick={() => setNavigationOpen(false)} />}
+        <aside id="organizer-workspace-navigation" className={navigationOpen ? "organizer-sidebar is-open" : "organizer-sidebar"} aria-label="Organizer navigation">
           <p className="organizer-sidebar-label">YOUR WORKSPACE</p>
           <NavLink end to="/organizer" className={({ isActive }) => isActive ? "organizer-nav-link is-active" : "organizer-nav-link"}>
             <span aria-hidden="true">▦</span> Organizations
@@ -22,7 +34,7 @@ export function OrganizerLayout() {
             <span aria-hidden="true">↗</span> Applications
           </NavLink>
           <div className="organizer-sidebar-note">
-            <span>✳</span>
+            <span aria-hidden="true">✳</span>
             <p>Good things happen when people bring people together.</p>
           </div>
         </aside>
