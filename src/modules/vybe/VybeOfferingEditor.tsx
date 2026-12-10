@@ -25,9 +25,6 @@ type Location = { city: string; state: string; country: string; address?: string
 function text(value: unknown, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
-function numberText(value: unknown, fallback: string) {
-  return typeof value === "number" ? String(value) : fallback;
-}
 function toMinorUnits(value: string) {
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(value)) return null;
   const [whole, fraction = ""] = value.split(".");
