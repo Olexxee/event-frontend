@@ -10,6 +10,8 @@ export type AuthUser = {
   status: "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
   emailVerifiedAt: string | null;
   profile: { displayName: string | null } | null;
+  platformRoles: string[];
+  permissions: string[];
 };
 type AuthState =
   | { status: "loading"; user: null; accessToken: null }
