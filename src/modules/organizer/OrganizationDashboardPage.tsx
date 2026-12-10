@@ -194,7 +194,7 @@ export function OrganizationDashboardPage() {
                   <span className="dashboard-attention-kicker">EVENTS</span>
                   <strong>{data.events.draft} draft event{data.events.draft === 1 ? "" : "s"}</strong>
                   <p>Review event details and complete the publish readiness checks.</p>
-                  <Link to={`/organizer/${organizationId}/events?status=DRAFT`}>Review drafts ↗</Link>
+                  <Link to={`/organizer/${organizationId}/events`}>Review drafts ↗</Link>
                 </article>
               )}
               {providerApplications.isSuccess && pendingProviderApplications.length > 0 && (
