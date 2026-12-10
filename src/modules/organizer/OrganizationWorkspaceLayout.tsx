@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { getMyOrganizations } from "./organizer.api";
@@ -7,9 +8,15 @@ import { getMyOrganizations } from "./organizer.api";
 export function OrganizationWorkspaceLayout() {
   const { organizationId = "" } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [navigationOpen, setNavigationOpen] = useState(false);
   const auth = useAuth();
   const accessToken = auth.status === "authenticated" ? auth.accessToken : null;
   const userId = auth.status === "authenticated" ? auth.user.id : "";
+
+  useEffect(() => {
+    setNavigationOpen(false);
+  }, [location.pathname]);
 
   const organizations = useQuery({
     queryKey: ["my-organizations", userId],
@@ -47,8 +54,7 @@ export function OrganizationWorkspaceLayout() {
     { to: `/organizer/${organization.id}/vybe`, label: "Vybe" },
     { to: `/organizer/${organization.id}/access`, label: "Guests & access" },
     { to: `/organizer/${organization.id}/ticketing`, label: "Ticketing" },
-    { to: `/organizer/${organization.id}/operations`, label: "Event operations" },
-    { to: `/organizer/${organization.id}/settings`, label: "Organization settings" },
+    { to: `/organizer/${organization.id}/settings`, label: "Settings" },
   ];
 
   return (
@@ -65,14 +71,22 @@ export function OrganizationWorkspaceLayout() {
           </select>
         </label>
       </header>
-      <nav className="organization-subnav" aria-label="Organization workspace navigation">
-        {links.map((item) => (
-          <NavLink key={item.to} end={item.end} to={item.to} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>
-            {item.label}
-          </NavLink>
-        ))}
-        <NavLink to={`/organizer/${organization.id}/events/new`} className={({ isActive }) => isActive ? "organization-nav-link organization-create-link is-active" : "organization-nav-link organization-create-link"}>＋ Create event</NavLink>
-      </nav>
+      <div className="organization-navigation-shell">
+        <button className="organization-navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls="organization-workspace-navigation" onClick={() => setNavigationOpen((open) => !open)}>
+          <span aria-hidden="true">☰</span> Organization menu
+        </button>
+        {navigationOpen && <button className="organization-navigation-backdrop" type="button" aria-label="Close organization navigation" onClick={() => setNavigationOpen(false)} />}
+        <nav id="organization-workspace-navigation" className={navigationOpen ? "organization-subnav is-open" : "organization-subnav"} aria-label="Organization workspace navigation">
+          <p className="organization-navigation-label">ORGANIZATION</p>
+          {links.map((item) => (
+            <NavLink key={item.to} end={item.end} to={item.to} className={({ isActive }) => isActive ? "organization-nav-link is-active" : "organization-nav-link"}>
+              {item.label}
+            </NavLink>
+          ))}
+          <span className="organization-nav-unavailable" aria-disabled="true">Event operations <small>Not available yet</small></span>
+          <NavLink to={`/organizer/${organization.id}/events/new`} className={({ isActive }) => isActive ? "organization-nav-link organization-create-link is-active" : "organization-nav-link organization-create-link"}>＋ Create event</NavLink>
+        </nav>
+      </div>
       <Outlet context={{ organization }} />
     </section>
   );
