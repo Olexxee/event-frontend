@@ -439,7 +439,7 @@ export function VybeProviderWorkspacePage() {
                     </div>
                   )}
 
-                  {categoryState.state === "NEEDS_INFORMATION" && application && accessToken && (
+                  {categoryState.state === "NEEDS_INFORMATION" && application && accessToken && auth.status === "authenticated" && application.applicantUserId === auth.user.id && (
                     <VybeAdditionalEvidencePanel
                       accessToken={accessToken}
                       organizationId={organizationId}
