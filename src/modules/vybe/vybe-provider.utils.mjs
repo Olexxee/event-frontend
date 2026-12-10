@@ -56,3 +56,18 @@ export function getVybeCategoryWorkspaceState(category, applications = [], appro
     canApply: !hasOpenApplication && !hasRestrictedApproval && state !== "APPROVAL_MISSING",
   };
 }
+
+const READINESS_BLOCKER_LABELS = {
+  ACTIVE_QUANTITY_POOL_REQUIRED: "Add an active inventory quantity pool.",
+  QUANTITY_POOL_HAS_NO_AVAILABLE_UNITS: "The quantity pool has no units remaining.",
+  ACTIVE_ROOM_CATEGORY_AND_PROPERTY_REQUIRED: "Activate the property and its room category.",
+  FUTURE_ROOM_NIGHT_CAPACITY_REQUIRED: "Allocate at least one available future room night.",
+  ACTIVE_VARIANT_WITH_AVAILABLE_STOCK_REQUIRED: "Add an active product variant with available stock.",
+  FUTURE_SERVICE_CAPACITY_OR_PREPARED_QUANTITY_REQUIRED: "Add future service capacity or available prepared quantities.",
+  FUTURE_RESOURCE_OR_CAPACITY_REQUIRED: "Add an available future resource or capacity slot.",
+  FUTURE_CAPACITY_OR_QUANTITY_POOL_REQUIRED: "Add future capacity or an available quantity pool.",
+};
+
+export function getVybeReadinessBlockerLabel(code) {
+  return READINESS_BLOCKER_LABELS[code] ?? "Resolve the supply requirement and check readiness again.";
+}

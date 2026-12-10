@@ -26,3 +26,5 @@ export function getVybeCategoryWorkspaceState(
   applications?: VybeProviderApplication[],
   approvals?: VybeProviderApproval[]
 ): VybeCategoryWorkspaceState;
+
+export function getVybeReadinessBlockerLabel(code: string): string;

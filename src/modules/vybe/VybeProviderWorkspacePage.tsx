@@ -11,13 +11,17 @@ import {
   createVybeOfferingDraft,
   updateVybeOfferingDraft,
   publishVybeOffering,
+  getManagedVybeOfferingReadiness,
   type VybeOfferingDraftContent,
   getOrganizationVybeProviderApplications,
   getOrganizationVybeProviderApprovals,
   submitVybeProviderApplication,
   type VybeProviderApplicationInput,
 } from "./vybe-provider.api";
-import { getVybeCategoryWorkspaceState } from "./vybe-provider.utils.mjs";
+import {
+  getVybeCategoryWorkspaceState,
+  getVybeReadinessBlockerLabel,
+} from "./vybe-provider.utils.mjs";
 import { VybeProviderEvidenceUpload, type UploadedProviderEvidence } from "./VybeProviderEvidenceUpload";
 import { VybeAdditionalEvidencePanel } from "./VybeAdditionalEvidencePanel";
 import { VybeOfferingEditor } from "./VybeOfferingEditor";
@@ -252,6 +256,102 @@ function VybeApplicationForm({
   );
 }
 
+
+function VybeOfferingReadinessControls({
+  accessToken,
+  organizationId,
+  offeringId,
+  categoryActive,
+  publishing,
+  onPublish,
+}: {
+  accessToken: string;
+  organizationId: string;
+  offeringId: string;
+  categoryActive: boolean;
+  publishing: boolean;
+  onPublish: (offeringId: string) => void;
+}) {
+  const readiness = useQuery({
+    queryKey: ["vybe-offering-readiness", organizationId, offeringId],
+    queryFn: () => getManagedVybeOfferingReadiness(accessToken, organizationId, offeringId),
+    enabled: false,
+    staleTime: 15_000,
+  });
+
+  return (
+    <div className="vybe-provider-readiness">
+      <div className="vybe-provider-readiness-heading">
+        <strong>Supply readiness</strong>
+        <button
+          className="button-secondary"
+          type="button"
+          onClick={() => void readiness.refetch()}
+          disabled={readiness.isFetching}
+        >
+          {readiness.isFetching
+            ? "Checking…"
+            : readiness.data
+              ? "Refresh check"
+              : "Check readiness"}
+        </button>
+      </div>
+      {!readiness.data && !readiness.isError && (
+        <p className="vybe-provider-inline-note">
+          Check current inventory and service capacity before publishing.
+        </p>
+      )}
+      {readiness.isError && (
+        <p className="auth-error" role="alert">
+          {errorMessage(readiness.error)}
+        </p>
+      )}
+      {readiness.data && (
+        <div
+          className={`vybe-provider-readiness-result ${readiness.data.ready ? "is-ready" : "is-blocked"}`}
+          role="status"
+          aria-live="polite"
+        >
+          <strong>{readiness.data.ready ? "Supply requirements met" : "Not ready to publish"}</strong>
+          {readiness.data.blockers.length > 0 && (
+            <ul>
+              {readiness.data.blockers.map((blocker) => (
+                <li key={blocker}>{getVybeReadinessBlockerLabel(blocker)}</li>
+              ))}
+            </ul>
+          )}
+          <small>Last checked {formatDate(readiness.data.checkedAt)}</small>
+        </div>
+      )}
+      {!categoryActive && (
+        <p className="vybe-provider-inline-note">
+          Publishing is also locked until the platform activates this category.
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={!categoryActive || !readiness.data?.ready || publishing}
+        title={
+          !categoryActive
+            ? "This category has not passed platform launch gates."
+            : !readiness.data?.ready
+              ? "Check readiness and resolve all supply blockers before publishing."
+              : "Publish after a fresh backend readiness check."
+        }
+        onClick={() => {
+          if (window.confirm("Publish this offering version? The backend will recheck supply before publishing."))
+            onPublish(offeringId);
+        }}
+      >
+        {publishing ? "Publishing…" : "Publish"}
+      </button>
+      <p className="vybe-provider-inline-note">
+        A successful publish does not confirm a customer booking or payment. The backend rechecks supply during publication.
+      </p>
+    </div>
+  );
+}
+
 export function VybeProviderWorkspacePage() {
   const { organization } = useOutletContext<{ organization: Organization }>();
   const auth = useAuth();
@@ -356,9 +456,17 @@ export function VybeProviderWorkspacePage() {
       if (!accessToken) throw new Error("Sign in to publish an offering.");
       return publishVybeOffering(accessToken, offeringId);
     },
-    onSuccess: async () => {
-      setNotice("Offering published. Inventory readiness and customer booking remain separate.");
-      await queryClient.invalidateQueries({ queryKey: offeringsKey(organizationId) });
+    onSuccess: async (_result, offeringId) => {
+      setNotice("Offering published. Publishing does not confirm a customer booking or payment.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: offeringsKey(organizationId) }),
+        queryClient.invalidateQueries({ queryKey: ["vybe-offering-readiness", organizationId, offeringId] }),
+      ]);
+    },
+    onError: async (_error, offeringId) => {
+      await queryClient.invalidateQueries({
+        queryKey: ["vybe-offering-readiness", organizationId, offeringId],
+      });
     },
   });
 
@@ -595,14 +703,17 @@ export function VybeProviderWorkspacePage() {
                       setNotice("");
                       setOfferingEditor({ category: offering.category, offeringId: offering.id, content: offering.draftVersion?.content as unknown as VybeOfferingDraftContent });
                     }}>Edit draft</button>}
-                    {offering.draftVersion && <button type="button"
-                      disabled={!categoryActivations.data?.some((item) => item.category === offering.category && item.isActive) || publishOfferingMutation.isPending}
-                      title={!categoryActivations.data?.some((item) => item.category === offering.category && item.isActive) ? "This category has not passed platform launch gates." : "Publish the current draft"}
-                      onClick={() => {
-                        if (window.confirm("Publish this offering version? It will become visible to customers if all backend checks pass.")) publishOfferingMutation.mutate(offering.id);
-                      }}>Publish</button>}
                   </div>
-                  {!categoryActivations.isPending && !categoryActivations.data?.some((item) => item.category === offering.category && item.isActive) && offering.draftVersion && <p className="vybe-provider-inline-note">Publishing is locked until this category passes platform launch gates.</p>}
+                  {offering.draftVersion && accessToken && (
+                    <VybeOfferingReadinessControls
+                      accessToken={accessToken}
+                      organizationId={organizationId}
+                      offeringId={offering.id}
+                      categoryActive={Boolean(categoryActivations.data?.some((item) => item.category === offering.category && item.isActive))}
+                      publishing={publishOfferingMutation.isPending}
+                      onPublish={(offeringId) => publishOfferingMutation.mutate(offeringId)}
+                    />
+                  )}
                 </article>
               );
             })}

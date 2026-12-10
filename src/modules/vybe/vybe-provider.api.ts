@@ -277,3 +277,25 @@ export async function getManagedVybeOffering(
     { accessToken },
   );
 }
+
+export type VybeOfferingSupplyReadiness = {
+  offeringId: string;
+  category: VybeCategory;
+  ready: boolean;
+  blockers: string[];
+  checkedAt: string;
+};
+
+export async function getManagedVybeOfferingReadiness(
+  accessToken: string,
+  organizationId: string,
+  offeringId: string,
+) {
+  const response = await apiRequest<
+    ApiEnvelope<{ readiness: VybeOfferingSupplyReadiness }>
+  >(
+    `/organizations/${encodeURIComponent(organizationId)}/vybe/offerings/${encodeURIComponent(offeringId)}/readiness`,
+    { accessToken },
+  );
+  return response.data.readiness;
+}
