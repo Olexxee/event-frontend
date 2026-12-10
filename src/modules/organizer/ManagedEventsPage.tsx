@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
-import { getManagedEvents, publishManagedEvent, type ManagedEvent, type Organization } from "./organizer.api";
+import { getManagedEventsPage, publishManagedEvent, type ManagedEvent, type Organization } from "./organizer.api";
 import { getManagedEventCoverUrl } from "./managed-event-presentation.mjs";
 
 function errorMessage(error: unknown) {
@@ -107,7 +107,7 @@ export function ManagedEventsPage() {
     queryKey: ["managed-events", userId, organizationId],
     queryFn: ({ pageParam }) => {
       if (!accessToken) throw new Error("Sign in to view managed events.");
-      return getManagedEvents(accessToken, organizationId, pageParam ?? undefined);
+      return getManagedEventsPage(accessToken, organizationId, pageParam ?? undefined);
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
