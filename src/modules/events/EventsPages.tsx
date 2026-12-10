@@ -84,6 +84,7 @@ export function EventDiscoveryPage() {
     setParams(buildEventSearchParams({
       search: String(form.get("search") ?? ""),
       city: String(form.get("city") ?? ""),
+      state: String(form.get("state") ?? ""),
       category: String(form.get("category") ?? ""),
     }));
   }
@@ -91,7 +92,7 @@ export function EventDiscoveryPage() {
   const items = Array.from(
     new Map((events.data?.pages.flatMap((page) => page.items) ?? []).map((item) => [item.id, item])).values(),
   );
-  const hasFilters = Boolean(filters.search || filters.city || filters.category);
+  const hasFilters = Boolean(filters.search || filters.city || filters.state || filters.category);
 
   return (
     <section className="discovery-page events-discovery-page">
@@ -117,6 +118,10 @@ export function EventDiscoveryPage() {
         <label>
           <span>City</span>
           <input name="city" defaultValue={filters.city ?? ""} placeholder="Enter a city" autoComplete="address-level2" />
+        </label>
+        <label>
+          <span>State / region</span>
+          <input name="state" defaultValue={filters.state ?? ""} placeholder="Enter a state or region" autoComplete="address-level1" />
         </label>
         <label>
           <span>Category</span>
