@@ -1,11 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, type FormEvent } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import { CollectionToolbar } from "../../shared/collections/CollectionToolbar";
 import { useCollectionViewPreference } from "../../shared/collections/useCollectionViewPreference";
-import { getManagedEvents, type Organization } from "./organizer.api";
+import { getManagedEventsPage, managedEventsPickerKey, type Organization } from "./organizer.api";
 import {
   decideAccessRequest, getAccessGrants, getAccessInvitations, getAccessRequests,
   issueAccessInvitation, resendAccessInvitation, revokeAccessGrant, revokeAccessInvitation,
@@ -45,15 +45,18 @@ export function GuestAccessPage() {
   const [actionTarget, setActionTarget] = useState<{ id: string; kind: "request" | "invitation" | "grant"; decision?: "APPROVED" | "REJECTED" } | null>(null);
   const [reason, setReason] = useState("");
 
-  const events = useQuery({
-    queryKey: ["managed-events", userId, organization.id],
-    queryFn: () => {
+  const events = useInfiniteQuery({
+    queryKey: managedEventsPickerKey(userId, organization.id),
+    queryFn: ({ pageParam }) => {
       if (!accessToken) throw new Error("Sign in to manage guest access.");
-      return getManagedEvents(accessToken, organization.id);
+      return getManagedEventsPage(accessToken, organization.id, pageParam ?? undefined);
     },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: Boolean(accessToken),
   });
-  const eventOptions = (events.data ?? []).filter((event) => ["PUBLISHED", "SALES_PAUSED", "ONGOING"].includes(event.status));
+  const managedEvents = events.data?.pages.flatMap((page) => page.events) ?? [];
+  const eventOptions = managedEvents.filter((event) => ["PUBLISHED", "SALES_PAUSED", "ONGOING"].includes(event.status));
   const selectedEvent = eventOptions.find((event) => event.id === eventId) ?? null;
 
   const requests = useQuery({
@@ -178,7 +181,8 @@ export function GuestAccessPage() {
               <option value="">Choose an event…</option>
               {eventOptions.map((event) => <option key={event.id} value={event.id}>{event.title} · {statusLabel(event.status)}</option>)}
             </select>
-            <span>{eventOptions.length} live or scheduled event{eventOptions.length === 1 ? "" : "s"}</span>
+            <span>{eventOptions.length} live or scheduled events loaded</span>
+            {events.hasNextPage && <button className="button-secondary" type="button" onClick={() => void events.fetchNextPage()} disabled={events.isFetchingNextPage}>{events.isFetchingNextPage ? "Loading…" : "Load older events"}</button>}
           </div>
 
           {selectedEvent && (

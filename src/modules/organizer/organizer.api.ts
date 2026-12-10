@@ -3,6 +3,9 @@ import { apiRequest } from "../../shared/api/api-client";
 
 type ApiEnvelope<T> = { success: true; data: T };
 
+export const managedEventsPickerKey = (userId: string, organizationId: string) =>
+  ["managed-events-picker", userId, organizationId] as const;
+
 export type OrganizationRole = "OWNER" | "ADMIN" | "MEMBER";
 export type CreatedOrganization = { id: string; name: string; slug: string; status: string; createdAt: string };
 
