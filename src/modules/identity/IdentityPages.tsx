@@ -129,20 +129,32 @@ type ActionEnvelope = { success: true; data: { accepted?: boolean; verified?: bo
 export function VerifyEmailPage() {
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
+  const { status: authStatus, refreshCurrentUser } = useAuth();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   async function verify() {
     setStatus("loading");
     try {
       await apiRequest<ActionEnvelope>("/auth/verify-email", { method: "POST", body: { token } });
-      setStatus("success");
-      setMessage("Your email address is verified. You can now continue to your account.");
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof ApiError ? error.message : "This link is invalid or has expired.");
+      return;
+    }
+
+    setStatus("success");
+    if (authStatus === "authenticated") {
+      try {
+        await refreshCurrentUser();
+        setMessage("Your email address is verified. Your account status has been updated.");
+      } catch {
+        setMessage("Your email address is verified, but we couldn’t refresh your account details. Reload the page to see the updated status.");
+      }
+    } else {
+      setMessage("Your email address is verified. You can now sign in to your account.");
     }
   }
-  return <section className="auth-page"><p className="eyebrow">EMAIL VERIFICATION</p><h1>Verify your email.</h1><p className="auth-intro">{message || "Confirm the email address associated with your Events account."}</p>{!token ? <p className="auth-error" role="alert">This verification link is missing its token.</p> : status !== "success" && <button type="button" onClick={() => void verify()} disabled={status === "loading"}>{status === "loading" ? "Verifying…" : "Verify email address"}</button>}{status === "success" && <Link to="/account">Continue to account</Link>}</section>;
+  return <section className="auth-page"><p className="eyebrow">EMAIL VERIFICATION</p><h1>Verify your email.</h1><p className="auth-intro">{message || "Confirm the email address associated with your Events account."}</p>{!token ? <p className="auth-error" role="alert">This verification link is missing its token.</p> : status !== "success" && <button type="button" onClick={() => void verify()} disabled={status === "loading"}>{status === "loading" ? "Verifying…" : status === "error" ? "Try again" : "Verify email address"}</button>}{status === "success" && <Link to="/account">Continue to account</Link>}</section>;
 }
 
 export function ForgotPasswordPage() {
