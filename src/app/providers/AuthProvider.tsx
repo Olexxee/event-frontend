@@ -23,6 +23,7 @@ type AuthContextValue = AuthState & {
   register: (email: string, password: string, displayName?: string) => Promise<void>;
   logout: () => Promise<void>;
   retrySession: () => Promise<void>;
+  refreshCurrentUser: () => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
 let refreshInFlight: Promise<string> | null = null;
@@ -64,6 +65,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const retrySession = useCallback(() => restoreSession(), [restoreSession]);
+
+  const refreshCurrentUser = useCallback(async () => {
+    if (state.status !== "authenticated") return;
+    const accessToken = state.accessToken;
+    const user = await loadCurrentUser(accessToken);
+    setState((current) =>
+      current.status === "authenticated" && current.accessToken === accessToken
+        ? { ...current, user }
+        : current,
+    );
+  }, [state]);
 
   useEffect(() => {
     let active = true;
@@ -119,7 +131,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [state]);
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, login, register, logout, retrySession }), [state, login, register, logout, retrySession]);
+  const value = useMemo<AuthContextValue>(() => ({ ...state, login, register, logout, retrySession, refreshCurrentUser }), [state, login, register, logout, retrySession, refreshCurrentUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
