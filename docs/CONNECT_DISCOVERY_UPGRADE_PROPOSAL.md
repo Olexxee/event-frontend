@@ -29,30 +29,49 @@ Discovery has two complementary paths:
 
 These are complementary discovery methods within the existing Connect experience, not separate products or a replacement navigation model.
 
-## 3. Identity model
+## 3. Identity and domain model
 
-Connect must distinguish three public entity types.
+Connect must distinguish public domain entities while retaining one human login.
 
-### 3.1 Personal organizer profile
+### 3.1 Human account
 
-- A professional profile belongs to an individual organizer, not to an organization.
-- An organizer has one personal professional profile that can be associated with multiple organizations.
-- The profile and portfolio remain with the individual if they leave an organization.
+- One person has one platform `User`, one login and one credential/recovery lifecycle.
+- A person does not create a second login to operate as both an Organizer and a Vybe Provider.
+- The authenticated User is the actor; Organizer, Provider and Brand are separate domain entities with independently checked ownership and permissions.
+- Workspace switching is a navigation convenience only. Backend authorization must resolve and validate the relevant entity on every request.
+
+### 3.2 Personal organizer profile
+
+- A professional profile belongs to an individual User, not to an Organization.
+- An organizer has one personal professional profile that can be associated with multiple Organizations through explicit authorized relationships.
+- The profile and portfolio remain with the individual if they leave an Organization.
 - Public organizer profiles are for organizers only. Ordinary attendees do not receive public profiles through this proposal.
-- An organizer's personal profile is separate from their private account identity.
+- A personal organizer profile is separate from private login credentials and does not itself grant event-management permission.
 
-### 3.2 Organization profile
+### 3.3 Organization profile
 
-- Represents the organization, its identity, work and public presence.
-- Remains separate from the personal profiles of owners, administrators and team members.
-- Publicly displaying an individual's association requires appropriate authorization and visibility rules.
-- Organization subscription and organization-level entitlements remain scoped to the organization.
+- Represents the event-operating organization, its identity, work and public presence.
+- Remains separate from the personal profiles of its accountable organizer.
+- Phase 1 has one active accountable organizer User per Organization. Additional admin/member/staff access is not part of the current foundation.
+- An Organization profile or organizer relationship does not automatically create a Provider Entity.
 
-### 3.3 Brand profile
+### 3.4 Brand profile
 
 - Represents a brand or business as a distinct discoverable entity.
-- Must not be represented as an individual organizer or silently merged with an organization profile.
-- Brand ownership, account access, profile administration and subscription rules require a separate product decision.
+- Must not be represented as an individual organizer or silently merged with an Organization or Provider Entity.
+- Brand ownership/control must be explicit and auditable.
+- A Brand may have separately authorized relationships with an Organization and/or Provider Entity; association does not imply ownership or workspace permission.
+- The exact Brand owner cardinality and supported control relationships must be finalized in the backend architecture before implementation.
+
+### 3.5 Vybe Provider relationship
+
+- A person may use the same User login to own an individual Provider Entity or represent a business-owned Provider Entity.
+- Provider application and approval are explicit and independent of Organizer approval.
+- Provider ownership does not grant event-organizer authority.
+- Provider Entity, Organization and Brand remain separate records even when the same person controls more than one of them.
+- Provider staffing remains excluded from Phase 1.
+
+**Canonical backend decision:** [Platform Identity and Domain Ownership Architecture](https://github.com/Olexxee/Events/blob/main/docs/PLATFORM_IDENTITY_AND_DOMAIN_OWNERSHIP_ARCHITECTURE.md).
 
 ## 4. Attendee privacy and anonymity
 
@@ -217,7 +236,7 @@ The following product directions were agreed during discussion:
 
 - Connect is upgraded additively; the original blueprint and its core information architecture are not to be replaced without an audit and explicit decision.
 - Connect should support both service/location discovery and portfolio/experience discovery.
-- Organizer, organization and brand profiles are separate entity types.
+- Organizer, organization and brand profiles are separate entity types under one human login.
 - Ordinary attendees do not receive public profiles and should retain anonymity while browsing.
 - Personal organizer profiles belong to individuals and can be associated with multiple organizations.
 - Organizer profiles can be published immediately after minimum requirements are met; ordinary profile publishing does not require manual administrator approval.
@@ -233,8 +252,7 @@ Do not treat these as approved requirements:
 - Whether organizer, organization and brand results share one search or have entity filters.
 - Canonical service taxonomy and location coverage model.
 - Exact mandatory profile fields and validation rules.
-- Who can create and administer brand profiles.
-- Whether a brand profile is owned by an organization, a separate brand account, or another supported relationship.
+- Final Brand owner/control cardinality and the explicit typed relationships between Users, Organizations and Provider Entities.
 - Personal profile enhancement payer and subscription entitlement model.
 - Portfolio limits and media rules per tier.
 - Verification rules for organizer-submitted portfolio work.
