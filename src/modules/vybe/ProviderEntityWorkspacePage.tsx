@@ -197,6 +197,7 @@ export function ProviderEntityWorkspacePage() {
               <div className="provider-entity-card-actions">
                 <span className={`provider-entity-status provider-entity-status--${entity.status.toLowerCase()}`}>{statusLabel(entity.status)}</span>
                 {entity.status === "DRAFT" && <button type="button" className="button-secondary" onClick={() => beginEdit(entity)}>Edit draft</button>}
+                {["DRAFT", "SUBMITTED", "ACTIVE"].includes(entity.status) && <Link className="button-secondary provider-entity-application-link" to={`/vybe/provider/${entity.id}/applications`}>Manage categories</Link>}
                 {entity.status !== "DRAFT" && <span className="provider-entity-muted">Identity editing is closed after submission.</span>}
               </div>
             </article>
