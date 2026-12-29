@@ -13,6 +13,7 @@ import { VybeDiscoveryPage } from "../modules/vybe/VybeDiscoveryPage";
 import { VybeOfferingDetailsPage } from "../modules/vybe/VybeOfferingDetailsPage";
 import { VybeProviderWorkspacePage } from "../modules/vybe/VybeProviderWorkspacePage";
 import { ProviderEntityWorkspacePage } from "../modules/vybe/ProviderEntityWorkspacePage";
+import { ProviderEntityApplicationsPage } from "../modules/vybe/ProviderEntityApplicationsPage";
 import { AccountPage, AuthPage, VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage } from "../modules/identity/IdentityPages";
 import { OrganizerApplicationsPage, OrganizerOverviewPage } from "../modules/organizer/OrganizerPages";
 import { OrganizationWorkspaceLayout } from "../modules/organizer/OrganizationWorkspaceLayout";
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
     { path: "reset-password", element: <ResetPasswordPage /> },
     { path: "vybe", element: <VybeDiscoveryPage /> },
     { path: "vybe/provider", element: <RequireAuth><ProviderEntityWorkspacePage /></RequireAuth> },
+    { path: "vybe/provider/:providerEntityId/applications", element: <RequireAuth><ProviderEntityApplicationsPage /></RequireAuth> },
     { path: "vybe/:offeringId", element: <VybeOfferingDetailsPage /> },
     { path: "connect/*", element: <PlaceholderPage title="Connect" description="A future connection layer shaped around shared real-world experiences. Its purpose, privacy and safety boundaries are still being defined." /> },
   ] },
