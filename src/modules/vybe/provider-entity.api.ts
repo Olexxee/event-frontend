@@ -245,7 +245,7 @@ export async function setProviderPortfolioPublication(accessToken: string, provi
 export async function withdrawProviderPortfolioMedia(accessToken: string, providerEntityId: string, portfolioMediaId: string) {
   const response = await apiRequest<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
     `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/${encodeURIComponent(portfolioMediaId)}/withdraw`,
-    { method: "POST", accessToken, body: {} },
+    { method: "DELETE", accessToken },
   );
   return response.data.portfolioMedia;
 }
