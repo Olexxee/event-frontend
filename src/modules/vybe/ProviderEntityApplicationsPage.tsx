@@ -349,7 +349,8 @@ export function ProviderEntityApplicationsPage() {
             if (drafts.length < 2) {
               setFormError("Select at least two service categories for this application.");
               return;
-            }\n            if (drafts.some((draft) => Boolean(draft.evidenceFile || draft.evidenceAssetId) && (!draft.evidenceType.trim() || draft.requirementReason.trim().length < 10))) {
+            }
+            if (drafts.some((draft) => Boolean(draft.evidenceFile || draft.evidenceAssetId) && (!draft.evidenceType.trim() || draft.requirementReason.trim().length < 10))) {
               setFormError("For each attached file, provide a material type and a relevance explanation of at least 10 characters.");
               return;
             }
