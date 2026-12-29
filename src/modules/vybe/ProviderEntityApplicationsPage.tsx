@@ -154,7 +154,7 @@ export function ProviderEntityApplicationsPage() {
   const { providerEntityId = "" } = useParams();
   const { status: authStatus, accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const [drafts, setDrafts] = useState<CategoryDraft[]>([emptyCategory("DINING")]);
+  const [drafts, setDrafts] = useState<CategoryDraft[]>([emptyCategory("DINING"), emptyCategory("DRINKS")]);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [supplyAuthorityAttested, setSupplyAuthorityAttested] = useState(false);
   const [formError, setFormError] = useState("");
@@ -210,7 +210,7 @@ export function ProviderEntityApplicationsPage() {
     onSuccess: async (result) => {
       setFormError("");
       setFormNotice(`Submitted ${result.applications.length} category application(s). Reference: ${result.applicationGroupId}`);
-      setDrafts([emptyCategory("DINING")]);
+      setDrafts([emptyCategory("DINING"), emptyCategory("DRINKS")]);
       setTermsAccepted(false);
       setSupplyAuthorityAttested(false);
       await Promise.all([
@@ -262,7 +262,7 @@ export function ProviderEntityApplicationsPage() {
         <div>
           <p className="eyebrow">VYBE · CATEGORY APPLICATIONS</p>
           <h1>Apply to offer services.</h1>
-          <p>{entity.displayName} · Provider Entity status: {statusLabel(entity.status)}. Select up to three distinct categories in one submission.</p>
+          <p>{entity.displayName} · Provider Entity status: {statusLabel(entity.status)}. Select two or three distinct categories in one submission.</p>
         </div>
         <Link className="provider-entity-back" to="/vybe/provider">Provider workspace</Link>
       </header>
@@ -271,13 +271,13 @@ export function ProviderEntityApplicationsPage() {
         <section className="provider-entity-panel">
           <div className="provider-entity-section-heading">
             <div><p className="eyebrow">NEW APPLICATION</p><h2>Choose service categories</h2></div>
-            <span>{drafts.length} of 3 selected</span>
+            <span>{drafts.length} of 3 selected · minimum 2</span>
           </div>
           {drafts.map((draft, index) => (
             <div className="provider-category-draft" key={draft.category}>
               <div className="provider-category-draft-heading">
                 <h3>{categoryLabels[draft.category]}</h3>
-                {drafts.length > 1 && <button type="button" className="button-secondary" onClick={() => setDrafts((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove category</button>}
+                {drafts.length > 2 && <button type="button" className="button-secondary" onClick={() => setDrafts((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove category</button>}
               </div>
               <div className="provider-entity-form">
                 <label className="provider-field-wide">Describe the service you will provide
@@ -346,7 +346,7 @@ export function ProviderEntityApplicationsPage() {
           <button type="button" disabled={!termsAccepted || !supplyAuthorityAttested || submitMutation.isPending} onClick={() => {
             setFormError("");
             setFormNotice("");
-            if (drafts.some((draft) => Boolean(draft.evidenceFile || draft.evidenceAssetId) && (!draft.evidenceType.trim() || draft.requirementReason.trim().length < 10))) {
+            if (drafts.length < 2) {\n              setFormError("Select at least two service categories for this application.");\n              return;\n            }\n            if (drafts.some((draft) => Boolean(draft.evidenceFile || draft.evidenceAssetId) && (!draft.evidenceType.trim() || draft.requirementReason.trim().length < 10))) {
               setFormError("For each attached file, provide a material type and a relevance explanation of at least 10 characters.");
               return;
             }
