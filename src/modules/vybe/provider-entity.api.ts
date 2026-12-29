@@ -131,8 +131,8 @@ export type SubmitProviderEntityApplicationsInput = {
     locations: { city: string; state: string; country: string }[];
     evidence?: { evidenceType: string; requirementReason: string; mediaAssetId: string }[];
   }[];
-  supplyAuthorityAttested: true;
-  termsAccepted: true;
+  supplyAuthorityAttested: boolean;
+  termsAccepted: boolean;
 };
 
 export async function listProviderEntityApplications(
