@@ -11,7 +11,9 @@ This workspace is separate from the legacy Organization-owned provider applicati
 - The provider selects two or three distinct categories in one grouped submission.
 - Each category has its own service description, supply-authority statement, and operating location.
 - The backend supports one to three categories; the frontend applies the product rule of two to three categories for this workflow.
-- The provider must confirm supply authority and accept the provider application terms.
+- The provider must separately confirm supply authority and accept the displayed, versioned provider application terms.
+- The UI submits the actual checkbox values; the request is not allowed to claim either attestation merely because the form was submitted.
+- The currently supported API contract accepts boolean attestations only. It does not persist the accepted terms version or acceptance timestamp; durable, version-specific consent auditing requires a backend contract and storage change before treating this as a complete legal acceptance record.
 - The backend creates one application per selected category and returns a shared `applicationGroupId`.
 - Submitting the first group changes a DRAFT Provider Entity to SUBMITTED. Further applications may be submitted while the entity is SUBMITTED or ACTIVE, subject to backend category and approval constraints.
 
