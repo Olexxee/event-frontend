@@ -11,6 +11,7 @@ import {
   uploadProviderVerificationMaterial,
   type ProviderEntity,
   type ProviderEntityApplication,
+  type SubmitProviderEntityApplicationsInput,
   type VybeProviderCategory,
 } from "./provider-entity.api";
 import "./provider-entity.css";
@@ -74,12 +75,10 @@ function statusLabel(status: string) {
 
 function ApplicationCard({
   application,
-  accessToken,
   onRespond,
   isResponding,
 }: {
   application: ProviderEntityApplication;
-  accessToken: string;
   onRespond: (applicationId: string, message: string) => void;
   isResponding: boolean;
 }) {
@@ -177,7 +176,7 @@ export function ProviderEntityApplicationsPage() {
   const submitMutation = useMutation({
     mutationFn: async () => {
       if (!entity?.profile?.id) throw new Error("The provider profile is not ready. Reload this page and try again.");
-      const categories = [];
+      const categories: SubmitProviderEntityApplicationsInput["categories"] = [];
       for (const draft of drafts) {
         let mediaAssetId = draft.evidenceAssetId;
         if (draft.evidenceFile && !mediaAssetId) {
@@ -373,7 +372,6 @@ export function ProviderEntityApplicationsPage() {
             <ApplicationCard
               key={application.id}
               application={application}
-              accessToken={accessToken}
               onRespond={(applicationId, message) => respondMutation.mutate({ applicationId, message })}
               isResponding={respondMutation.isPending}
             />
