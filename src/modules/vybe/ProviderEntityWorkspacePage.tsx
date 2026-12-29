@@ -5,6 +5,7 @@ import { useAuth } from "../../app/providers/AuthProvider";
 import { ApiError } from "../../shared/api/api-client";
 import {
   createProviderEntityDraft,
+  getMyProviderEntity,
   listMyProviderEntities,
   updateProviderEntityDraft,
   type ProviderEntity,
@@ -115,8 +116,7 @@ export function ProviderEntityWorkspacePage() {
     if (!editing) return;
     void queryClient.fetchQuery({
       queryKey: [...entitiesKey, editing.id],
-      queryFn: () => import("./provider-entity.api").then(({ getMyProviderEntity }) =>
-        getMyProviderEntity(accessToken!, editing.id)),
+      queryFn: () => getMyProviderEntity(accessToken!, editing.id),
     }).then((latest) => {
       beginEdit(latest);
       setFormNotice("Latest draft loaded. Review the fields before saving.");
