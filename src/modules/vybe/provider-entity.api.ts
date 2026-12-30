@@ -223,13 +223,13 @@ export async function listMyProviderPortfolio(accessToken: string, providerEntit
   return response.data.portfolio;
 }
 
-export async function uploadProviderPortfolioMedia(accessToken: string, providerEntityId: string, input: { file: File; category?: VybeProviderCategory; caption?: string; altText?: string }) {
+export async function uploadProviderPortfolioMedia(accessToken: string, providerEntityId: string, input: { file: File; category?: VybeProviderCategory; caption?: string; altText?: string; rightsAttested: true }) {
   const body = new FormData();
   body.append("file", input.file);
   if (input.category) body.append("category", input.category);
   if (input.caption?.trim()) body.append("caption", input.caption.trim());
   if (input.altText?.trim()) body.append("altText", input.altText.trim());
-  body.append("rightsAttested", "true");
+  body.append("rightsAttested", String(input.rightsAttested));
   const response = await apiUpload<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
     `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio-media`, body, { accessToken },
   );
