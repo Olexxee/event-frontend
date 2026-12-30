@@ -34,7 +34,7 @@ function errorMessage(error: unknown) {
   return "The request could not be completed. Try again.";
 }
 
-function PortfolioCard({ item, onPublish, onUnpublish, onWithdraw, busy, canMoveUp, canMoveDown, onMoveUp, onMoveDown, onSetCover, onClearCover }: {
+function PortfolioCard({ item, onPublish, onUnpublish, onWithdraw, busy, canMoveUp, canMoveDown, onMoveUp, onMoveDown, onSetCover, onClearCover, allowCoverActions }: {
   item: ProviderPortfolioMedia;
   onPublish: () => void;
   onUnpublish: () => void;
@@ -46,6 +46,7 @@ function PortfolioCard({ item, onPublish, onUnpublish, onWithdraw, busy, canMove
   onMoveDown: () => void;
   onSetCover: () => void;
   onClearCover: () => void;
+  allowCoverActions: boolean;
 }) {
   return (
     <article className="provider-showcase-item">
@@ -61,7 +62,7 @@ function PortfolioCard({ item, onPublish, onUnpublish, onWithdraw, busy, canMove
       </div>
       <div className="provider-showcase-actions">
         {item.moderationStatus !== "WITHDRAWN" && <div className="provider-showcase-order" aria-label="Change image order"><button type="button" className="button-secondary" disabled={busy || !canMoveUp} onClick={onMoveUp} aria-label="Move image up">↑</button><button type="button" className="button-secondary" disabled={busy || !canMoveDown} onClick={onMoveDown} aria-label="Move image down">↓</button></div>}
-        {item.moderationStatus === "APPROVED" && item.publicationStatus === "PUBLISHED" && (item.isCover ? <button type="button" className="button-secondary" disabled={busy} onClick={onClearCover}>Clear cover</button> : <button type="button" className="button-secondary" disabled={busy} onClick={onSetCover}>Set as cover</button>)}
+        {allowCoverActions && item.moderationStatus === "APPROVED" && item.publicationStatus === "PUBLISHED" && (item.isCover ? <button type="button" className="button-secondary" disabled={busy} onClick={onClearCover}>Clear cover</button> : <button type="button" className="button-secondary" disabled={busy} onClick={onSetCover}>Set as cover</button>)}
         {item.moderationStatus === "APPROVED" && item.publicationStatus !== "TAKEN_DOWN" && (
           item.publicationStatus === "PUBLISHED"
             ? <button type="button" className="button-secondary" disabled={busy} onClick={onUnpublish}>Unpublish</button>
@@ -107,6 +108,7 @@ export function ProviderShowcasePage() {
         ...(category ? { category: category as VybeProviderCategory } : {}),
         caption,
         altText,
+        rightsAttested: true,
       });
     },
     onSuccess: async () => {
@@ -205,7 +207,7 @@ export function ProviderShowcasePage() {
               canMoveUp={index > 0} canMoveDown={index >= 0 && index < reorderable.length - 1}
               onMoveUp={() => moveItem(item.id, -1)} onMoveDown={() => moveItem(item.id, 1)}
               onSetCover={() => cover.mutate({ item, action: "SET" })}
-              onClearCover={() => cover.mutate({ item, action: "CLEAR" })}
+              onClearCover={() => cover.mutate({ item, action: "CLEAR" })} allowCoverActions={entity.status === "ACTIVE"}
               onPublish={() => changePublication.mutate({ item, action: "PUBLISH" })}
               onUnpublish={() => changePublication.mutate({ item, action: "UNPUBLISH" })}
               onWithdraw={() => withdraw.mutate(item)} />;
