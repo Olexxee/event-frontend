@@ -6,6 +6,7 @@ import { RequirePlatformPermission } from "./guards/RequirePlatformPermission";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { AdminOverviewPage } from "../modules/admin/AdminOverviewPage";
 import { AdminReviewQueuesPage } from "../modules/admin/AdminReviewQueuesPage";
+import { AdminProviderShowcaseReviewPage } from "../modules/admin/AdminProviderShowcaseReviewPage";
 import { HomePage } from "./pages/HomePage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { EventDetailsPage, EventDiscoveryPage } from "../modules/events/EventsPages";
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
   { path: "/admin", element: <RequireAuth><RequirePlatformPermission permission="platform:admin:read"><AdminLayout /></RequirePlatformPermission></RequireAuth>, children: [
     { index: true, element: <AdminOverviewPage /> },
     { path: "reviews", element: <AdminReviewQueuesPage /> },
+    { path: "vybe-showcase", element: <RequirePlatformPermission permission="platform:vybe:providers:review"><AdminProviderShowcaseReviewPage /></RequirePlatformPermission> },
   ] },
   { path: "/organizer", element: <RequireAuth><OrganizerLayout /></RequireAuth>, children: [
     { index: true, element: <OrganizerOverviewPage /> },

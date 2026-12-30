@@ -45,3 +45,11 @@
  .admin-review-evidence-row { grid-template-columns: 1fr; }
  .admin-review-evidence-decision { grid-template-columns: 1fr; }
 }
+
+
+.admin-showcase-filter { display: grid; gap: 6px; color: var(--text-secondary); font-size: .82rem; }
+.admin-showcase-filter select { min-height: 40px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); color: var(--text-primary); padding: 8px 10px; font: inherit; }
+.admin-showcase-preview { display: grid; gap: 10px; margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); }
+.admin-showcase-preview img { display: block; max-width: 100%; max-height: 560px; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+.admin-review-error { color: var(--status-danger); }
+.admin-review-success { color: var(--status-success); }

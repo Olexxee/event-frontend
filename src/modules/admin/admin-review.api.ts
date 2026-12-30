@@ -112,3 +112,71 @@ export async function downloadAdminVybeEvidence(
   link.click();
   URL.revokeObjectURL(url);
 }
+
+
+export type ProviderPortfolioModerationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+
+export type AdminProviderPortfolioMedia = {
+  id: string;
+  providerEntityId: string;
+  category: string | null;
+  caption: string | null;
+  altText: string | null;
+  moderationStatus: ProviderPortfolioModerationStatus;
+  publicationStatus: "UNPUBLISHED" | "PUBLISHED" | "UNPUBLISHED_BY_PROVIDER" | "TAKEN_DOWN";
+  createdAt: string;
+  rightsAttestedBy: {
+    id: string;
+    profile: { displayName: string | null } | null;
+  };
+  providerEntity: { id: string; displayName: string; status: string };
+  mediaAsset: {
+    id: string;
+    status: string;
+    resourceType: "IMAGE";
+    format: string;
+    bytes: number | null;
+    width: number | null;
+    height: number | null;
+    scanStatus: string;
+    uploadedAt: string;
+  };
+};
+
+export async function getAdminProviderPortfolioQueue(
+  accessToken: string,
+  input: { moderationStatus?: ProviderPortfolioModerationStatus; limit?: number } = {},
+) {
+  const query = new URLSearchParams({ limit: String(input.limit ?? 50) });
+  if (input.moderationStatus) query.set("moderationStatus", input.moderationStatus);
+  const response = await apiRequest<Envelope<{ portfolio: AdminProviderPortfolioMedia[] }>>(
+    `/vybe/provider-portfolio/moderation-queue?${query.toString()}`,
+    { accessToken },
+  );
+  return response.data.portfolio;
+}
+
+export async function reviewAdminProviderPortfolioMedia(
+  accessToken: string,
+  portfolioMediaId: string,
+  input: { decision: "APPROVE" | "REJECT" | "TAKE_DOWN"; reason?: string },
+) {
+  const response = await apiRequest<Envelope<{ portfolioMedia: AdminProviderPortfolioMedia }>>(
+    `/vybe/provider-portfolio/${encodeURIComponent(portfolioMediaId)}/moderation`,
+    { method: "PATCH", accessToken, body: input },
+  );
+  return response.data.portfolioMedia;
+}
+
+export async function getAdminProviderPortfolioMediaPreview(
+  accessToken: string,
+  portfolioMediaId: string,
+) {
+  const base = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000/api/v1").replace(/\/$/, "");
+  const response = await fetch(
+    `${base}/vybe/provider-portfolio/${encodeURIComponent(portfolioMediaId)}/reviewer-content`,
+    { credentials: "include", headers: { Authorization: `Bearer ${accessToken}` } },
+  );
+  if (!response.ok) throw new Error(`Showcase preview failed (HTTP ${response.status})`);
+  return response.blob();
+}
