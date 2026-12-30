@@ -176,6 +176,9 @@ export function ProviderEntityApplicationsPage() {
 
   const submitMutation = useMutation({
     mutationFn: async () => {
+      if (!termsAccepted || !supplyAuthorityAttested) {
+        throw new Error("Accept the provider terms and confirm supply authority before submitting.");
+      }
       if (!entity?.profile?.id) throw new Error("The provider profile is not ready. Reload this page and try again.");
       const categories: SubmitProviderEntityApplicationsInput["categories"] = [];
       for (const draft of drafts) {
