@@ -39,6 +39,7 @@ const categoryLabels: Record<VybeProviderCategory, string> = {
 };
 
 const allCategories = Object.keys(categoryLabels) as VybeProviderCategory[];
+const PROVIDER_APPLICATION_TERMS_VERSION = "vybe-provider-v1";
 const applicationKey = (id: string) => ["provider-entity-applications", id] as const;
 
 function emptyCategory(category: VybeProviderCategory): CategoryDraft {
@@ -175,6 +176,9 @@ export function ProviderEntityApplicationsPage() {
 
   const submitMutation = useMutation({
     mutationFn: async () => {
+      if (!termsAccepted || !supplyAuthorityAttested) {
+        throw new Error("Accept the provider terms and confirm supply authority before submitting.");
+      }
       if (!entity?.profile?.id) throw new Error("The provider profile is not ready. Reload this page and try again.");
       const categories: SubmitProviderEntityApplicationsInput["categories"] = [];
       for (const draft of drafts) {
@@ -203,8 +207,8 @@ export function ProviderEntityApplicationsPage() {
       }
       return submitProviderEntityApplications(accessToken!, providerEntityId, {
         categories,
-        supplyAuthorityAttested: true,
-        termsAccepted: true,
+        supplyAuthorityAttested,
+        termsAccepted,
       });
     },
     onSuccess: async (result) => {
@@ -337,9 +341,23 @@ export function ProviderEntityApplicationsPage() {
             <input type="checkbox" checked={supplyAuthorityAttested} onChange={(event) => setSupplyAuthorityAttested(event.target.checked)} required />
             I confirm that I have the authority to provide or arrange the services described above.
           </label>
+          <section className="provider-application-terms" aria-labelledby="provider-application-terms-heading">
+            <h3 id="provider-application-terms-heading">Vybe provider application terms</h3>
+            <p className="provider-entity-muted">Version {PROVIDER_APPLICATION_TERMS_VERSION}</p>
+            <ul>
+              <li>You must provide accurate, complete and current information about your business, services and operating locations.</li>
+              <li>You confirm that you have the authority to provide or arrange the services in each category you select.</li>
+              <li>Vybe may review each category separately and may request proportionate, category- or jurisdiction-specific Verification Materials where reasonably relevant.</li>
+              <li>Submitting an application does not guarantee approval. A category may be approved, declined or returned for more information based on its review.</li>
+              <li>You must keep your application information current and tell Vybe about material changes that affect your ability to provide the listed services.</li>
+              <li>Verification Materials are used for application review and are not public showcase content. Provider Showcase content is handled separately and does not replace required verification.</li>
+              <li>You must comply with applicable laws, permits and platform rules when offering and delivering services.</li>
+              <li>Approval or subscription does not guarantee bookings, revenue, customer demand or any particular business outcome.</li>
+            </ul>
+          </section>
           <label className="provider-consent-row">
             <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} required />
-            I accept the Vybe provider application terms presented by the platform.
+            I have read and accept the Vybe provider application terms, version {PROVIDER_APPLICATION_TERMS_VERSION}.
           </label>
           {formError && <p className="auth-error" role="alert">{formError}</p>}
           {formNotice && <p className="provider-entity-notice" role="status">{formNotice}</p>}

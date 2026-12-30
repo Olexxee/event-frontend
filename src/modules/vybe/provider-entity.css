@@ -62,3 +62,8 @@
 .provider-showcase-actions button:disabled{opacity:.55;cursor:not-allowed}
 .provider-showcase-order{display:flex;gap:.35rem}
 .provider-showcase-order button{min-width:2rem;padding:.35rem .5rem}
+
+
+.provider-application-terms{display:grid;gap:.65rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-muted)}
+.provider-application-terms h3{margin:0;font-size:1rem}
+.provider-application-terms ul{display:grid;gap:.45rem;margin:0;padding-left:1.25rem;color:var(--text-secondary);font-size:.8rem;line-height:1.55}
