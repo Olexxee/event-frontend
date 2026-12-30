@@ -196,3 +196,83 @@ export async function uploadProviderVerificationMaterial(
   }>>("/media/verification-materials/upload", body, { accessToken });
   return response.data.verificationMaterial;
 }
+
+
+export type ProviderPortfolioModerationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+export type ProviderPortfolioPublicationStatus = "UNPUBLISHED" | "PUBLISHED" | "UNPUBLISHED_BY_PROVIDER" | "TAKEN_DOWN";
+
+export type ProviderPortfolioMedia = {
+  id: string;
+  providerEntityId: string;
+  mediaAssetId: string;
+  category: VybeProviderCategory | null;
+  caption: string | null;
+  altText: string | null;
+  moderationStatus: ProviderPortfolioModerationStatus;
+  publicationStatus: ProviderPortfolioPublicationStatus;
+  createdAt: string;
+  displayOrder: number;
+  isCover: boolean;
+  media: { id: string; resourceType: "IMAGE"; format: string; bytes: number; width: number | null; height: number | null; uploadedAt: string } | null;
+};
+
+export async function listMyProviderPortfolio(accessToken: string, providerEntityId: string) {
+  const response = await apiRequest<Envelope<{ portfolio: ProviderPortfolioMedia[] }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio`, { accessToken },
+  );
+  return response.data.portfolio;
+}
+
+export async function uploadProviderPortfolioMedia(accessToken: string, providerEntityId: string, input: { file: File; category?: VybeProviderCategory; caption?: string; altText?: string; rightsAttested: true }) {
+  const body = new FormData();
+  body.append("file", input.file);
+  if (input.category) body.append("category", input.category);
+  if (input.caption?.trim()) body.append("caption", input.caption.trim());
+  if (input.altText?.trim()) body.append("altText", input.altText.trim());
+  body.append("rightsAttested", String(input.rightsAttested));
+  const response = await apiUpload<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio-media`, body, { accessToken },
+  );
+  return response.data.portfolioMedia;
+}
+
+export async function setProviderPortfolioPublication(accessToken: string, providerEntityId: string, portfolioMediaId: string, action: "PUBLISH" | "UNPUBLISH") {
+  const response = await apiRequest<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/${encodeURIComponent(portfolioMediaId)}/publication`,
+    { method: "PATCH", accessToken, body: { action } },
+  );
+  return response.data.portfolioMedia;
+}
+
+export async function withdrawProviderPortfolioMedia(accessToken: string, providerEntityId: string, portfolioMediaId: string) {
+  const response = await apiRequest<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/${encodeURIComponent(portfolioMediaId)}`,
+    { method: "DELETE", accessToken },
+  );
+  return response.data.portfolioMedia;
+}
+
+export async function reorderProviderPortfolio(
+  accessToken: string,
+  providerEntityId: string,
+  orderedPortfolioMediaIds: string[],
+) {
+  const response = await apiRequest<Envelope<{ portfolio: ProviderPortfolioMedia[] }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/order`,
+    { method: "PUT", accessToken, body: { orderedPortfolioMediaIds } },
+  );
+  return response.data.portfolio;
+}
+
+export async function setProviderPortfolioCover(
+  accessToken: string,
+  providerEntityId: string,
+  portfolioMediaId: string,
+  action: "SET" | "CLEAR",
+) {
+  const response = await apiRequest<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/${encodeURIComponent(portfolioMediaId)}/cover`,
+    { method: "PATCH", accessToken, body: { action } },
+  );
+  return response.data.portfolioMedia;
+}

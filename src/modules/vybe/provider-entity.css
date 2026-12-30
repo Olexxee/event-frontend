@@ -56,3 +56,9 @@
 .provider-application-evidence-row p{grid-column:1/-1;margin:0;color:var(--text-muted)}
 .provider-application-response{display:grid;gap:.7rem;padding-top:.8rem;border-top:1px solid var(--line)}
 @media(max-width:680px){.provider-category-evidence{grid-template-columns:1fr}.provider-category-evidence>div:first-child,.provider-field-wide{grid-column:1}.provider-category-draft-heading,.provider-application-card-heading{align-items:flex-start;flex-direction:column}}
+
+
+.provider-showcase-cover{display:inline-flex;align-items:center;padding:.25rem .55rem;border-radius:999px;background:var(--surface-muted);color:var(--text-primary);font-size:.7rem;font-weight:700}
+.provider-showcase-actions button:disabled{opacity:.55;cursor:not-allowed}
+.provider-showcase-order{display:flex;gap:.35rem}
+.provider-showcase-order button{min-width:2rem;padding:.35rem .5rem}
