@@ -34,7 +34,7 @@ function errorMessage(error: unknown) {
   return "The request could not be completed. Try again.";
 }
 
-function PortfolioCard({ item, onPublish, onUnpublish, onWithdraw, busy }: {
+function PortfolioCard({ item, onPublish, onUnpublish, onWithdraw, busy, canMoveUp, canMoveDown, onMoveUp, onMoveDown, onSetCover, onClearCover }: {
   item: ProviderPortfolioMedia;
   onPublish: () => void;
   onUnpublish: () => void;
