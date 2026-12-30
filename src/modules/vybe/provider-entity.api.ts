@@ -196,3 +196,29 @@ export async function uploadProviderVerificationMaterial(
   }>>("/media/verification-materials/upload", body, { accessToken });
   return response.data.verificationMaterial;
 }
+
+
+export async function reorderProviderPortfolio(
+  accessToken: string,
+  providerEntityId: string,
+  orderedPortfolioMediaIds: string[],
+) {
+  const response = await apiRequest<Envelope<{ portfolio: ProviderPortfolioMedia[] }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/order`,
+    { method: "PUT", accessToken, body: { orderedPortfolioMediaIds } },
+  );
+  return response.data.portfolio;
+}
+
+export async function setProviderPortfolioCover(
+  accessToken: string,
+  providerEntityId: string,
+  portfolioMediaId: string,
+  action: "SET" | "CLEAR",
+) {
+  const response = await apiRequest<Envelope<{ portfolioMedia: ProviderPortfolioMedia }>>(
+    `/vybe/provider-entities/${encodeURIComponent(providerEntityId)}/portfolio/${encodeURIComponent(portfolioMediaId)}/cover`,
+    { method: "PATCH", accessToken, body: { action } },
+  );
+  return response.data.portfolioMedia;
+}
